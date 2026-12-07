@@ -2,7 +2,7 @@ name: Re-post full Discord changelog
 
 # Manual re-post for a day whose automatic announcement came out incomplete:
 # summarizes the given PRs (e.g. the day's daily merges) and posts them to the
-# changelog thread. Touches neither CHANGELOG.md, VERSION, tags nor releases.
+# #changelog channel. Touches neither CHANGELOG.md, VERSION, tags nor releases.
 on:
   workflow_dispatch:
     inputs:
@@ -15,10 +15,6 @@ on:
       release_tag:
         description: "Release tag the post links to (e.g. v2026-10-04)"
         required: true
-      thread_id:
-        description: "Changelog thread ID"
-        required: false
-        default: "1576946240271163452"
 
 permissions:
   contents: read
@@ -36,6 +32,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Checkout shared scripts
+        uses: actions/checkout@v4
+        with:
+          repository: TortoiseBots/gh-workflows
+          ref: main
+          path: .gh-workflows
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -47,13 +50,14 @@ jobs:
         run: |
           python3 tools/generate_changelog.py --prs "${{ inputs.pr_numbers }}" --out-delta /tmp/discord_notes.md
 
-      - name: Post to Discord thread
+      - name: Post to Discord #changelog channel
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_CHANGELOG_WEBHOOK_URL: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK_URL }}
         run: |
-          python3 tools/post_discord_changelog.py \
+          python3 .gh-workflows/scripts/discord_post.py \
+            --name TortoiseBots \
+            --repo "${{ github.repository }}" \
+            --tag "${{ inputs.release_tag }}" \
             --notes /tmp/discord_notes.md \
             --title "${{ inputs.title }}" \
-            --tag "${{ inputs.release_tag }}" \
-            --thread-id "${{ inputs.thread_id }}" \
-            --username "TortoiseBots Changelog"
+            --changelog-only
