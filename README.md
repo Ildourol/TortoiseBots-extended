@@ -1,7 +1,7 @@
 <img width="2752" height="1536" alt="Gemini_Generated_Image_wvulffwvulffwvul" src="https://github.com/user-attachments/assets/a9a7f76d-b8ac-46f0-a058-30836559fe54" />
 
-[![Latest release](https://img.shields.io/github/v/release/Sagiroth/TortoiseBots?label=release&logo=github)](https://github.com/Sagiroth/TortoiseBots/releases/latest)
-[![Linux + Windows build](https://img.shields.io/github/actions/workflow/status/Sagiroth/TortoiseBots/build.yml?branch=main&event=push&label=Linux%20%2B%20Windows%20build&logo=github)](https://github.com/Sagiroth/TortoiseBots/actions/workflows/build.yml?query=branch%3Amain)
+[![Latest release](https://img.shields.io/github/v/release/Sagiroth/TortoiseBots?label=release&logo=github)](https://gitlab.com/tortoisebots/TortoiseBots/-/releases/latest)
+[![Linux + Windows build](https://img.shields.io/github/actions/workflow/status/Sagiroth/TortoiseBots/build.yml?branch=main&event=push&label=Linux%20%2B%20Windows%20build&logo=github)](https://gitlab.com/tortoisebots/TortoiseBots/actions/workflows/build.yml?query=branch%3Amain)
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/sagiroth)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/FT2rZcXm3)
 
@@ -13,7 +13,7 @@ TortoiseBots delivers native AI companions through a decoupled C++ architecture:
 
 > [!TIP]
 > **New here? Start with [Getting Started](docs/play/getting-started.md).**
-> It covers client setup, the [TortoiseBotsManager](https://github.com/Sagiroth/TortoiseBotsManager) (`/tbm`) addon, and bringing your own account alts into your party.
+> It covers client setup, the [TortoiseBotsManager](https://gitlab.com/tortoisebots/TortoiseBotsManager) (`/tbm`) addon, and bringing your own account alts into your party.
 > Then go through the [feature table](docs/play/features.md) and turn on what you want. Each row says whether it's on by default and which flag enables it.
 
 ### 🐢 Vision
@@ -59,7 +59,7 @@ Inside your `tortoise-wow` (`main` branch) checkout:
 
 ```bash
 # Clone module into modules/
-git clone https://github.com/Sagiroth/TortoiseBots.git modules/TortoiseBots
+git clone https://gitlab.com/tortoisebots/TortoiseBots.git modules/TortoiseBots
 
 # Configure and compile
 cmake -B build -DMODULES=static -DMODULE_TORTOISEBOTS=static
@@ -76,7 +76,7 @@ TortoiseBots is made by **Sagiroth**. Forks, repacks, Docker bundles, videos and
 public servers are welcome — please credit it. Ready to paste:
 
 ```text
-Playerbots: TortoiseBots by Sagiroth — https://github.com/Sagiroth/TortoiseBots
+Playerbots: TortoiseBots by Sagiroth — https://gitlab.com/tortoisebots/TortoiseBots
 ```
 
 The in-game login message and `.bot version` / `.bot about` show the project attribution line (`by Sagiroth`, source URL, licence); keep it visible in

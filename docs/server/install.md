@@ -29,7 +29,7 @@ From the root of your `tortoise-wow` server checkout:
 Clone TortoiseBots into the `modules/` directory:
 
 ```bash
-git clone https://github.com/Sagiroth/TortoiseBots.git modules/TortoiseBots
+git clone https://gitlab.com/tortoisebots/TortoiseBots.git modules/TortoiseBots
 ```
 
 ### 2. Configure with CMake

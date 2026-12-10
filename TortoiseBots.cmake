@@ -67,8 +67,8 @@ if(TORTOISE_MODULE_CMAKE_PHASE STREQUAL "DISCOVERY")
       set(TORTOISEBOTS_SOURCE_STATE "dirty")
     endif()
   endif()
-  # Per-merge build version (<UTC date>-v<N>) from the root VERSION file,
-  # written by .github/workflows/generate-changelog.yml on every main push.
+  # Release version from the root VERSION file,
+  # written by the GitLab release job (.gitlab-ci.yml) on every release.
   # Falls back to "dev" for source checkouts without the file.
   set(TORTOISEBOTS_BUILD_VERSION "dev")
   if(EXISTS "${TORTOISEBOTS_ROOT}/VERSION")
@@ -149,7 +149,7 @@ if(TORTOISE_MODULE_CMAKE_PHASE STREQUAL "DISCOVERY")
     else()
       set(_tb_dash_name "tortoise-observability-linux-amd64")
     endif()
-    set(_tb_dash_url "https://github.com/TortoiseBots/TortoiseBots/releases/latest/download")
+    set(_tb_dash_url "https://gitlab.com/tortoisebots/TortoiseBots/-/releases/permalink/latest/downloads")
     set(_tb_dash_dir "${CMAKE_BINARY_DIR}/tortoise-observability")
     if(NOT EXISTS "${_tb_dash_dir}/${_tb_dash_name}")
       message(STATUS "TortoiseBots: downloading the dashboard program (${_tb_dash_name})")

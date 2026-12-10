@@ -25,8 +25,8 @@ namespace {
 // HTTP library; without curl or network the reply is empty.
 std::string FetchLatestTag(char const* repo)
 {
-    std::string const command = std::string("curl -s -m 5 -H \"User-Agent: TortoiseBots\" "
-        "https://api.github.com/repos/Sagiroth/") + repo + "/releases/latest 2>" TB_NULL_DEVICE;
+    std::string const command = std::string("curl -s -m 5 -L -H \"User-Agent: TortoiseBots\" "
+        "https://gitlab.com/api/v4/projects/") + repo + "/releases/permalink/latest 2>" TB_NULL_DEVICE;
     FILE* pipe = TB_POPEN(command.c_str(), "r");
     if (!pipe)
         return "";
@@ -57,8 +57,9 @@ void UpdateCheck::Start()
     }
     std::thread([this]()
     {
-        std::string const module = FetchLatestTag("TortoiseBots");
-        std::string const addon = FetchLatestTag("TortoiseBotsManager");
+        // GitLab project IDs of TortoiseBots and TortoiseBotsManager.
+        std::string const module = FetchLatestTag("90139385");
+        std::string const addon = FetchLatestTag("90139388");
         {
             std::lock_guard<std::mutex> lock(m_mutex);
             m_module = module;

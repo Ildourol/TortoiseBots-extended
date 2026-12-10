@@ -12,11 +12,11 @@ relates_to:
 
 # TortoiseBotsManager Addon (/tbm)
 
-The **[TortoiseBotsManager](https://github.com/Sagiroth/TortoiseBotsManager)** (`/tbm`) addon provides an integrated graphical interface for managing companion bots in Tortoise WoW. It allows players to spawn owned alts, issue combat commands, inspect gear, and adjust behavior toggles without typing console commands.
+The **[TortoiseBotsManager](https://gitlab.com/tortoisebots/TortoiseBotsManager)** (`/tbm`) addon provides an integrated graphical interface for managing companion bots in Tortoise WoW. It allows players to spawn owned alts, issue combat commands, inspect gear, and adjust behavior toggles without typing console commands.
 
 ## Installation & Setup
 
-1. Download the latest release from the [TortoiseBotsManager GitHub repository](https://github.com/Sagiroth/TortoiseBotsManager).
+1. Download the latest release from the [TortoiseBotsManager GitHub repository](https://gitlab.com/tortoisebots/TortoiseBotsManager).
 2. Extract it into your game client's addon folder, so the result is:
    ```text
    World of Warcraft/Interface/AddOns/TortoiseBotsManager/TortoiseBotsManager.toc

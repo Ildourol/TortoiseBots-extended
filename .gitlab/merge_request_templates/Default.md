@@ -31,19 +31,19 @@ Removed:
 <!-- Optional: add screenshots, logs, SQL notes, or anything reviewers should know. -->
 
 - [ ] An AI agent helped write this change, and I have read and understood every line of it
-      (see [`AGENTIC_GUIDELINES.md`](https://github.com/Sagiroth/TortoiseBots/blob/main/AGENTIC_GUIDELINES.md)).
+      (see [`AGENTIC_GUIDELINES.md`](https://gitlab.com/tortoisebots/TortoiseBots/-/blob/main/AGENTIC_GUIDELINES.md)).
 
 ## Licence
 
 - [ ] I license this contribution under **AGPL-3.0-or-later OR GPL-2.0-or-later**, the same terms as
-      the project (see [`LICENSE`](https://github.com/Sagiroth/TortoiseBots/blob/main/LICENSE) and
-      [`CONTRIBUTING.md`](https://github.com/Sagiroth/TortoiseBots/blob/main/CONTRIBUTING.md#licence-of-contributions)), and I
+      the project (see [`LICENSE`](https://gitlab.com/tortoisebots/TortoiseBots/-/blob/main/LICENSE) and
+      [`CONTRIBUTING.md`](https://gitlab.com/tortoisebots/TortoiseBots/-/blob/main/CONTRIBUTING.md#licence-of-contributions)), and I
       have the right to do so.
 
 Ported code (tick one):
 
-- [ ] This PR ports or copies code from another project: the original
+- [ ] This MR ports or copies code from another project: the original
       licence header is kept, the source licence is AGPL-3.0 compatible
       (e.g. GPL-2.0-or-later, GPL-3.0, AGPL-3.0; not GPL-2.0-only), and the
-      source repo + SHA are named in this PR.
-- [ ] This PR contains only original code.
+      source repo + SHA are named in this MR.
+- [ ] This MR contains only original code.

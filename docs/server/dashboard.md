@@ -45,7 +45,7 @@ Nothing to do: building the module downloads the dashboard program from the late
 2. Start `mangosd`. With telemetry and `AiPlayerbot.ObservabilityAutoStart` on (both on by default), the server starts the dashboard on its own using your `mangosd.conf` database login, writes its output to `dashboard.log` next to the program, and stops it when `mangosd` shuts down.
 3. Open `http://localhost:8095` in your browser and sign in with a GM account (rank 2 or higher).
 
-If the build had no internet, it prints a warning and goes on: download the file for your system from the [latest release](https://github.com/TortoiseBots/TortoiseBots/releases/latest) and put it in the same folder as `mangosd` (on Linux, run `chmod +x tortoise-observability-linux-amd64`). To skip the download, configure the build with `-DTORTOISEBOTS_DASHBOARD_DOWNLOAD=OFF`.
+If the build had no internet, it prints a warning and goes on: download the file for your system from the [latest release](https://gitlab.com/tortoisebots/TortoiseBots/-/releases/latest) and put it in the same folder as `mangosd` (on Linux, run `chmod +x tortoise-observability-linux-amd64`). To skip the download, configure the build with `-DTORTOISEBOTS_DASHBOARD_DOWNLOAD=OFF`.
 
 If the file is somewhere else, set `AiPlayerbot.ObservabilityBin` in `aiplayerbot.conf`. If the dashboard already runs, `mangosd` does not start a second copy. If another program (for example Docker) uses port `8095`, the dashboard starts on the next free port (`8096`, `8097`, ...): the server log and the GM login message show the address. To pick the port yourself, set `AiPlayerbot.ObservabilityHttpPort` in `aiplayerbot.conf`. Inside a container (`/.dockerenv` or `/run/.containerenv`), the auto-started dashboard binds `0.0.0.0` so published ports are reachable (set `HTTP_HOST` to override).
 
@@ -84,7 +84,7 @@ The program keeps running in the background. Its log is `dashboard.log` next to 
 
 Only use this if the script does not work for you.
 
-1. Download the file for your system from the [latest release](https://github.com/Sagiroth/TortoiseBots/releases/latest).
+1. Download the file for your system from the [latest release](https://gitlab.com/tortoisebots/TortoiseBots/-/releases/latest).
 2. In `aiplayerbot.conf` set `AiPlayerbot.Observability = 1` and restart `mangosd` (more options in [Logging settings](settings/logging.md#aiplayerbotobservability)).
 3. Find the `LoginDatabase.Info` line in `mangosd.conf`. It looks like `"127.0.0.1;3306;mangos;mangos;tw_logon"`: host, port, user, password, database name.
 4. Start the program with those values. If you start it without them (for example by double-clicking it), it assumes user `mangos` with password `mangos` and database `tw_logon`. When your server uses something else, sign-in fails.
