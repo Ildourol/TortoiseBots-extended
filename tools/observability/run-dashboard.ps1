@@ -19,7 +19,7 @@ param(
   [string]$AgentMapsDir = $env:TBDASH_AGENT_MAPS_DIR
 )
 $ErrorActionPreference = "Stop"
-$Repo = "Sagiroth/TortoiseBots"
+$Repo = "tortoisebots/TortoiseBots"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Bin = Join-Path $Here "tortoise-observability.exe"
 $LogFile = Join-Path $Here "dashboard.log"
@@ -48,10 +48,10 @@ function Get-DbField($Key, $Index, $Conf) {
 
 function Resolve-Tag {
   if ($Tag) { return $Tag }
-  # GitHub API directly: works on Windows PowerShell 5.1 (no
+  # GitLab API directly: works on Windows PowerShell 5.1 (no
   # -SkipHttpErrorCheck, which is PS 7+ only) and on PS 7.
   try {
-    $rel = Invoke-RestMethod "https://api.github.com/repos/${Repo}/releases/latest" -UseBasicParsing
+    $rel = Invoke-RestMethod "https://gitlab.com/api/v4/projects/$([uri]::EscapeDataString($Repo))/releases/permalink/latest" -UseBasicParsing
     return $rel.tag_name
   } catch {
     throw "Failed to resolve latest release tag: $_"
@@ -76,7 +76,7 @@ if ((-not (Test-Path $Bin)) -or ($HaveTag -ne $WantTag)) {
   } catch { }
   Write-Host "downloading tortoise-observability $WantTag ..."
   $name = "tortoise-observability-windows-amd64.exe"
-  $base = "https://github.com/${Repo}/releases/download/${WantTag}"
+  $base = "https://gitlab.com/${Repo}/-/releases/${WantTag}/downloads"
   $newBin = "$Bin.new"
   $shaFile = "$Bin.new.sha256"
   try {
