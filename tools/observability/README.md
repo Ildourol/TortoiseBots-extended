@@ -226,7 +226,7 @@ Operators without Go use the prebuilt binaries instead of building: every
 daily release (`vYYYY-MM-DD`) carries
 `tortoise-observability-linux-amd64` and
 `tortoise-observability-windows-amd64.exe`, built by
-`.github/workflows/dashboard-binaries.yml` (`go vet` + `go test` +
+the GitLab release job (`.gitlab-ci.yml`: `go vet` + `go test` +
 `CGO_ENABLED=0` static builds; also triggered by emitter wire changes).
 Per-merge tags are plain git tags, not Releases, so binaries attach only to
 the daily release (the workflow waits for it). The

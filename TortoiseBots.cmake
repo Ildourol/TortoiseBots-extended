@@ -67,8 +67,8 @@ if(TORTOISE_MODULE_CMAKE_PHASE STREQUAL "DISCOVERY")
       set(TORTOISEBOTS_SOURCE_STATE "dirty")
     endif()
   endif()
-  # Per-merge build version (<UTC date>-v<N>) from the root VERSION file,
-  # written by .github/workflows/generate-changelog.yml on every main push.
+  # Release version from the root VERSION file,
+  # written by the GitLab release job (.gitlab-ci.yml) on every release.
   # Falls back to "dev" for source checkouts without the file.
   set(TORTOISEBOTS_BUILD_VERSION "dev")
   if(EXISTS "${TORTOISEBOTS_ROOT}/VERSION")
