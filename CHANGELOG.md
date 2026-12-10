@@ -196,6 +196,174 @@
 - Fixed: the totem focus no longer cuts a cast already aimed at the totem it focuses.
 - taunt_after_cast now runs on AuraTactics alone (AiPlayerbot.DungeonRunCharmYield is no longer needed).
 
+## v1.34.4 (2026-11-30)
+
+- fix: #1719 owned bots collect only their own auction mail [#1720](https://github.com/TortoiseBots/TortoiseBots/pull/1720)
+
+---
+
+## v1.34.3 (2026-11-30)
+
+- fix: Guild tab lists your own alts in the guild, online or not [#1716](https://github.com/TortoiseBots/TortoiseBots/pull/1716)
+
+---
+
+## v1.34.2 (2026-11-30)
+
+- fix: Discord posts go to the new server with one webhook [#1710](https://github.com/TortoiseBots/TortoiseBots/pull/1710)
+- fix: changelog model settings come from the organisation [#1712](https://github.com/TortoiseBots/TortoiseBots/pull/1712)
+- ci: changelog from pull request titles, no AI model [#1714](https://github.com/TortoiseBots/TortoiseBots/pull/1714)
+
+---
+
+## v1.34.1 (2026-11-30)
+
+### Groups & Guilds
+- Releasing a claimed guild bot now frees it for good, so it won't come back claimed after a restart. [#1708](https://github.com/Sagiroth/TortoiseBots/pull/1708)
+
+### World & Economy
+- Bots now count a vendor sale only when the item really leaves their bags, so a refused sale no longer ends the trip. [#1708](https://github.com/Sagiroth/TortoiseBots/pull/1708)
+
+### Commands
+- The warning whisper command is now described as what it actually does. [#1708](https://github.com/Sagiroth/TortoiseBots/pull/1708)
+
+### Dashboard
+- Fixed a problem that could stop downloads from the dashboard. [#1708](https://github.com/Sagiroth/TortoiseBots/pull/1708)
+
+### Behind the scenes
+- Removed an unused raid-warning chat reaction and an officer-chat recording that never ran. [#1708](https://github.com/Sagiroth/TortoiseBots/pull/1708)
+
+---
+
+## v1.34.0 (2026-11-30)
+
+### Groups & Dungeons
+- Tank bots now go after loose enemies that no tank is holding, even while fighting their own target. [#1707](https://github.com/Sagiroth/TortoiseBots/pull/1707)
+- Among loose enemies, tanks grab the one on the healer first, then the closest one. [#1707](https://github.com/Sagiroth/TortoiseBots/pull/1707)
+- A tank still finishes off a half-dead enemy it already has before switching to a loose one. [#1707](https://github.com/Sagiroth/TortoiseBots/pull/1707)
+- Every tank class does this the same way, so your healer gets help from all of them. [#1707](https://github.com/Sagiroth/TortoiseBots/pull/1707)
+
+### Battlegrounds
+- Battlegrounds now fill up fully with bots instead of starting short-handed. [#1705](https://github.com/Sagiroth/TortoiseBots/pull/1705)
+
+### Commands
+- Bots now obey orders typed in raid chat and raid leader chat, not just party chat and whispers. [#1705](https://github.com/Sagiroth/TortoiseBots/pull/1705)
+- Only the master or a group member can still give orders, and owner-only commands stay restricted. [#1705](https://github.com/Sagiroth/TortoiseBots/pull/1705)
+
+### Behind the scenes
+- Loading bot plans no longer floods your chat with message spam. [#1705](https://github.com/Sagiroth/TortoiseBots/pull/1705)
+
+---
+
+## v1.33.1 (2026-11-28)
+
+### Guilds & Bots
+- Every guild officer can now see and command the guild's bots, not just the player who invited them. [#1702](https://github.com/Sagiroth/TortoiseBots/pull/1702)
+
+---
+
+## v1.33.0 (2026-11-26)
+
+### Commands
+- `.bot armory` now gives a gear and stat overview for every guild and party bot, or a single bot. [#1695](https://github.com/Sagiroth/TortoiseBots/pull/1695)
+- Each row shows class, level, role, spec, item level, hit, defense and resists, and flags empty or unenchanted slots. [#1695](https://github.com/Sagiroth/TortoiseBots/pull/1695)
+
+### Guild Bots
+- After a restart, your claimed guild bots now log in before other bots, so Invite and Summon can reach them. [#1697](https://github.com/Sagiroth/TortoiseBots/pull/1697)
+- Bots with unfinished guild orders still go first, and pinned bots log in alongside yours within the bot limit. [#1697](https://github.com/Sagiroth/TortoiseBots/pull/1697)
+- The bot pool page now explains this login order. [#1697](https://github.com/Sagiroth/TortoiseBots/pull/1697)
+
+---
+
+## v1.32.0 (2026-11-26)
+
+### Gear & Equipment
+- Changing a bot's role now also changes the gear it wants, so a holy paladin finally values intellect items. [#1693](https://github.com/Sagiroth/TortoiseBots/pull/1693)
+- "Equip upgrades" now works instead of answering "failed". [#1693](https://github.com/Sagiroth/TortoiseBots/pull/1693)
+- A bot keeps its tier gear after a talent change, so no more two one-handers or an empty ring slot. [#1693](https://github.com/Sagiroth/TortoiseBots/pull/1693)
+- Gear a bot takes off is no longer destroyed. [#1693](https://github.com/Sagiroth/TortoiseBots/pull/1693)
+- Bots can now repair at field repair bots. [#1693](https://github.com/Sagiroth/TortoiseBots/pull/1693) [#1690](https://github.com/Sagiroth/TortoiseBots/pull/1690)
+
+### World & Objects
+- Bots now open locked buttons that need a spell, such as tinkering buttons, instead of leaving them shut. [#1692](https://github.com/Sagiroth/TortoiseBots/pull/1692)
+- Doors still work exactly as before. [#1692](https://github.com/Sagiroth/TortoiseBots/pull/1692)
+
+---
+
+## v1.31.3 (2026-11-24)
+
+### Performance & Stability
+- Fixed 1–3 second server pauses caused by bots repeatedly checking for map areas that were already loaded. [#1689](https://github.com/Sagiroth/TortoiseBots/pull/1689)
+- Bots now remember empty ocean areas, so they stop checking the same missing map areas again and again. [#1689](https://github.com/Sagiroth/TortoiseBots/pull/1689)
+
+### World & Travel
+- Bots now load the correct map areas for normal movement and when the travel map is first built. [#1689](https://github.com/Sagiroth/TortoiseBots/pull/1689)
+- Fixed broken travel routes caused by bots mixing up which map areas to load. [#1689](https://github.com/Sagiroth/TortoiseBots/pull/1689)
+- Added a one-time automatic step after updating so the fix applies without you doing anything. [#1689](https://github.com/Sagiroth/TortoiseBots/pull/1689)
+
+---
+
+## v1.31.2 (2026-11-23)
+
+### Classes & Combat
+- A warrior, paladin or druid you set to tank now uses its tank setup and pulls mobs off your healer. [#1685](https://github.com/Sagiroth/TortoiseBots/pull/1685)
+
+### First Start & Travel Map
+- Your first server start now warns that building the bot travel map can take 10–40 minutes, and stopping it means starting over. [#1684](https://github.com/Sagiroth/TortoiseBots/pull/1684)
+- The progress lines now show minutes spent and roughly how many minutes are left. [#1684](https://github.com/Sagiroth/TortoiseBots/pull/1684)
+
+---
+
+## v1.31.1 (2026-11-23)
+
+### World & Travel
+- Servers no longer crash on first start while bot flight routes are being prepared. [#1682](https://github.com/Sagiroth/TortoiseBots/pull/1682)
+- Portal names in the startup log now appear correctly. [#1682](https://github.com/Sagiroth/TortoiseBots/pull/1682)
+
+### Behind the scenes
+- Removed an outdated commented-out travel setting from the default config. [#1682](https://github.com/Sagiroth/TortoiseBots/pull/1682)
+
+---
+
+## v1.31.0 (2026-11-23)
+
+### Travel & World
+- Bots now have a full travel network ready on a fresh server, so long trips finish instead of stalling. [#1680](https://github.com/Sagiroth/TortoiseBots/pull/1680)
+- Bots get stuck far less on cross-zone journeys, and guild orders that need a long walk now succeed more often. [#1680](https://github.com/Sagiroth/TortoiseBots/pull/1680)
+
+### Guild Orders
+- A bot on a farm order with full bags now frees up space by throwing away grey items first, then the cheapest white junk. [#1679](https://github.com/Sagiroth/TortoiseBots/pull/1679)
+- Bots never sell anything green or better, quest items, bags, ammo or reagents to make room. [#1679](https://github.com/Sagiroth/TortoiseBots/pull/1679)
+- Farm orders no longer end after hours as failed just because the bot could not pick anything up. [#1679](https://github.com/Sagiroth/TortoiseBots/pull/1679)
+
+### Quests & Groups
+- When a bot confirms a shared party quest, the quest's special start effects no longer trigger a second time. [#1676](https://github.com/Sagiroth/TortoiseBots/pull/1676)
+
+---
+
+## v1.30.0 (2026-11-21)
+
+### Classes & Combat
+- Protection paladins now use Seal of Wisdom in dungeons so they don't run dry between pulls. [#1671](https://github.com/Sagiroth/TortoiseBots/pull/1671)
+- Paladin bots now keep Judgement of Wisdom up even when no other paladin is in the party. [#1671](https://github.com/Sagiroth/TortoiseBots/pull/1671)
+- Holy paladins now use Holy Strike instead of only standing back and healing. [#1671](https://github.com/Sagiroth/TortoiseBots/pull/1671)
+
+### Groups & Dungeons
+- Resuming a paused bot-led dungeon run no longer makes the tank walk back to the entrance. [#1671](https://github.com/Sagiroth/TortoiseBots/pull/1671)
+- Bots that win a roll with full bags now remember the item and come back for it. [#1674](https://github.com/Sagiroth/TortoiseBots/pull/1674)
+- To make room, a bot destroys its cheapest grey item first and never destroys quest or kept items. [#1674](https://github.com/Sagiroth/TortoiseBots/pull/1674)
+
+### World & Economy
+- Gathering bots no longer stop when their bags are completely full. [#1671](https://github.com/Sagiroth/TortoiseBots/pull/1671)
+
+### Dashboard
+- The dashboard now works when the server runs inside a container. [#1671](https://github.com/Sagiroth/TortoiseBots/pull/1671)
+
+### Behind the scenes
+- Confirmed the contribution licence for one contributor. [#1670](https://github.com/Sagiroth/TortoiseBots/pull/1670)
+
+---
+
 ## v1.29.3 (2026-11-20)
 
 ### Dashboard
