@@ -1,5 +1,3 @@
-<img width="2752" height="1536" alt="TortoiseBots" src="https://github.com/user-attachments/assets/a9a7f76d-b8ac-46f0-a058-30836559fe54" />
-
 [![Latest release](https://img.shields.io/gitlab/v/release/tortoisebots/TortoiseBots?label=release&logo=gitlab)](https://gitlab.com/tortoisebots/TortoiseBots/-/releases/permalink/latest)
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/sagiroth)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/A2QeKRtHcb)
