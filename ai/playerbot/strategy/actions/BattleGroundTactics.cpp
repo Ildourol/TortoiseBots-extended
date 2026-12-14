@@ -66,6 +66,10 @@ std::vector<uint32> const vFlagsWS = { GO_WS_SILVERWING_FLAG, GO_WS_WARSONG_FLAG
 // objects, one neutral entry for all three nodes.
 std::vector<uint32> const vFlagsSV = { BG_SV_OBJECTID_BANNER_0, BG_SV_OBJECTID_BANNER_A, BG_SV_OBJECTID_BANNER_CONT_A,
                                        BG_SV_OBJECTID_BANNER_H, BG_SV_OBJECTID_BANNER_CONT_H };
+// The paths live in a namespace of their own: a core can carry the same
+// global names (VMaNGOS's battle bots have vPath_*/vPaths_* in the game library).
+namespace TortoiseBotsBgPaths {
+
 // Sunnyglade Valley and Blood Ring have no waypoint paths: the navmesh walks
 // the bot straight to its objective.
 std::vector<BattleBotPath*> const vPaths_None;
@@ -1744,6 +1748,9 @@ std::vector<BattleBotPath*> const vPaths_HordeMine =
     &vPath_AV_Frostwolf_Graveyard_Flag_to_Coldtooth_Mine_Entrance,
     &vPath_AV_Coldtooth_Mine_Entrance_to_Coldtooth_Mine_Boss,
 };
+
+} // namespace TortoiseBotsBgPaths
+using namespace TortoiseBotsBgPaths;
 
 static std::pair<uint32, uint32> AB_AttackObjectives[] =
 {

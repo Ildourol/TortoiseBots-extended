@@ -22,6 +22,7 @@
 
 // pi-lens-ignore-file: clang:pp_file_not_found,clang:unknown_typename,clang:use_of_undeclared_identifier,clang:unknown_type_name,clang:undeclared_var_use,clang:incomplete_member_access
 #include "AhBotItemPool.h"
+#include "runtime/CoreSqlColumns.h"
 
 #include "../ai/playerbot/PlayerbotAIConfig.h"
 #include "../ai/playerbot/RandomItemMgr.h"
@@ -162,7 +163,7 @@ void CollectObtainableAndPhases(
     // 1. Map phases from areatrigger_teleport.
     std::unordered_map<uint32_t, uint32_t> mapPhases;
 #ifndef TORTOISEBOTS_VMANGOS_HOST
-    if (auto result = WorldDatabase.Query("SELECT target_map, required_phase FROM areatrigger_teleport"))
+    if (auto result = WorldDatabase.Query("SELECT target_map, " TB_SQL_TELEPORT_PHASE " FROM areatrigger_teleport"))
     {
         do
         {
@@ -347,7 +348,7 @@ void CollectObtainableAndPhases(
     // 6. Quest reward and choice reward items (event-gated quests inherit game_event.required_phase).
     std::unordered_map<uint32_t, uint32_t> eventPhases;
 #ifndef TORTOISEBOTS_VMANGOS_HOST
-    if (auto result = WorldDatabase.Query("SELECT entry, required_phase FROM game_event WHERE required_phase > 0"))
+    if (auto result = WorldDatabase.Query("SELECT entry, " TB_SQL_EVENT_PHASE " FROM game_event WHERE " TB_SQL_EVENT_PHASE " > 0"))
     {
         do
         {

@@ -1,5 +1,6 @@
 
 #include "playerbot/playerbot.h"
+#include "runtime/CoreSqlColumns.h"
 #include "GuildValues.h"
 #include "playerbot/strategy/values/BudgetValues.h"
 #include "playerbot/strategy/values/ItemUsageValue.h"
@@ -1625,7 +1626,7 @@ uint8 PetitionSignsValue::Calculate()
 #ifdef TORTOISEBOTS_VMANGOS_HOST
     auto result = CharacterDatabase.PQuery("SELECT player_guid FROM petition_sign WHERE petition_guid = '%u'", petitions.front()->getObjectGuid().GetCounter());
 #else
-    auto result = CharacterDatabase.PQuery("SELECT playerguid FROM petition_sign WHERE petitionguid = '%u'", petitions.front()->getObjectGuid().GetCounter());
+    auto result = CharacterDatabase.PQuery("SELECT " TB_COL_PETITION_PLAYER " FROM petition_sign WHERE " TB_COL_PETITION_GUID " = '%u'", petitions.front()->getObjectGuid().GetCounter());
 #endif
 
     return result ? (uint8)result->GetRowCount() : 0;

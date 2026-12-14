@@ -9,6 +9,7 @@
 // per distinct reagent; the auction mirror (a cached read) says whether the
 // counter may have it, never a live auction scan.
 #include "BotCommandHandlers.h"
+#include "runtime/CoreSqlColumns.h"
 #include "CommandShared.h"
 
 #include "../ai/playerbot/GuildOrderSources.h"
@@ -178,7 +179,7 @@ bool PreviewGuildHasMaker(Player* self, uint32_t guildId, uint32_t itemId, bool 
 #ifdef TORTOISEBOTS_VMANGOS_HOST
         "SELECT `guid` FROM `guild_member` WHERE `guild_id` = '%u' ORDER BY `guid`",
 #else
-        "SELECT `guid` FROM `guild_member` WHERE `guildid` = '%u' ORDER BY `guid`",
+        "SELECT `guid` FROM `guild_member` WHERE `" TB_COL_GUILD_ID "` = '%u' ORDER BY `guid`",
 #endif
         guildId));
     if (!result)

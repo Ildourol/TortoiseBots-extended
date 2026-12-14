@@ -21,6 +21,7 @@
  */
 
 #include "AhBotService.h"
+#include "runtime/CoreSqlColumns.h"
 #include "AhBotItemPool.h"
 #include "AhBotPricing.h"
 #include "AhBotSellerAccount.h"
@@ -650,7 +651,7 @@ bool AhBotService::StepBuyOne()
 #ifdef TORTOISEBOTS_VMANGOS_HOST
         CharacterDatabase.PExecute("UPDATE auction SET buyer_guid = '%u', last_bid = '%u' WHERE id = '%u'",
 #else
-        CharacterDatabase.PExecute("UPDATE auction SET buyguid = '%u', lastbid = '%u' WHERE id = '%u'",
+        CharacterDatabase.PExecute("UPDATE auction SET " TB_COL_AUCTION_BUYER " = '%u', " TB_COL_AUCTION_BID " = '%u' WHERE id = '%u'",
 #endif
             auction->bidder, auction->bid, auction->Id);
         ++m_totalBids;

@@ -27,9 +27,12 @@ struct BattleBotWaypoint
 
 typedef std::vector<BattleBotWaypoint> BattleBotPath;
 
+namespace TortoiseBotsBgPaths {
 extern std::vector<BattleBotPath*> const vPaths_WS;
 extern std::vector<BattleBotPath*> const vPaths_AB;
 extern std::vector<BattleBotPath*> const vPaths_AV;
+}
+using namespace TortoiseBotsBgPaths;
 
 class BGTactics : public MovementAction
 {
