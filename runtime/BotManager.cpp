@@ -42,6 +42,7 @@
 #include "Timer.h"
 // pi-lens-ignore: clang:pp_file_not_found
 #include "ObjectMgr.h"
+#include "ScriptMgr.h"
 #include "AccountMgr.h"
 #include "WorldPacket.h"
 #include "Chat.h"
@@ -1576,6 +1577,8 @@ void BotManager::OnPlayerLogin(::Player* player)
         player->UpdatePvP(true);
     }
 
+    sScriptMgr.OnBotLogin(player);
+
     TB_LOG_DETAIL("TortoiseBots: bot %s entered world through native PlayerScript", player->GetName());
 }
 
@@ -1623,6 +1626,8 @@ void BotManager::OnPlayerLogout(::Player* player)
         return;
 
     auto it = m_bots.find(player->GetObjectGuid().GetCounter());
+    if (it != m_bots.end() && it->second.record.enteredWorld)
+        sScriptMgr.OnBotLogout(player);
     if (it != m_bots.end() && it->second.aiAdapter)
         it->second.aiAdapter->Shutdown();
     if (it != m_bots.end())
