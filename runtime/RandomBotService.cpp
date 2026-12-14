@@ -918,7 +918,7 @@ bool RandomBotService::TryAutoCreate(LineageRequest const* lineage)
                 ++cnt;
         if (cnt >= accountLimit)
         {
-            sLog.outError("TortoiseBots: auto-create account %u at character limit (%u), excluding from auto-create", accId, accountLimit);
+            sLog.outDetail("TortoiseBots: auto-create account %u at character limit (%u), excluding from auto-create", accId, accountLimit);
             m_failedAutoCreateAccounts.insert(accId);
             continue;
         }

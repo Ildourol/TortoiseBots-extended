@@ -160,7 +160,12 @@ bool GuildHasRealPlayerMember(uint32_t guildId, uint32_t excludeGuidLow)
     if (!guildId)
         return false;
     std::unique_ptr<QueryResult> result(CharacterDatabase.PQuery(
-        "SELECT `guid` FROM `guild_member` WHERE `guildid` = '%u'", guildId));
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        "SELECT `guid` FROM `guild_member` WHERE `guild_id` = '%u'",
+#else
+        "SELECT `guid` FROM `guild_member` WHERE `guildid` = '%u'",
+#endif
+        guildId));
     if (!result)
         return false;
     do
@@ -256,7 +261,12 @@ void ApplyBotRankToGuild(uint32_t guildId)
     uint32_t rank = WantedBotRank(guildId, guild->GetRanksSize());
     // One member query feeds both the scope check and the moves.
     std::unique_ptr<QueryResult> result(CharacterDatabase.PQuery(
-        "SELECT `guid` FROM `guild_member` WHERE `guildid` = '%u'", guildId));
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        "SELECT `guid` FROM `guild_member` WHERE `guild_id` = '%u'",
+#else
+        "SELECT `guid` FROM `guild_member` WHERE `guildid` = '%u'",
+#endif
+        guildId));
     std::vector<uint32_t> members;
     if (result)
     {
@@ -307,7 +317,12 @@ void LoadBotRankManagementAtStartup()
     // warm the management verdict. Members are not moved: a rank a player
     // gave a bot stays; only joins and `.bot order rank` move bots.
     std::unique_ptr<QueryResult> result(CharacterDatabase.Query(
-        "SELECT `guildid`, `guid` FROM `guild_member` ORDER BY `guildid`"));
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        "SELECT `guild_id`, `guid` FROM `guild_member` ORDER BY `guild_id`"
+#else
+        "SELECT `guildid`, `guid` FROM `guild_member` ORDER BY `guildid`"
+#endif
+        ));
     if (!result)
         return;
     std::unordered_map<uint32_t, std::vector<uint32_t>> membersByGuild;

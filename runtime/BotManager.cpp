@@ -1905,7 +1905,11 @@ std::vector<OwnedCharacter> BotManager::GetOwnedCharacters(uint32_t ownerAccount
         "FROM `characters` c "
         "LEFT JOIN `tortoise_bots_owned_character` o "
         "ON o.`character_guid` = c.`guid` AND o.`owner_account_id` = '%u' "
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        "WHERE c.`deleted_time` IS NULL "
+#else
         "WHERE c.`deleteDate` IS NULL "
+#endif
         "AND (c.`account` = '%u' OR o.`character_guid` IS NOT NULL) "
         "ORDER BY c.`name`, c.`guid`",
         ownerAccountId, ownerAccountId));

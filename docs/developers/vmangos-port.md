@@ -46,18 +46,20 @@ Run the preflight from Extended, with the path to the target checkout.
 ```text
 python tools/prepare_vmangos_migrations.py --core <core-checkout>
 python -B -m unittest discover -s tools -p test_vmangos_port.py
-cmake -S <core-checkout> -B <enabled-build> -DMODULE_TORTOISEBOTS=static -DTORTOISEBOTS_DASHBOARD_DOWNLOAD=OFF
-cmake --build <enabled-build> --config Release --target mangosd
-cmake -S <core-checkout> -B <disabled-build> -DMODULE_TORTOISEBOTS=disabled
-cmake --build <disabled-build> --config Release --target mangosd
+cmake -S <core-checkout> -B "C:/Users/Admin/AntigravityProfiles/Projects Twow/vmangos-test-builds/build-tortoisebots" -DMODULE_TORTOISEBOTS=static -DBUILD_PLAYERBOTS=OFF -DTORTOISEBOTS_DASHBOARD_DOWNLOAD=OFF
+cmake --build "C:/Users/Admin/AntigravityProfiles/Projects Twow/vmangos-test-builds/build-tortoisebots" --config Release --target mangosd
+cmake -S <core-checkout> -B "C:/Users/Admin/AntigravityProfiles/Projects Twow/vmangos-test-builds/build-core-only" -DMODULE_TORTOISEBOTS=disabled -DBUILD_PLAYERBOTS=ON
+cmake --build "C:/Users/Admin/AntigravityProfiles/Projects Twow/vmangos-test-builds/build-core-only" --config Release --target mangosd
 ```
 
-The module requests C++17 for its target. The target baseline still builds its
-legacy PlayerBots. Keep `RandomBot.Enable`, `BattleBot.AutoJoin`, and the core
-`AHBot.Enable` off during module testing. Full legacy build isolation is
-core-side follow-up work. On VMaNGOS, auction eligibility currently uses the
-core's loaded data without the original host's separate Turtle content-phase
-filter. Validate auction behavior independently before enabling module AhBot.
+The module requests C++17 for its target. Pass `-DBUILD_PLAYERBOTS=OFF` when
+building with `TortoiseBots-extended` to isolate the core's legacy PlayerBots
+(keep `RandomBot.Enable`, `BattleBot.AutoJoin`, and `AHBot.Enable` off if
+testing with `BUILD_PLAYERBOTS=ON`). Keep all local test builds and test
+staging under `C:/Users/Admin/AntigravityProfiles/Projects Twow/vmangos-test-builds`.
+On VMaNGOS, auction eligibility currently uses the core's loaded data without
+the original host's separate Turtle content-phase filter. Validate auction
+behavior independently before enabling module AhBot.
 
 ## Stage and validate the databases
 
@@ -72,7 +74,7 @@ For a VMaNGOS realm that has never installed TortoiseBots, stage the audited
 character migrations outside both source checkouts:
 
 ```text
-python tools/prepare_vmangos_migrations.py --core <core-checkout> --output <new-staging-directory>
+python tools/prepare_vmangos_migrations.py --core <core-checkout> --output "C:/Users/Admin/AntigravityProfiles/Projects Twow/vmangos-test-builds/staging-char-migrations"
 ```
 
 Staging copies the selected migrations as `*_characters.sql` without executing

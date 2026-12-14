@@ -175,7 +175,11 @@ bool PreviewGuildHasMaker(Player* self, uint32_t guildId, uint32_t itemId, bool 
     if (!self || !guildId || !itemId)
         return false;
     std::unique_ptr<QueryResult> result(CharacterDatabase.PQuery(
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        "SELECT `guid` FROM `guild_member` WHERE `guild_id` = '%u' ORDER BY `guid`",
+#else
         "SELECT `guid` FROM `guild_member` WHERE `guildid` = '%u' ORDER BY `guid`",
+#endif
         guildId));
     if (!result)
         return false;

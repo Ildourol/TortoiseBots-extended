@@ -241,7 +241,12 @@ static bool HandlePoolAccounts(ChatHandler* handler)
     {
         uint32 characters = 0;
         std::unique_ptr<QueryResult> count(CharacterDatabase.PQuery(
-            "SELECT COUNT(*) FROM `characters` WHERE `deleteDate` IS NULL AND `account` = '%u'", account.accountId));
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            "SELECT COUNT(*) FROM `characters` WHERE `deleted_time` IS NULL AND `account` = '%u'",
+#else
+            "SELECT COUNT(*) FROM `characters` WHERE `deleteDate` IS NULL AND `account` = '%u'",
+#endif
+            account.accountId));
         if (count)
             characters = count->Fetch()[0].GetUInt32();
         handler->PSendSysMessage("  #%u %s [%s] - %u character(s)%s",

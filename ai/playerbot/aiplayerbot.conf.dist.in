@@ -1209,7 +1209,7 @@ AiPlayerbot.AhBot.RespectContentPhase = 1
 AiPlayerbot.DisableActivityPriorities = 1
 
 # Force bots to become active when a player is nearby
-#AiPlayerbot.ForceActiveWhenNearPlayer = 0
+AiPlayerbot.ForceActiveWhenNearPlayer = 1
 
 # Force bots to become active when guild orders are enabled
 #AiPlayerbot.GuildOrderAlwaysActive = 1
@@ -1250,7 +1250,7 @@ AiPlayerbot.GuildOrderSubOrderDepth = 3
 # Percentage (not a count) of "alone" bots kept fully active when
 # DisableActivityPriorities = 0; the active set rotates ~1% per minute.
 # Default is 10, higher numbers may affect performance
-# AiPlayerbot.botActiveAlone = 10
+AiPlayerbot.botActiveAlone = 10
 
 # Sync non-random bot alt levels to master level automatically
 # When enabled, bot alts will level up one level at a time to match their master's level
@@ -2826,7 +2826,7 @@ AiPlayerbot.RandombotsWalkingRPG = 0
 # Bots greet real players passing by (text emote, once per encounter).
 # Bots never greet other bots: the pool is hundreds of them, so greetings only
 # make sense for a real player audience. 0 disables greetings entirely.
-AiPlayerbot.EnableGreet = 1
+AiPlayerbot.EnableGreet = 0
 
 # Seconds before the same real player is greeted again by the same bot.
 # A player who keeps walking in and out of sight is greeted once per window.
@@ -2876,7 +2876,7 @@ AiPlayerbot.XPRate = 3
 
 # Set minimum level of randombots where gets enchants on items (Maxlevel + 1 to disable)
 # Default: 10
-AiPlayerbot.minEnchantingBotLevel = 10
+AiPlayerbot.minEnchantingBotLevel = 60
 
 # Randombots checking players gear score level and deny the group invite if it's too low
 # Default: 0 (disabled)
@@ -3026,7 +3026,7 @@ AiPlayerbot.EquipUpgradeThreshold = 1.1
 
 # Sync quests with player (Bots will complete quests the moment you hand them in. Bots will ignore looting quest items.)
 # Default: 0 (disabled)
-AiPlayerbot.SyncQuestWithPlayer = 0
+AiPlayerbot.SyncQuestWithPlayer = 1
 
 # Bot completes its own quests the moment the real player hands the shared quest in
 #AiPlayerbot.SyncQuestForPlayer = 0
@@ -3052,7 +3052,7 @@ AiPlayerbot.AutoLearnQuestSpellsAlts = 0
 
 # Alt Bots automatically learn class spells from books dropped from dungeons and raids when leveled and they reached the required level of the book.
 # Default: 0 (disabled)
-AiPlayerbot.AutoLearnDroppedSpells = 0
+AiPlayerbot.AutoLearnDroppedSpells = 1
 
 # Hunter and warlock pets of pool bots and hired companions train themselves on every
 # level-up: hunter pets get their family's best build within 4 active abilities and
@@ -4068,7 +4068,7 @@ AiPlayerbot.UseKnockback = 1
 
 # Set 'wander' as a default following strategy instead of 'follow' (Bots have freedom to move around while near master)
 # Applies to bots without a real-player master; a bot whose master is a real player always rebuilds with 'follow'
-#AiPlayerbot.UseWanderAsDefaultFollowStrategy = 1
+AiPlayerbot.UseWanderAsDefaultFollowStrategy = 1
 
 # Default bot formation
 #AiPlayerbot.DefaultFormation = chaos
@@ -4112,9 +4112,9 @@ AiPlayerbot.PerfMonEnabled = 0
 #         breath          (underwater breathing)
 #         quest           (quests complete instantly)
 # Cheats for alts
-AiPlayerbot.BotCheats = repair,breath
+AiPlayerbot.BotCheats = taxi,item,breath,repair
 # Cheats for randombots
-AiPlayerbot.RndBotCheats = repair,breath,item
+AiPlayerbot.RndBotCheats = taxi,item,breath,repair
 
 # There is no ".bot self" in TortoiseBots: a character you are playing never turns into a bot.
 # Only one effect of this key is left, the "always online" lists below: with 5 every character

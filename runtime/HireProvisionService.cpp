@@ -897,7 +897,12 @@ bool HireProvisionService::CreateCandidate(HireSelection const& sel, uint32_t re
         if (AhBotSellerAccount::Instance().IsSellerAccount(id))
             return false;
         std::unique_ptr<QueryResult> rows(CharacterDatabase.PQuery(
-            "SELECT guid, race, account FROM characters WHERE account = '%u' AND deleteDate IS NULL", id));
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            "SELECT guid, race, account FROM characters WHERE account = '%u' AND deleted_time IS NULL",
+#else
+            "SELECT guid, race, account FROM characters WHERE account = '%u' AND deleteDate IS NULL",
+#endif
+            id));
         uint32_t count = 0;
         bool hasAlliance = false;
         bool hasHorde = false;

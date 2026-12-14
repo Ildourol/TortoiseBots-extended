@@ -3390,7 +3390,11 @@ bool PlaceSubOrders(uint32_t nowMs)
             // Ordered: the scan resumes at a guid, so an unordered result
             // would move the resume point between attempts and skip members.
             std::unique_ptr<QueryResult> result(CharacterDatabase.PQuery(
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                "SELECT `guid` FROM `guild_member` WHERE `guild_id` = '%u' ORDER BY `guid`",
+#else
                 "SELECT `guid` FROM `guild_member` WHERE `guildid` = '%u' ORDER BY `guid`",
+#endif
                 parent->guildId));
             if (result)
             {

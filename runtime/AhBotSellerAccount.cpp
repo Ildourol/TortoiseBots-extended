@@ -215,7 +215,11 @@ void AhBotSellerAccount::EnsureLoadedLocked() const
         std::unique_ptr<QueryResult> liveRows(CharacterDatabase.PQuery(
             "SELECT c.`guid`, c.`race` FROM `characters` c "
             "INNER JOIN `tortoise_bots_ahbot_seller` s ON s.`guid` = c.`guid` "
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            "WHERE c.`account` = '%u' AND c.`deleted_time` IS NULL ORDER BY c.`guid`",
+#else
             "WHERE c.`account` = '%u' AND c.`deleteDate` IS NULL ORDER BY c.`guid`",
+#endif
             m_accountId));
         if (liveRows)
         {
@@ -552,7 +556,12 @@ void AhBotSellerAccount::RunRepairCheck()
 
     // Verify active non-deleted characters on this account.
     std::unique_ptr<QueryResult> charCountRes(CharacterDatabase.PQuery(
-        "SELECT COUNT(*) FROM `characters` WHERE `account` = '%u' AND `deleteDate` IS NULL", accountId));
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        "SELECT COUNT(*) FROM `characters` WHERE `account` = '%u' AND `deleted_time` IS NULL",
+#else
+        "SELECT COUNT(*) FROM `characters` WHERE `account` = '%u' AND `deleteDate` IS NULL",
+#endif
+        accountId));
     if (!charCountRes)
     {
         sLog.outError("TortoiseBots: AhBot seller repair could not query characters on account %u", accountId);
@@ -573,7 +582,11 @@ void AhBotSellerAccount::RunRepairCheck()
             "SELECT c.`guid`, c.`race`, s.`account_id`, s.`faction` "
             "FROM `characters` c "
             "LEFT JOIN `tortoise_bots_ahbot_seller` s ON s.`guid` = c.`guid` "
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            "WHERE c.`account` = '%u' AND c.`deleted_time` IS NULL ORDER BY c.`guid`",
+#else
             "WHERE c.`account` = '%u' AND c.`deleteDate` IS NULL ORDER BY c.`guid`",
+#endif
             accountId));
         if (!charRows)
         {

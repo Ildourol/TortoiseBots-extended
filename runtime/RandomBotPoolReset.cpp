@@ -140,7 +140,11 @@ bool RandomBotPoolReset::SnapshotTargets(std::string& error)
     std::string accounts = RandomBotAccountRegistry::Instance().AccountIdList();
     std::unique_ptr<QueryResult> rows(CharacterDatabase.PQuery(
         "SELECT `guid`, `account`, `name` FROM `characters` "
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        "WHERE `deleted_time` IS NULL AND `account` IN (%s) "
+#else
         "WHERE `deleteDate` IS NULL AND `account` IN (%s) "
+#endif
         "AND `guid` NOT IN (SELECT `bot_guid` FROM `tortoise_bots_claimed`) "
         "AND `guid` NOT IN (SELECT s.`friend` FROM `character_social` s "
         "JOIN `characters` o ON o.`guid` = s.`guid` WHERE (s.`flags` & 1) AND o.`account` NOT IN (%s)) "
@@ -211,7 +215,12 @@ bool RandomBotPoolReset::PreflightGuilds(std::string& error) const
 
     uint32 ledGuilds = 0;
     std::unique_ptr<QueryResult> count(CharacterDatabase.PQuery(
-        "SELECT COUNT(*) FROM `guild` WHERE `leaderguid` IN (%s)", guidList.c_str()));
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        "SELECT COUNT(*) FROM `guild` WHERE `leader_guid` IN (%s)",
+#else
+        "SELECT COUNT(*) FROM `guild` WHERE `leaderguid` IN (%s)",
+#endif
+        guidList.c_str()));
     if (!count)
     {
         error = "guild preflight query failed";
@@ -227,11 +236,20 @@ bool RandomBotPoolReset::PreflightGuilds(std::string& error) const
     // must not be touched by a pool reset, so any non-pool member blocks the
     // whole reset before the first deletion.
     std::unique_ptr<QueryResult> rows(CharacterDatabase.PQuery(
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        "SELECT g.`guild_id`, g.`name`, g.`leader_guid`, gm.`guid`, c.`account` "
+        "FROM `guild` g "
+        "LEFT JOIN `guild_member` gm ON gm.`guild_id` = g.`guild_id` "
+        "LEFT JOIN `characters` c ON c.`guid` = gm.`guid` "
+        "WHERE g.`leader_guid` IN (%s)",
+#else
         "SELECT g.`guildid`, g.`name`, g.`leaderguid`, gm.`guid`, c.`account` "
         "FROM `guild` g "
         "LEFT JOIN `guild_member` gm ON gm.`guildid` = g.`guildid` "
         "LEFT JOIN `characters` c ON c.`guid` = gm.`guid` "
-        "WHERE g.`leaderguid` IN (%s)", guidList.c_str()));
+        "WHERE g.`leaderguid` IN (%s)",
+#endif
+        guidList.c_str()));
     if (!rows)
     {
         error = "guild membership preflight query failed";

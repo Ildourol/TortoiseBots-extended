@@ -80,6 +80,7 @@ Use the smallest check that proves the change, and never report runtime behaviou
 - Module C++: one cached build after the batch is coherent — the Docker dev loop in `../tortoise-docker` (`./dev/build-playerbots`, then `./dev/restart-server`; it builds the live `TortoiseBots` checkout). Read that repo's README first; never run destructive Docker/DB commands unless asked.
 - Runtime: the smallest relevant check (server boots, module loads, bot enters world and acts, clean logout/shutdown, no DB/session errors in the log).
 - Core-seam or build-gating change: module build while iterating, full module ON/OFF matrix before handing over.
+- Windows VMaNGOS test builds and migration staging live in `C:\Users\Admin\AntigravityProfiles\Projects Twow\vmangos-test-builds` (`build-tortoisebots` with `-DMODULE_TORTOISEBOTS=static -DBUILD_PLAYERBOTS=OFF`, `build-core-only` with `-DMODULE_TORTOISEBOTS=disabled -DBUILD_PLAYERBOTS=ON`, and staging outputs).
 
 ## Reporting
 
