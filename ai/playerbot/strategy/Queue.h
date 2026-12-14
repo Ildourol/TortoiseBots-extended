@@ -31,6 +31,6 @@ public:
     // why trace: these were triggered but a more relevant action ran first.
     void Snapshot(std::vector<PendingAction>& out, size_t limit);
 private:
-	std::list<ActionBasket*> actions;
+	std::vector<ActionBasket*> actions;
 };
 }

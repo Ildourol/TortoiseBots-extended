@@ -176,6 +176,7 @@ namespace ai
 	    virtual ~Engine(void);
 
     protected:
+        bool PushNextAction(const NextAction& nextAction, float forceRelevance, bool skipPrerequisites, const Event& event, const char* pushType);
         bool MultiplyAndPush(NextAction** actions, float forceRelevance, bool skipPrerequisites, const Event& event, const char* pushType);
         bool MultiplyAndPush(const std::vector<NextAction>& actions, float forceRelevance, bool skipPrerequisites, const Event& event, const char* pushType);
         bool Reset();
@@ -216,6 +217,10 @@ namespace ai
         // Per engine, world thread only; cleared whenever `strategies` changes.
         static constexpr size_t kMaxActionNodePrototypes = 1024;
         std::unordered_map<std::string, std::unique_ptr<ActionNode>> actionNodePrototypes;
+        std::vector<NextAction> defaultActionsCache;
+        Value<bool>* forceRebuffProposedValue = nullptr;
+        Value<bool>* forceRebuffPendingValue = nullptr;
+        Value<int32>* forceRebuffBeginMsValue = nullptr;
         float lastRelevance;
         std::string lastAction;
         char lastOutcomeName[24] = {0};

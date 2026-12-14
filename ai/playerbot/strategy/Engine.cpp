@@ -231,6 +231,7 @@ void Engine::Init()
     if (!Reset())
         return;
 
+    defaultActionsCache.clear();
     for (std::map<std::string, Strategy*>::iterator i = strategies.begin(); i != strategies.end(); i++)
     {
         Strategy* strategy = i->second;
@@ -246,9 +247,19 @@ void Engine::Init()
         for (TriggerNode* trigger : modernTriggers)
             triggers.push_back(trigger);
 
-        MultiplyAndPush(strategy->getDefaultActions(state), 0.0f, false, Event(), "default");
-        MultiplyAndPush(strategy->getDefaultActions(), 0.0f, false, Event(), "default");
+        if (NextAction** legacyDefaults = strategy->getDefaultActions(state))
+        {
+            for (int j = 0; legacyDefaults[j]; ++j)
+            {
+                defaultActionsCache.push_back(*legacyDefaults[j]);
+                delete legacyDefaults[j];
+            }
+            delete[] legacyDefaults;
+        }
+        std::vector<NextAction> const modernDefaults = strategy->getDefaultActions();
+        defaultActionsCache.insert(defaultActionsCache.end(), modernDefaults.begin(), modernDefaults.end());
     }
+    PushDefaultActions();
 
     // M2 anchor: one line per graph rebuild so topology changes (and only
     // topology changes) are visible in the trail. Proves the no-op
@@ -307,8 +318,12 @@ bool Engine::DoNextAction(Unit* unit, int depth, bool minimal, bool isStunned)
     // Force-rebuff cycle roll (donor RollBuffPendingCycle): the per-tick
     // "buff proposed / buff pending" flags clear at tick start so each tick
     // re-derives them from its own trigger evaluations and casts.
-    aiObjectContext->GetValue<bool>("manual bool", "force rebuff buff proposed")->Set(false);
-    aiObjectContext->GetValue<bool>("manual bool", "force rebuff buff pending")->Set(false);
+    if (!forceRebuffProposedValue)
+        forceRebuffProposedValue = aiObjectContext->GetValue<bool>("manual bool", "force rebuff buff proposed");
+    if (!forceRebuffPendingValue)
+        forceRebuffPendingValue = aiObjectContext->GetValue<bool>("manual bool", "force rebuff buff pending");
+    forceRebuffProposedValue->Set(false);
+    forceRebuffPendingValue->Set(false);
     ProcessTriggers(minimal);
     PushDefaultActions();
 
@@ -369,10 +384,6 @@ bool Engine::DoNextAction(Unit* unit, int depth, bool minimal, bool isStunned)
             // NOTE: queue.Pop() deletes basket
             ActionNode* actionNode = queue.Pop();
             Action* action = InitializeAction(actionNode);
-
-            std::string actionName = (action ? action->getName() : "unknown");
-            if (!event.getSource().empty())
-                actionName += " <" + event.getSource() + ">";
 
             // E2E green: PerformanceMonitor stub
 
@@ -668,6 +679,44 @@ ActionNode* Engine::CreateActionNode(const std::string& name)
     return new ActionNode(name);
 }
 
+bool Engine::PushNextAction(const NextAction& nextAction, float forceRelevance, bool skipPrerequisites, const Event& event, const char* pushType)
+{
+    ActionNode* actionNode = CreateActionNode(nextAction.getName());
+    InitializeAction(actionNode);
+
+    bool shouldPush = false;
+    float k = nextAction.getRelevance();
+    if (forceRelevance > 0.0f)
+    {
+        k = forceRelevance;
+    }
+    else if (strcmp(pushType, "default") == 0)
+    {
+        k -= 200.0f;
+        shouldPush = true;
+    }
+    else if (strcmp(pushType, "prereq") == 0 || strcmp(pushType, "alt") == 0 || strcmp(pushType, "again") == 0)
+    {
+        k = forceRelevance;
+        shouldPush = true;
+    }
+
+    if (!shouldPush)
+    {
+        shouldPush = k > 0.0f;
+    }
+
+    if (shouldPush)
+    {
+        LogAction("PUSH:%s - %f (%s) src=%s", actionNode->getName().c_str(), k, pushType, event.getSource().c_str());
+        queue.Push(new ActionBasket(actionNode, k, skipPrerequisites, event));
+        return true;
+    }
+
+    delete actionNode;
+    return false;
+}
+
 bool Engine::MultiplyAndPush(NextAction** actions, float forceRelevance, bool skipPrerequisites, const Event& event, const char* pushType)
 {
     bool pushed = false;
@@ -678,41 +727,8 @@ bool Engine::MultiplyAndPush(NextAction** actions, float forceRelevance, bool sk
             NextAction* nextAction = actions[j];
             if (nextAction)
             {
-                ActionNode* actionNode = CreateActionNode(nextAction->getName());
-                InitializeAction(actionNode);
-
-                bool shouldPush = false;
-                float k = nextAction->getRelevance();
-                if (forceRelevance > 0.0f)
-                {
-                    k = forceRelevance;
-                }
-                else if (strcmp(pushType, "default") == 0)
-                {
-                    k -= 200.0f;
-                    shouldPush = true;
-                }
-                else if (strcmp(pushType, "prereq") == 0 || strcmp(pushType, "alt") == 0 || strcmp(pushType, "again") == 0)
-                {
-                    k = forceRelevance;
-                    shouldPush = true;
-                }
-
-                if (!shouldPush)
-                {
-                    shouldPush = k > 0.0f;
-                }
-
-                if (shouldPush)
-                {
-                    LogAction("PUSH:%s - %f (%s) src=%s", actionNode->getName().c_str(), k, pushType, event.getSource().c_str());
-                    queue.Push(new ActionBasket(actionNode, k, skipPrerequisites, event));
+                if (PushNextAction(*nextAction, forceRelevance, skipPrerequisites, event, pushType))
                     pushed = true;
-                }
-                else
-                {
-                    delete actionNode;
-                }
 
                 delete nextAction;
             }
@@ -727,13 +743,16 @@ bool Engine::MultiplyAndPush(NextAction** actions, float forceRelevance, bool sk
 bool Engine::MultiplyAndPush(const std::vector<NextAction>& actions, float forceRelevance,
                              bool skipPrerequisites, const Event& event, const char* pushType)
 {
-    NextAction** compatibleActions = new NextAction*[actions.size() + 1];
-    size_t index = 0;
-    for (const NextAction& action : actions)
-        compatibleActions[index++] = new NextAction(action);
+    if (actions.empty())
+        return false;
 
-    compatibleActions[index] = NULL;
-    return MultiplyAndPush(compatibleActions, forceRelevance, skipPrerequisites, event, pushType);
+    bool pushed = false;
+    for (const NextAction& action : actions)
+    {
+        if (PushNextAction(action, forceRelevance, skipPrerequisites, event, pushType))
+            pushed = true;
+    }
+    return pushed;
 }
 
 ActionResult Engine::ExecuteAction(const std::string& name, Event& event)
@@ -973,9 +992,15 @@ void Engine::ProcessTriggers(bool minimal)
             // IsActive gate (OOC + pending); the tick-start roll clears it.
             if (trigger->IsBuffTrigger() && !trigger->IsDebuffTrigger() && ai->GetBot() && !ai->GetBot()->IsInCombat())
             {
-                uint32 beginMs = aiObjectContext->GetValue<int32>("manual int", "force rebuff begin ms")->Get();
+                if (!forceRebuffBeginMsValue)
+                    forceRebuffBeginMsValue = aiObjectContext->GetValue<int32>("manual int", "force rebuff begin ms");
+                uint32 beginMs = forceRebuffBeginMsValue->Get();
                 if (beginMs && ai::ForceRebuffPending(beginMs, WorldTimer::getMSTime()))
-                    aiObjectContext->GetValue<bool>("manual bool", "force rebuff buff proposed")->Set(true);
+                {
+                    if (!forceRebuffProposedValue)
+                        forceRebuffProposedValue = aiObjectContext->GetValue<bool>("manual bool", "force rebuff buff proposed");
+                    forceRebuffProposedValue->Set(true);
+                }
             }
             MultiplyAndPush(node->getHandlers(), 0.0f, false, event, "trigger");
             LogAction("T:%s src=%s", trigger->getName().c_str(), event.getSource().c_str());
@@ -991,12 +1016,10 @@ void Engine::ProcessTriggers(bool minimal)
 
 void Engine::PushDefaultActions()
 {
-    for (std::map<std::string, Strategy*>::iterator i = strategies.begin(); i != strategies.end(); i++)
-    {
-        Strategy* strategy = i->second;
-        MultiplyAndPush(strategy->getDefaultActions(state), 0.0f, false, Event(), "default");
-        MultiplyAndPush(strategy->getDefaultActions(), 0.0f, false, Event(), "default");
-    }
+    if (defaultActionsCache.empty())
+        return;
+
+    MultiplyAndPush(defaultActionsCache, 0.0f, false, Event(), "default");
 }
 
 std::string Engine::ListStrategies()
@@ -1025,11 +1048,11 @@ std::list<std::string_view> Engine::GetStrategies()
 
 void Engine::PushAgain(ActionNode* actionNode, float relevance, const Event& event)
 {
-    NextAction** nextAction = new NextAction*[2];
-    nextAction[0] = new NextAction(actionNode->getName(), relevance);
-    nextAction[1] = NULL;
-    MultiplyAndPush(nextAction, relevance, true, event, "again");
-    delete actionNode;
+    if (!actionNode)
+        return;
+
+    LogAction("PUSH:%s - %f (again) src=%s", actionNode->getName().c_str(), relevance, event.getSource().c_str());
+    queue.Push(new ActionBasket(actionNode, relevance, true, event));
 }
 
 bool Engine::ContainsStrategy(StrategyType type)
@@ -1140,6 +1163,14 @@ bool Engine::ListenAndExecute(Action* action, Event& event)
 
 void Engine::LogAction(const char* format, ...)
 {
+    Player* bot = ai ? ai->GetBot() : nullptr;
+    if (sPlayerbotAIConfig.logInGroupOnly && (!bot || !bot->GetGroup()) &&
+        !ai->HasRealPlayerMaster() &&
+        !sPlayerbotAIConfig.enableActionLog)
+    {
+        return;
+    }
+
     char buf[1024];
 
     va_list ap;
@@ -1155,8 +1186,7 @@ void Engine::LogAction(const char* format, ...)
         lastAction = (pos == std::string::npos ? "" : lastAction.substr(pos));
     }
 
-    Player* bot = ai->GetBot();
-    if (sPlayerbotAIConfig.logInGroupOnly && !bot->GetGroup())
+    if (sPlayerbotAIConfig.logInGroupOnly && (!bot || !bot->GetGroup()))
         return;
 
     sLog.outDetail( "%s %s", bot->GetName(), buf);

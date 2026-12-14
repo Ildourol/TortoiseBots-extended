@@ -848,9 +848,45 @@ bool CastEnchantItemAction::isPossible()
     return GetSpellID() && AI_VALUE2(Item*, "item for spell", GetSpellID());
 }
 
+bool CastHealingSpellAction::IsStrictFocusHealTargetAllowed()
+{
+    if (!ai->HasStrategy("focus heal targets", BotState::BOT_STATE_COMBAT) || !AI_VALUE(bool, "strict focus heal"))
+        return true;
+
+    Unit* target = GetTarget();
+    if (!target)
+        return false;
+
+    std::list<ObjectGuid> const& focusHealTargets = AI_VALUE(std::list<ObjectGuid>, "focus heal targets");
+    return std::find(focusHealTargets.begin(), focusHealTargets.end(), target->getObjectGuid()) != focusHealTargets.end();
+}
+
+bool CastHealingSpellAction::isUseful()
+{
+    return CastAuraSpellAction::isUseful() && IsStrictFocusHealTargetAllowed();
+}
+
+Unit* CurePartyMemberAction::GetTarget()
+{
+    Unit* target = CastSpellAction::GetTarget();
+    if (target && target != bot && ai->HasAuraToDispel(target, dispelType))
+        return target;
+
+    RESET_AI_VALUE2(Unit*, "party member to dispel", GetTargetQualifier());
+    return CastSpellAction::GetTarget();
+}
+
+bool CurePartyMemberAction::Execute(Event& event)
+{
+    bool const executed = CastSpellAction::Execute(event);
+    if (executed)
+        RESET_AI_VALUE2(Unit*, "party member to dispel", GetTargetQualifier());
+    return executed;
+}
+
 bool CastAoeHealSpellAction::isUseful()
 {
-    return CastSpellAction::isUseful();
+    return CastSpellAction::isUseful() && IsStrictFocusHealTargetAllowed();
 }
 
 // Night2 gaps 1+2 (donor HealerAutoSaveManaMultiplier): refuse to START a

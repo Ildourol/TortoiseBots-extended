@@ -1749,6 +1749,19 @@ void TravelMgr::Clear()
 
 int32 TravelMgr::GetAreaLevel(uint32 area_id)
 {
+    {
+        std::shared_lock<std::shared_mutex> readLock(areaLevelsMutex);
+        auto lev = areaLevels.find(area_id);
+        if (lev != areaLevels.end())
+            return lev->second;
+    }
+
+    std::unique_lock<std::shared_mutex> writeLock(areaLevelsMutex);
+    return GetAreaLevelLocked(area_id);
+}
+
+int32 TravelMgr::GetAreaLevelLocked(uint32 area_id)
+{
     auto lev = areaLevels.find(area_id);
 
     if (lev != areaLevels.end())
@@ -1781,7 +1794,7 @@ int32 TravelMgr::GetAreaLevel(uint32 area_id)
         if (!subArea || subArea->ZoneId != area->Id)
             continue;
 
-        int32 subLevel = GetAreaLevel(subArea->Id);
+        int32 subLevel = GetAreaLevelLocked(subArea->Id);
 
         if (!subLevel)
             continue;
@@ -1805,7 +1818,7 @@ int32 TravelMgr::GetAreaLevel(uint32 area_id)
     if (area->ZoneId)
     {
         areaLevels[area_id] = 0; //Set a temporary value so it wont be counted.
-        level = GetAreaLevel(area->ZoneId);
+        level = GetAreaLevelLocked(area->ZoneId);
         areaLevels[area_id] = level;
         return areaLevels[area_id];
     }
@@ -1817,6 +1830,7 @@ int32 TravelMgr::GetAreaLevel(uint32 area_id)
 
 bool TravelMgr::TryGetValidatedAreaLevel(uint32 areaId, int32& outLevel) const
 {
+    std::shared_lock<std::shared_mutex> readLock(areaLevelsMutex);
     auto it = areaLevels.find(areaId);
     if (it != areaLevels.end() && it->second > 0)
     {
@@ -1920,6 +1934,13 @@ void TravelMgr::LoadAreaLevels()
     } while (result->NextRow());
 
     sLog.outString(">> Loaded " SIZEFMTD " area levels.", areaLevels.size());
+
+    std::unique_lock<std::shared_mutex> writeLock(areaLevelsMutex);
+    for (uint32 id = 0; id < sAreaStore.GetMaxEntry(); ++id)
+    {
+        if (GetAreaEntryByAreaID(id))
+            GetAreaLevelLocked(id);
+    }
 }
 
 void TravelMgr::LoadQuestTravelTable()
@@ -2059,6 +2080,7 @@ void TravelMgr::LoadQuestTravelTable()
         if (!point.isValid())
             continue;
 
+        point.FetchArea();
         AreaTableEntry const* area = point.GetArea();
 
         if (!area)
@@ -2066,8 +2088,6 @@ void TravelMgr::LoadQuestTravelTable()
 
         if (!area->ExploreFlag)
             continue;
-
-        point.FetchArea();
 
         pointsMap.insert_or_assign(point.GetRawValue(), point);
 

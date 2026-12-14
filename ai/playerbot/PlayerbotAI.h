@@ -368,8 +368,8 @@ public:
 
     void HandleCommands();
     // Chat commands waiting for the next reaction pass (HandleCommands drains them).
-    size_t QueuedChatCommandCount() const { return chatCommands.size(); }
-    void QueueChatCommand(std::string const& command, Player* owner, time_t at) { chatCommands.push(ChatCommandHolder(command, owner, CHAT_MSG_WHISPER, at)); }
+    size_t QueuedChatCommandCount() const { std::lock_guard<std::mutex> lock(m_chatQueuesMutex); return chatCommands.size(); }
+    void QueueChatCommand(std::string const& command, Player* owner, time_t at) { std::lock_guard<std::mutex> lock(m_chatQueuesMutex); chatCommands.push(ChatCommandHolder(command, owner, CHAT_MSG_WHISPER, at)); }
 private:
     void UpdateAIInternal(uint32 elapsed, bool minimal = false) override;
 public:
@@ -1165,6 +1165,7 @@ protected:
     BotState currentState;
     ChatHelper chatHelper;
     std::queue<ChatCommandHolder> chatCommands;
+    mutable std::mutex m_chatQueuesMutex;
     PacketHandlingHelper botOutgoingPacketHandlers;
     PacketHandlingHelper masterIncomingPacketHandlers;
     PacketHandlingHelper masterOutgoingPacketHandlers;
@@ -1203,6 +1204,8 @@ protected:
     // Last ms clock InitAmmo ran from the per-tick ammo refill (#401): a
     // failed resync (bags full) retries at most once a minute, never busy-loops.
     uint32 m_lastAmmoResyncMs = 0;
+    uint32 m_lastRepairCheckMs = 0;
+    uint32 m_lastAmmoRefillMs = 0;
     // Last ms clock the pool ration top-up ran; it walks the bags, so once per
     // 30 s per bot is plenty for a stack that is never eaten down.
     uint32 m_lastRationRefillMs = 0;

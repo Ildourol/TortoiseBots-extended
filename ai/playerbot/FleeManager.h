@@ -67,6 +67,7 @@ namespace ai
 
 	private:
 		void calculatePossibleDestinations(std::list<FleePoint*> &points);
+		void calculateDistanceToCreatures(FleePoint *point, std::vector<Unit*> const& threatUnits);
 		void calculateDistanceToCreatures(FleePoint *point);
 		void cleanup(std::list<FleePoint*> &points);
 		FleePoint* selectOptimalDestination(std::list<FleePoint*> &points,

@@ -6,6 +6,7 @@
 #include "NamedObjectContext.h"
 #include "Strategy.h"
 #include <set>
+#include <charconv>
 
 namespace ai
 {
@@ -43,8 +44,14 @@ namespace ai
         template<class T>
         Value<T>* GetValue(const std::string& name, int32 param)
         {
-	std::ostringstream out; out << param;
-            return GetValue<T>(name, out.str());
+            char buf[16];
+            auto [ptr, ec] = std::to_chars(buf, buf + sizeof(buf), param);
+            std::string key;
+            key.reserve(name.size() + 2 + static_cast<size_t>(ptr - buf));
+            key.append(name);
+            key.append("::", 2);
+            key.append(buf, static_cast<size_t>(ptr - buf));
+            return GetValue<T>(key);
         }
 
         bool HasValue(const std::string& name)
@@ -59,8 +66,14 @@ namespace ai
 
         bool HasValue(const std::string& name, int32 param)
         {
-            std::ostringstream out; out << param;
-            return HasValue(name, out.str());
+            char buf[16];
+            auto [ptr, ec] = std::to_chars(buf, buf + sizeof(buf), param);
+            std::string key;
+            key.reserve(name.size() + 2 + static_cast<size_t>(ptr - buf));
+            key.append(name);
+            key.append("::", 2);
+            key.append(buf, static_cast<size_t>(ptr - buf));
+            return HasValue(key);
         }
 
 

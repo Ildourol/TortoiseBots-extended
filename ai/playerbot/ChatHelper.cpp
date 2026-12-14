@@ -1224,12 +1224,13 @@ void ChatHelper::PopulateSpellNameList()
     }
 }
 
-std::vector<uint32> ChatHelper::SpellIds(const std::string& name)
+std::vector<uint32> const& ChatHelper::SpellIds(const std::string& name)
 {
+    static std::vector<uint32> const empty;
     auto spells = spellIds.find(name);
 
     if (spells == spellIds.end())
-        return {};
+        return empty;
 
     return spells->second;
 }

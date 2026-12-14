@@ -8,6 +8,7 @@
 #include "WorldSquare.h"
 #include "UnreachablePointPolicy.h"
 #include <unordered_set>
+#include <shared_mutex>
 
 namespace ai
 {
@@ -551,6 +552,7 @@ namespace ai
 		bool IsBadMmap(uint32 mapId, int x, int y) const { return badMmap.find(PackBadMmapKey(mapId, x, y)) != badMmap.end(); }
 
 		int32 GetAreaLevel(uint32 area_id);
+		int32 GetAreaLevelLocked(uint32 area_id);
 		void LoadAreaLevels();
 		// Bounded validated level for login scatter: cached table first (with parent-zone
 		// cached fallback), then immutable DBC AreaTable AreaLevel / parent AreaLevel.
@@ -607,6 +609,7 @@ namespace ai
 		std::unordered_map<uint32, std::vector<WorldPosition>> fishSpotsByZone;
 		ai::DeathAvoidSpot unreachableNoted[ai::kUnreachablePointSlots] = {};
 		ai::DeathAvoidSpot unreachableRefused[ai::kUnreachablePointSlots] = {};
+		mutable std::shared_mutex areaLevelsMutex;
 		std::unordered_map<uint32, int32> areaLevels;
 		// Taxi-node zone cache (#426 flight transport): node id -> zone area id
 		// (0 = unresolvable at build, fail closed at use). Built once at startup

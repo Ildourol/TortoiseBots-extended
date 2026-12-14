@@ -3444,7 +3444,7 @@ bool MovementAction::ChaseTo(WorldObject* obj, float distance, float angle)
     // the chase goal: the behind strategy replaces the caller's angle, and
     // the core treats an angle above 20 (radians) as 0.
     if (ai->HasStrategy("behind", BotState::BOT_STATE_COMBAT))
-        angle = GetFollowAngle() / 3 + obj->getOrientation() + M_PI;
+        angle = GetFollowAngle() / 3 + M_PI;
     if (angle > 20)
         angle = 0;
 
@@ -3810,11 +3810,29 @@ bool MovementAction::Flee(Unit *target)
         fleeDelay = 1;
     }
 
-    if (lastFlee && sServerFacade.isMoving(bot))
+    if (lastFlee && (now - lastFlee) <= fleeDelay)
     {
-        if ((now - lastFlee) <= fleeDelay)
-        {
+        // A cast can stop movement; avoid selecting a new retreat path until
+        // the existing flee cooldown expires.
+        return sServerFacade.isMoving(bot);
+    }
+
+    // Finish an active retreat spline before choosing another retreat destination.
+    MotionMaster* currentMotion = bot->GetMotionMaster();
+    if (currentMotion && !bot->IsStopped())
+    {
+        if (currentMotion->GetCurrentMovementGeneratorType() == DISTANCING_MOTION_TYPE)
             return true;
+
+        if (currentMotion->GetCurrentMovementGeneratorType() == POINT_MOTION_TYPE)
+        {
+            float destinationX, destinationY, destinationZ;
+            if (currentMotion->GetDestination(destinationX, destinationY, destinationZ) &&
+                sServerFacade.GetDistance2d(target, destinationX, destinationY) >
+                    sServerFacade.GetDistance2d(bot, target) + 1.0f)
+            {
+                return true;
+            }
         }
     }
 
@@ -3942,6 +3960,10 @@ bool MovementAction::Flee(Unit *target)
     if (fleeTarget)
     {
         succeeded = MoveNear(fleeTarget);
+        if (succeeded)
+        {
+            AI_VALUE(LastMovement&, "last movement").lastFlee = now;
+        }
     }
 
     if (!ai->HasRealPlayerMaster() && !ai->IsRealPlayer(target))
@@ -5453,8 +5475,11 @@ bool MoveOutOfCollisionAction::isUseful()
         return false;
 
 
-    return AI_VALUE2(bool, "collision", "self target") && ai->GetAiObjectContext()->GetValue<std::list<ObjectGuid> >("nearest friendly players")->Get().size() < 15 &&
-        ai->GetAiObjectContext()->GetValue<std::list<ObjectGuid> >("nearest non bot players")->Get().size() > 0;
+    if (ai->GetAiObjectContext()->GetValue<std::list<ObjectGuid> >("nearest non bot players")->GetRef().empty())
+        return false;
+
+    return AI_VALUE2(bool, "collision", "self target") &&
+        ai->GetAiObjectContext()->GetValue<std::list<ObjectGuid> >("nearest friendly players")->GetRef().size() < 15;
 }
 
 bool MoveRandomAction::Execute(Event& event)

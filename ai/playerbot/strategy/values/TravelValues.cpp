@@ -248,7 +248,7 @@ bool NeedTravelPurposeValue::Calculate()
         bot->GetLevel() < 10)
         return false;
 
-    const std::map<TravelDestinationPurpose, SkillType> gatheringSkills =
+    static const std::map<TravelDestinationPurpose, SkillType> gatheringSkills =
     { {TravelDestinationPurpose::GatherFishing, SKILL_FISHING}
         , {TravelDestinationPurpose::GatherMining, SKILL_MINING}
         , {TravelDestinationPurpose::GatherHerbalism, SKILL_HERBALISM}

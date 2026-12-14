@@ -20,7 +20,7 @@ static std::list<Item*> Find(PlayerbotAI* ai, std::string qualifier)
 uint32 ItemCountValue::Calculate()
 {
     uint32 count = 0;
-    std::list<Item*> items = Find(ai, qualifier);
+    std::list<Item*> const& items = AI_VALUE2_REF(std::list<Item*>, "inventory items", qualifier);
     for (Item* item : items)
         count += item->GetCount();
 

@@ -14,9 +14,8 @@ void Queue::Push(ActionBasket *action)
 {
 	if (action)
     {
-        for (std::list<ActionBasket*>::iterator iter = actions.begin(); iter != actions.end(); iter++)
+        for (ActionBasket* basket : actions)
         {
-            ActionBasket* basket = *iter;
             if (action->getAction()->getName() == basket->getAction()->getName())
             {
                 if (basket->getRelevance() < action->getRelevance())
@@ -24,11 +23,6 @@ void Queue::Push(ActionBasket *action)
                     basket->setRelevance(action->getRelevance());
                     basket->setEvent(action->getEvent());
                 }
-                // A fresh request (trigger, default, alternative, continuer)
-                // re-arms the prerequisites. The skip mark only belongs to the
-                // PushAgain after a prerequisite: kept across ticks, every other
-                // tick ran the action without its walk-up (out of reach, so
-                // impossible) and a lower action such as follow ran instead.
                 if (!action->isSkipPrerequisites())
                     basket->clearSkipPrerequisites();
 				ActionNode *actionNode = action->getAction();
@@ -44,27 +38,42 @@ void Queue::Push(ActionBasket *action)
 
 ActionNode* Queue::Pop(ActionBasket* action)
 {
-    ActionBasket* selection = action;
-    if (selection == nullptr)
+    if (actions.empty())
+        return nullptr;
+
+    size_t selectedIdx = actions.size();
+    if (action == nullptr)
     {
         float max = -400;
-        for (std::list<ActionBasket*>::iterator iter = actions.begin(); iter != actions.end(); iter++)
+        for (size_t i = 0; i < actions.size(); ++i)
         {
-            ActionBasket* basket = *iter;
-            if (basket->getRelevance() > max)
+            if (actions[i]->getRelevance() > max)
             {
-                max = basket->getRelevance();
-                selection = basket;
+                max = actions[i]->getRelevance();
+                selectedIdx = i;
+            }
+        }
+    }
+    else
+    {
+        for (size_t i = 0; i < actions.size(); ++i)
+        {
+            if (actions[i] == action)
+            {
+                selectedIdx = i;
+                break;
             }
         }
     }
 
-    if (selection != nullptr)
+    if (selectedIdx < actions.size())
     {
-        ActionNode* action = selection->getAction();
-        actions.remove(selection);
+        ActionBasket* selection = actions[selectedIdx];
+        ActionNode* node = selection->getAction();
+        actions[selectedIdx] = actions.back();
+        actions.pop_back();
         delete selection;
-        return action;
+        return node;
     }
 
     return nullptr;
@@ -74,9 +83,8 @@ ActionBasket* Queue::Peek()
 {
     float max = -400;
     ActionBasket* selection = NULL;
-    for (std::list<ActionBasket*>::iterator iter = actions.begin(); iter != actions.end(); iter++)
+    for (ActionBasket* basket : actions)
     {
-        ActionBasket* basket = *iter;
         if (basket->getRelevance() > max)
         {
             max = basket->getRelevance();
@@ -88,30 +96,34 @@ ActionBasket* Queue::Peek()
 
 int Queue::Size()
 {
-	return actions.size();
+	return static_cast<int>(actions.size());
 }
 
 void Queue::RemoveExpired()
 {
-    std::list<ActionBasket*> expired;
-    for (std::list<ActionBasket*>::iterator iter = actions.begin(); iter != actions.end(); iter++)
-    {
-        ActionBasket* basket = *iter;
-        if (sPlayerbotAIConfig.expireActionTime && basket->isExpired(sPlayerbotAIConfig.expireActionTime / 1000))
-            expired.push_back(basket);
-    }
+    if (!sPlayerbotAIConfig.expireActionTime || actions.empty())
+        return;
 
-    for (std::list<ActionBasket*>::iterator iter = expired.begin(); iter != expired.end(); iter++)
+    uint32 const expireSeconds = sPlayerbotAIConfig.expireActionTime / 1000;
+    for (size_t i = 0; i < actions.size(); )
     {
-        ActionBasket* basket = *iter;
-        actions.remove(basket);
-        ActionNode* action = basket->getAction();
-        if (action)
+        ActionBasket* basket = actions[i];
+        if (basket->isExpired(expireSeconds))
         {
-            sLog.outDebug("Action %s is expired", action->getName().c_str());
-            delete action;
+            ActionNode* action = basket->getAction();
+            if (action)
+            {
+                sLog.outDebug("Action %s is expired", action->getName().c_str());
+                delete action;
+            }
+            delete basket;
+            actions[i] = actions.back();
+            actions.pop_back();
         }
-        delete basket;
+        else
+        {
+            ++i;
+        }
     }
 }
 

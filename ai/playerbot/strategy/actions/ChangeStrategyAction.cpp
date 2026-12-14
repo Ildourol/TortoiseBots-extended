@@ -105,6 +105,28 @@ bool ChangeReactionStrategyAction::Execute(Event& event)
 
     ai->ChangeStrategy(text, BotState::BOT_STATE_REACTION);
 
+    if (!sPlayerbotAIConfig.bExplicitDbStoreSave && event.GetSource() == "react")
+    {
+        std::vector<std::string> splitted = split(text, ',');
+        bool changed = false;
+        for (std::string const& entry : splitted)
+        {
+            if (entry.empty())
+                continue;
+            if (entry[0] == '+' || entry[0] == '-' || entry[0] == '~')
+            {
+                changed = true;
+                break;
+            }
+        }
+        if (changed)
+        {
+            CharacterDatabase.BeginTransaction(PlayerbotDbStore::DB_SERIAL_ID);
+            sPlayerbotDbStore.Save(ai);
+            CharacterDatabase.CommitTransaction();
+        }
+    }
+
     if (text.find("?") != std::string::npos)
     {
         ai->PrintStrategies(requester, BotState::BOT_STATE_REACTION);

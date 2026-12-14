@@ -60,6 +60,7 @@ bool SetFocusHealTargetsAction::Execute(Event& event)
         if (!param.empty())
         {
             std::list<ObjectGuid> focusHealTargets = AI_VALUE(std::list<ObjectGuid>, "focus heal targets");
+            bool strictFocusHeal = AI_VALUE(bool, "strict focus heal");
 
             // Query current focus targets
             if (param.find('?') != std::string::npos)
@@ -71,7 +72,7 @@ bool SetFocusHealTargetsAction::Execute(Event& event)
                 }
                 else
                 {
-                    ss << "My focus heal targets are ";
+                    ss << (strictFocusHeal ? "My strict focus heal targets are " : "My focus heal targets are ");
                     for (const ObjectGuid& focusTargetGuid : focusHealTargets)
                     {
                         Unit* focusHealTarget = ai->GetUnit(focusTargetGuid);
@@ -96,6 +97,7 @@ bool SetFocusHealTargetsAction::Execute(Event& event)
             {
                 focusHealTargets.clear();
                 SET_AI_VALUE(std::list<ObjectGuid>, "focus heal targets", focusHealTargets);
+                SET_AI_VALUE(bool, "strict focus heal", false);
                 ai->ChangeStrategy("-focus heal targets", BotState::BOT_STATE_COMBAT);
                 ai->TellPlayerNoFacing(requester, "Removed focus heal targets");
                 return true;
@@ -122,13 +124,33 @@ bool SetFocusHealTargetsAction::Execute(Event& event)
                 {
                     if (bot->GetGroup())
                     {
+                        bool hasRegularAdd = false;
+                        bool hasStrictAdd = false;
+                        for (const std::string& rawTargetName : targetNames)
+                        {
+                            if (rawTargetName.rfind("++", 0) == 0)
+                                hasStrictAdd = true;
+                            else if (rawTargetName.rfind("+", 0) == 0)
+                                hasRegularAdd = true;
+                        }
+                        if (hasRegularAdd && hasStrictAdd)
+                        {
+                            ai->TellPlayerNoFacing(requester, "Cannot mix + and ++ focus heal targets in the same command");
+                            return false;
+                        }
+                        if (hasStrictAdd)
+                            strictFocusHeal = true;
+                        else if (hasRegularAdd)
+                            strictFocusHeal = false;
+
                         for (const std::string& targetName : targetNames)
                         {
-                            const bool add = targetName.find("+") != std::string::npos;
-                            const bool remove = targetName.find("-") != std::string::npos;
+                            const bool strictAdd = targetName.rfind("++", 0) == 0;
+                            const bool add = strictAdd || targetName.rfind("+", 0) == 0;
+                            const bool remove = !add && targetName.rfind("-", 0) == 0;
                             if (add || remove)
                             {
-                                const std::string playerName = targetName.substr(1);
+                                const std::string playerName = targetName.substr(strictAdd ? 2 : 1);
                                 const Player* target = FindGroupPlayerByName(bot, playerName);
                                 if (target)
                                 {
@@ -141,7 +163,8 @@ bool SetFocusHealTargetsAction::Execute(Event& event)
                                             focusHealTargets.push_back(targetGuid);
                                         }
 
-                                        std::stringstream message; message << "Added " << playerName << " to focus heal targets";
+                                        std::stringstream message;
+                                        message << "Added " << playerName << (strictAdd ? " to strict focus heal targets" : " to focus heal targets");
                                         ai->TellPlayerNoFacing(requester, message.str());
                                     }
                                     else
@@ -159,11 +182,15 @@ bool SetFocusHealTargetsAction::Execute(Event& event)
                             }
                             else
                             {
-                                ai->TellPlayerNoFacing(requester, "Please specify a + for add or - to remove a target");
+                                ai->TellPlayerNoFacing(requester, "Please specify + to add, ++ for strict add, or - to remove a target");
                             }
                         }
 
+                        if (focusHealTargets.empty())
+                            strictFocusHeal = false;
+
                         SET_AI_VALUE(std::list<ObjectGuid>, "focus heal targets", focusHealTargets);
+                        SET_AI_VALUE(bool, "strict focus heal", strictFocusHeal);
 
                         if (focusHealTargets.empty())
                         {

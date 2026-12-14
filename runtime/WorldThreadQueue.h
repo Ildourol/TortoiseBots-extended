@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
+#include <shared_mutex>
 #include <thread>
 #include <unordered_map>
 #include <utility>
@@ -256,7 +257,7 @@ public:
     // World thread: replace the published view.
     void Publish(Map view)
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
+        std::unique_lock<std::shared_mutex> lock(m_mutex);
         m_view.swap(view);
         // `view` now holds the old map and is destroyed outside the lock.
     }
@@ -264,13 +265,13 @@ public:
     // Any thread: a copy of the bot guids published for that master.
     std::vector<uint64_t> BotsFor(uint64_t masterGuid) const
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
+        std::shared_lock<std::shared_mutex> lock(m_mutex);
         auto it = m_view.find(masterGuid);
         return it == m_view.end() ? std::vector<uint64_t>() : it->second;
     }
 
 private:
-    mutable std::mutex m_mutex;
+    mutable std::shared_mutex m_mutex;
     Map m_view;
 };
 

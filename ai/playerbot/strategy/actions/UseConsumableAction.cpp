@@ -267,6 +267,45 @@ bool UseConsumableAction::ClassifyConsumable(const ItemPrototype* proto, Consuma
         }
     }
 
+    {
+        bool isRealFlask = false;
+        uint32 firstSpellId = 0;
+        for (int i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)
+        {
+            uint32 spellId = proto->Spells[i].SpellId;
+            if (!spellId)
+                continue;
+
+            if (!firstSpellId)
+                firstSpellId = spellId;
+
+            std::vector<uint32> possibleAuras;
+            CollectPossibleAuraIds(spellId, possibleAuras);
+            for (uint32 auraId : possibleAuras)
+            {
+                for (uint32 flaskAura : knownFlaskAuras)
+                {
+                    if (auraId == flaskAura)
+                    {
+                        isRealFlask = true;
+                        break;
+                    }
+                }
+                if (isRealFlask)
+                    break;
+            }
+            if (isRealFlask)
+                break;
+        }
+
+        if (isRealFlask && firstSpellId)
+        {
+            outSpellId = firstSpellId;
+            outType = ConsumableType::Flask;
+            return true;
+        }
+    }
+
     if (proto->SubClass == ITEM_SUBCLASS_FLASK)
     {
         bool isRealFlask = false;

@@ -8,7 +8,28 @@
 
 namespace ai
 {
-inline bool IsFocusMarkWord(std::string const& mark)
+inline std::vector<std::string> SplitMarkList(std::string const& list)
+{
+    std::vector<std::string> out;
+    size_t start = 0;
+    while (start <= list.size())
+    {
+        size_t comma = list.find(',', start);
+        size_t end = (comma == std::string::npos) ? list.size() : comma;
+        while (start < end && list[start] == ' ')
+            ++start;
+        while (end > start && list[end - 1] == ' ')
+            --end;
+        if (end > start)
+            out.push_back(list.substr(start, end - start));
+        if (comma == std::string::npos)
+            break;
+        start = comma + 1;
+    }
+    return out;
+}
+
+inline bool IsSingleFocusMarkWord(std::string const& mark)
 {
     static char const* const marks[] = { "skull", "cross", "square", "moon", "triangle", "diamond", "circle", "star" };
     for (char const* known : marks)
@@ -17,13 +38,27 @@ inline bool IsFocusMarkWord(std::string const& mark)
     return false;
 }
 
+inline bool IsFocusMarkWord(std::string const& mark)
+{
+    std::vector<std::string> tokens = SplitMarkList(mark);
+    if (tokens.empty())
+        return false;
+    for (std::string const& token : tokens)
+        if (!IsSingleFocusMarkWord(token))
+            return false;
+    return true;
+}
+
 // The mark to try when the bot's own focus mark is on no reachable mob:
 // Skull, unless the bot already focuses Skull or ignores marks ("none").
 // Empty means the normal pick follows.
 inline std::string FocusFallbackMark(std::string const& ownMark, bool ownMarkUp)
 {
-    if (ownMarkUp || ownMark == "skull" || !IsFocusMarkWord(ownMark))
+    if (ownMarkUp || !IsFocusMarkWord(ownMark))
         return std::string();
+    for (std::string const& token : SplitMarkList(ownMark))
+        if (token == "skull")
+            return std::string();
     return "skull";
 }
 
@@ -42,11 +77,15 @@ inline FocusRefusal DecideFocusOrder(bool botIsHealer, std::string const& mark,
 {
     if (botIsHealer)
         return FocusRefusal::Healer;
-    if (mark == "skull")
-        return FocusRefusal::None;
-    for (std::string const& cc : heldCcMarks)
-        if (cc == mark)
-            return FocusRefusal::CcMark;
+    for (std::string const& focusToken : SplitMarkList(mark))
+    {
+        if (focusToken == "skull")
+            continue;
+        for (std::string const& ccEntry : heldCcMarks)
+            for (std::string const& ccToken : SplitMarkList(ccEntry))
+                if (ccToken == focusToken)
+                    return FocusRefusal::CcMark;
+    }
     return FocusRefusal::None;
 }
 
@@ -55,11 +94,15 @@ inline FocusRefusal DecideFocusOrder(bool botIsHealer, std::string const& mark,
 // count here.
 inline bool CcMarkHeldAsFocus(std::string const& ccMark, std::vector<std::string> const& heldFocusMarks)
 {
-    if (ccMark == "skull")
-        return false;
-    for (std::string const& focus : heldFocusMarks)
-        if (focus == ccMark)
-            return true;
+    for (std::string const& ccToken : SplitMarkList(ccMark))
+    {
+        if (ccToken == "skull")
+            continue;
+        for (std::string const& focusEntry : heldFocusMarks)
+            for (std::string const& focusToken : SplitMarkList(focusEntry))
+                if (focusToken == ccToken)
+                    return true;
+    }
     return false;
 }
 }

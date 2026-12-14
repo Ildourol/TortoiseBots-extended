@@ -322,7 +322,7 @@ bool UseAction::Execute(Event& event)
             GameObject* go = ai->GetGameObject(goGUID);
             if (go)
             {
-                const float distance = bot->GetDistance(go);
+                const float distance = bot->GetDistance3dToCenter(go);
                 if (distance < closest)
                 {
                     targetGameObject = go;
@@ -383,7 +383,7 @@ bool UseAction::Execute(Event& event)
             GameObject* go = ai->GetGameObject(goGUID);
             if (go && UseNameMatchesObject(std::string(go->GetName()), useName))
             {
-                const float distance = bot->GetDistance(go);
+                const float distance = bot->GetDistance3dToCenter(go);
                 if (distance < closest)
                 {
                     targetGameObject = go;
@@ -791,7 +791,8 @@ bool UseAction::UseItemInternal(Player* requester, uint32 itemId, Unit* unit, Ga
             }
 
             // Use triggered flag only for items with many spell casts and for not first cast
-            BotUseItemSpell* spell = new BotUseItemSpell(bot, spellInfo, (successCasts > 0) ? TRIGGERED_OLD_TRIGGERED : TRIGGERED_NONE);
+            bool const usingItemCheat = (itemUsed == nullptr && ai->HasCheat(BotCheatMask::item));
+            BotUseItemSpell* spell = new BotUseItemSpell(bot, spellInfo, (successCasts > 0) ? TRIGGERED_OLD_TRIGGERED : TRIGGERED_NONE, ObjectGuid(), nullptr, usingItemCheat);
             // Spend the item if used in the spell
             if (itemUsed)
             {
@@ -1080,9 +1081,7 @@ bool UseAction::UseGameObject(Player* requester, Event& event, GameObject* gameO
         }
     }
 
-    std::unique_ptr<WorldPacket> packet(new WorldPacket(CMSG_GAMEOBJ_USE));
-    *packet << guid;
-    bot->GetSession()->QueuePacket(packet.release());
+    gameObject->Use(bot);
 
     std::ostringstream out; out << "Using " << chat->formatGameobject(gameObject);
     ai->TellPlayerNoFacing(requester, out.str(), PlayerbotSecurityLevel::PLAYERBOT_SECURITY_ALLOW_ALL, false);

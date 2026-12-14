@@ -5,6 +5,7 @@
 #include <map>
 #include <unordered_map>
 #include <mutex>
+#include <shared_mutex>
 
 class Player;
 class PlayerbotAI;
@@ -36,7 +37,7 @@ public:
     void ClearPlayerForcedRole(ObjectGuid guid);
 
 private:
-    mutable std::mutex mutex_;
+    mutable std::shared_mutex mutex_;
     std::unordered_map<ObjectGuid, PlayerbotAI*> byGuid_;
     std::unordered_map<Player*, PlayerbotAI*> byPlayer_;
     std::unordered_map<Player const*, ObjectGuid> guidByPlayer_;

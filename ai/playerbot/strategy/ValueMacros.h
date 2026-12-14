@@ -7,6 +7,8 @@
 // the native module build.
 #define AI_VALUE(type, name) context->GetValue<type>(name)->Get()
 #define AI_VALUE2(type, name, param) context->GetValue<type>(name, param)->Get()
+#define AI_VALUE_REF(type, name) context->GetValue<type>(name)->GetRef()
+#define AI_VALUE2_REF(type, name, param) context->GetValue<type>(name, param)->GetRef()
 
 #define AI_VALUE_SAFE(type, name) context->GetValue<type>(name) ? context->GetValue<type>(name)->Get() : type()
 #define AI_VALUE2_SAFE(type, name, param) context->GetValue<type>(name, param) ? context->GetValue<type>(name, param)->Get() : type()
@@ -32,6 +34,8 @@
 
 #define PAI_VALUE(type, name) PlayerbotAIStorage::Instance().GetAI(player)->GetAiObjectContext()->GetValue<type>(name)->Get()
 #define PAI_VALUE2(type, name, param) PlayerbotAIStorage::Instance().GetAI(player)->GetAiObjectContext()->GetValue<type>(name, param)->Get()
+#define PAI_VALUE_REF(type, name) PlayerbotAIStorage::Instance().GetAI(player)->GetAiObjectContext()->GetValue<type>(name)->GetRef()
+#define PAI_VALUE2_REF(type, name, param) PlayerbotAIStorage::Instance().GetAI(player)->GetAiObjectContext()->GetValue<type>(name, param)->GetRef()
 #define SET_PAI_VALUE(type, name, value) PlayerbotAIStorage::Instance().GetAI(player)->GetAiObjectContext()->GetValue<type>(name)->Set(value)
 #define SET_PAI_VALUE2(type, name, param, value) PlayerbotAIStorage::Instance().GetAI(player)->GetAiObjectContext()->GetValue<type>(name, param)->Set(value)
 #define PHAS_AI_VALUE(name) PlayerbotAIStorage::Instance().GetAI(player)->GetAiObjectContext()->HasValue(name)

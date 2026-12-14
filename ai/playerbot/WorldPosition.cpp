@@ -893,8 +893,8 @@ int32 WorldPosition::getAreaLevel() const
     if (mapId == 609)
         return 1;
 
-    if(GetArea())
-        return sTravelMgr.GetAreaLevel(GetArea()->Id);
+    if (AreaTableEntry const* area = GetArea())
+        return sTravelMgr.GetAreaLevel(area->Id);
 
     return 0;
 }

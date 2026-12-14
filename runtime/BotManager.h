@@ -6,6 +6,10 @@
 #include <ctime>
 #include <mutex>
 #include <vector>
+#include <thread>
+#include <condition_variable>
+#include <deque>
+#include <functional>
 // pi-lens-ignore: clang:pp_file_not_found
 #include "ObjectGuid.h"
 #include "BotTurnScheduler.h"
@@ -248,6 +252,7 @@ private:
     // Issue #839: master -> live bot guids for packet hooks off the world
     // thread; rebuilt from m_bots at the end of every OnWorldUpdate.
     MasterBotView m_masterView;
+    bool m_masterViewDirty = true;
     // Wanted public-note text per bot (key = bot guid raw). Map threads assign
     // under the lock; the world-thread drain swaps the map out and applies it.
     // Newest text wins per bot; other bots' entries are never touched.
@@ -270,6 +275,28 @@ private:
     // Due pool turns collected each UpdateBots pass (kept to reuse the
     // allocation; see BotTurnScheduler.h).
     std::vector<DueTurn> m_dueTurns;
+    std::vector<uint32_t> m_playerGuids;
+    std::vector<uint32_t> m_poolGuids;
+
+    class BotWorkerPool
+    {
+    public:
+        ~BotWorkerPool() { Stop(); }
+        void EnsureStarted();
+        void Stop();
+        void RunBatch(std::vector<std::function<void()>>& tasks);
+
+    private:
+        std::vector<std::thread> m_workers;
+        std::deque<std::function<void()>> m_tasks;
+        std::mutex m_mutex;
+        std::condition_variable m_cv;
+        std::condition_variable m_doneCv;
+        size_t m_active = 0;
+        bool m_stopping = false;
+    };
+    BotWorkerPool m_workerPool;
+    void PrewarmSpatialCaches(std::vector<uint32_t> const& guids, size_t maxCount);
     // Self-tuning tick budget: fed the measured world tick each pass, hands
     // back the effective pool/combat budgets. Lazily re-synced when the
     // operator's target or ceilings change (restart-only keys, so once).

@@ -19,7 +19,7 @@ Use the [port guide](docs/developers/vmangos-port.md) and its
 [feature contract](docs/developers/vmangos-port-issue.md) for the custom VMaNGOS
 host. Compare `TortoiseBots-original-dev` for module behavior, the original
 Turtle core for host behavior, and the active VMaNGOS core for implementation
-and SQL. Treat reference checkouts as read-only. Keep changes to host
+and SQL. Treat reference checkouts (`tortoise-wow-original-dev`, `TortoiseBots-original-dev`, `vmangos-ileboi-playerbots`) as read-only. **NEVER edit `C:\Users\Admin\AntigravityProfiles\Projects Twow\Turtle wow core\tortoise-wow-original-dev`** — it serves as the read-only flag for Turtle WoW custom content (spells, talents, items, encounters, etc.) that must not be altered or overwritten; only shared/stock systems present in both may be altered or fixed. Keep changes to host
 differences local to adapters where possible, and verify both host layouts
 when editing a shared path.
 

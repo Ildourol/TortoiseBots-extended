@@ -63,11 +63,11 @@ void PacketHandlingHelper::AddPacket(const WorldPacket& packet)
     if (packet.empty() && packet.getOpcode() != MSG_RAID_READY_CHECK)
         return;
 
+    if (handlers.find(packet.getOpcode()) == handlers.end())
+        return;
+
     m_botPacketMutex.lock(); //We are going to add packets. Stop any new handling and add them.
-
-	if (handlers.find(packet.getOpcode()) != handlers.end())
-        queue.push(std::make_unique<WorldPacket>(packet));
-
+    queue.push(std::make_unique<WorldPacket>(packet));
     m_botPacketMutex.unlock();
 }
 

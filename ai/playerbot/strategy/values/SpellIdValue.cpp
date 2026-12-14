@@ -13,17 +13,21 @@ SpellIdValue::SpellIdValue(PlayerbotAI* ai) : CalculatedValue<uint32>(ai, "spell
 uint32 SpellIdValue::Calculate()
 {
     std::string namepart = qualifier;
-    ItemIds itemIds = ChatHelper::parseItems(namepart);
-
-    PlayerbotChatHandler handler(bot);
-    uint32 extractedSpellId = handler.extractSpellId(namepart);
-    if (extractedSpellId)
+    ItemIds itemIds;
+    if (namepart.find('|') != std::string::npos)
     {
-        const SpellEntry* pSpellInfo = sServerFacade.LookupSpellInfo(extractedSpellId);
-        if (pSpellInfo) namepart = pSpellInfo->SpellName[0];
+        itemIds = ChatHelper::parseItems(namepart);
+
+        PlayerbotChatHandler handler(bot);
+        uint32 extractedSpellId = handler.extractSpellId(namepart);
+        if (extractedSpellId)
+        {
+            const SpellEntry* pSpellInfo = sServerFacade.LookupSpellInfo(extractedSpellId);
+            if (pSpellInfo) namepart = pSpellInfo->SpellName[0];
+        }
     }
 
-    std::vector<uint32> ids = chat->SpellIds(namepart);
+    std::vector<uint32> const& ids = chat->SpellIds(namepart);
 
     char firstSymbol = 'x';
     int spellLength = 0;
@@ -31,7 +35,6 @@ uint32 SpellIdValue::Calculate()
 
     if (ids.empty())
     {
-        //sLog.outError("Please add spell %s to spell list", namepart.c_str());
         if (!Utf8toWStr(namepart, wnamepart))
             return 0;
 
@@ -43,15 +46,42 @@ uint32 SpellIdValue::Calculate()
     int loc = bot->GetSession()->GetSessionDbcLocale();
 
     std::set<uint32> spellIds;
+    if (!ids.empty())
+    {
+        PlayerSpellMap const& spellMap = bot->GetSpellMap();
+        for (uint32 spellId : ids)
+        {
+            auto itr = spellMap.find(spellId);
+            if (itr == spellMap.end())
+                continue;
+            if (itr->second.state == PLAYERSPELL_REMOVED || itr->second.disabled || IsPassiveSpell(spellId))
+                continue;
+            const SpellEntry* pSpellInfo = sServerFacade.LookupSpellInfo(spellId);
+            if (!pSpellInfo || pSpellInfo->Effect[0] == SPELL_EFFECT_LEARN_SPELL)
+                continue;
+            spellIds.insert(spellId);
+        }
+
+        Pet* pet = bot->GetPet();
+        if (spellIds.empty() && pet)
+        {
+            for (uint32 spellId : ids)
+            {
+                auto itr = pet->m_petSpells.find(spellId);
+                if (itr == pet->m_petSpells.end() || itr->second.state == PETSPELL_REMOVED)
+                    continue;
+                const SpellEntry* pSpellInfo = sServerFacade.LookupSpellInfo(spellId);
+                if (!pSpellInfo || pSpellInfo->Effect[0] == SPELL_EFFECT_LEARN_SPELL)
+                    continue;
+                spellIds.insert(spellId);
+            }
+        }
+    }
+    else
+    {
     for (PlayerSpellMap::iterator itr = bot->GetSpellMap().begin(); itr != bot->GetSpellMap().end(); ++itr)
     {
         uint32 spellId = itr->first;
-
-        if (!ids.empty())
-        {
-            if (std::find(ids.begin(), ids.end(), spellId) == ids.end())
-                continue;
-        }
 
         if (itr->second.state == PLAYERSPELL_REMOVED || itr->second.disabled || IsPassiveSpell(spellId))
             continue;
@@ -73,13 +103,10 @@ uint32 SpellIdValue::Calculate()
             }
         }
 
-        if (ids.empty())
-        {
-            // Penqle's SpellName is std::string[8].
-            std::string const& spellName = pSpellInfo->SpellName[loc];
-            if (!useByItem && (tolower(spellName[0]) != firstSymbol || spellName.size() != spellLength || !Utf8FitTo(spellName.c_str(), wnamepart)))
-                continue;
-        }
+        // Penqle's SpellName is std::string[8].
+        std::string const& spellName = pSpellInfo->SpellName[loc];
+        if (!useByItem && (tolower(spellName[0]) != firstSymbol || spellName.size() != spellLength || !Utf8FitTo(spellName.c_str(), wnamepart)))
+            continue;
 
         spellIds.insert(spellId);
     }
@@ -90,11 +117,6 @@ uint32 SpellIdValue::Calculate()
         for (PetSpellMap::const_iterator itr = pet->m_petSpells.begin(); itr != pet->m_petSpells.end(); ++itr)
         {
             uint32 spellId = itr->first;
-            if (!ids.empty())
-            {
-                if (std::find(ids.begin(), ids.end(), spellId) == ids.end())
-                    continue;
-            }
 
             if(itr->second.state == PETSPELL_REMOVED)
                 continue;
@@ -106,16 +128,14 @@ uint32 SpellIdValue::Calculate()
             if (pSpellInfo->Effect[0] == SPELL_EFFECT_LEARN_SPELL)
                 continue;
 
-            if (ids.empty())
-            {
-                // Penqle's SpellName is std::string[8].
-                std::string const& spellName = pSpellInfo->SpellName[loc];
-                if (tolower(spellName[0]) != firstSymbol || spellName.size() != spellLength || !Utf8FitTo(spellName.c_str(), wnamepart))
-                    continue;
-            }
+            // Penqle's SpellName is std::string[8].
+            std::string const& spellName = pSpellInfo->SpellName[loc];
+            if (tolower(spellName[0]) != firstSymbol || spellName.size() != spellLength || !Utf8FitTo(spellName.c_str(), wnamepart))
+                continue;
 
             spellIds.insert(spellId);
         }
+    }
     }
 
     if (spellIds.empty()) return 0;

@@ -107,10 +107,10 @@ namespace ai
     public:
         AsyncGuidPosition() : GuidPosition() {}
         AsyncGuidPosition(GuidPosition guidP) : GuidPosition(guidP) {};
-        virtual void setAreaFlag(int16 flag) { areaFlag = flag; }
+        virtual void setAreaFlag(uint16 flag) { areaFlag = flag; }
         virtual void FetchArea() { areaFlag = WorldPosition::getAreaFlag(); }
         virtual uint16 getAreaFlag() const override { return areaFlag.has_value() ? areaFlag.value() : WorldPosition::getAreaFlag(); }
     private:
-        std::optional<int16> areaFlag;
+        std::optional<uint16> areaFlag;
     };
 }

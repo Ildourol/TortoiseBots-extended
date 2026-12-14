@@ -261,6 +261,13 @@ bool SellAction::Sell(Player* requester, Item* item)
 
 bool SellAction::Sell(Player* requester, Item* item, Creature* vendor)
 {
+    if (!bot || !item || !item->GetProto())
+        return false;
+
+    WorldSession* session = bot->GetSession();
+    if (!session || session->GetPlayer() != bot || !bot->IsInWorld())
+        return false;
+
     // A dungeon run's given item is never sold: the run takes it back.
     if (item && TortoiseBots::RunGivenItems::Has(item->GetGUIDLow()))
         return false;

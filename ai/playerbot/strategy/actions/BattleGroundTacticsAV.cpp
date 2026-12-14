@@ -103,7 +103,7 @@ bool BGTactics::SelectAvObjectiveAlliance(WorldLocation& objectiveLocation)
             {
                 if (WorldLocation icebloodGarrison; sRandomBotFacade.getNamedLocation("AV_ICEBLOOD_GARRISON_WAITING_ALLIANCE", icebloodGarrison))
                 {
-                    uint32 attackCount = getDefendersCount(Position(icebloodGarrison.x, icebloodGarrison.y, icebloodGarrison.z, icebloodGarrison.o), 10.0f, false);
+                    uint32 attackCount = getDefendersCount(Position(icebloodGarrison.x, icebloodGarrison.y, icebloodGarrison.z, icebloodGarrison.o), 30.0f, true);
 
                     // Prepare to attack Captain
                     if (attackCount < 5 && !sServerFacade.IsInCombat(pGalvangar))
@@ -247,7 +247,7 @@ bool BGTactics::SelectAvObjectiveHorde(WorldLocation& objectiveLocation)
             {
                 if (WorldLocation stoneheartOutpost; sRandomBotFacade.getNamedLocation("AV_STONEHEART_OUTPOST_WAITING_HORDE", stoneheartOutpost))
                 {
-                    uint32 attackCount = getDefendersCount(Position(stoneheartOutpost.x, stoneheartOutpost.y, stoneheartOutpost.z, stoneheartOutpost.o), 10.0f, false);
+                    uint32 attackCount = getDefendersCount(Position(stoneheartOutpost.x, stoneheartOutpost.y, stoneheartOutpost.z, stoneheartOutpost.o), 30.0f, true);
 
                     // Prepare to attack Captain
                     if (attackCount < 5 && !sServerFacade.IsInCombat(pBalinda))
@@ -391,6 +391,22 @@ bool BGTactics::CheckFlagAv()
         if (!bot->IsWithinDistInMap(go, INTERACTION_DISTANCE))
             continue;
 
+        // Elect only one nearby bot (lowest GUID) to channel the banner so
+        // teammates keep fighting instead of stacking duplicate casts.
+        ObjectGuid lowestCapturer = bot->getObjectGuid();
+        if (Group* group = bot->GetGroup())
+        {
+            for (Player* member : LiveGroupMembers(group))
+            {
+                if (!member || member == bot || !member->IsInWorld() || !sServerFacade.IsAlive(member))
+                    continue;
+                if (member->IsWithinDistInMap(go, INTERACTION_DISTANCE) && member->getObjectGuid() < lowestCapturer)
+                    lowestCapturer = member->getObjectGuid();
+            }
+        }
+        if (lowestCapturer != bot->getObjectGuid())
+            continue;
+
         if (bot->IsMounted())
             bot->RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
 
@@ -400,18 +416,8 @@ bool BGTactics::CheckFlagAv()
         // cast banner spell
         ai->StopMoving();
 
-        SpellEntry const* spellInfo = sServerFacade.LookupSpellInfo(SPELL_CAPTURE_BANNER);
-        if (!spellInfo)
+        if (!ai->CastSpell(SPELL_CAPTURE_BANNER, go))
             return false;
-
-        Spell* spell = new Spell(bot, spellInfo, false);
-        spell->m_targets.setGOTarget(go);
-        spell->prepare(spell->m_targets);
-        ai->WaitForSpellCast(spell);
-
-        //WorldPacket data(CMSG_GAMEOBJ_USE);
-        //data << go->getObjectGuid();
-        //bot->GetSession()->HandleGameObjectUseOpcode(data);
 
         resetObjective();
 

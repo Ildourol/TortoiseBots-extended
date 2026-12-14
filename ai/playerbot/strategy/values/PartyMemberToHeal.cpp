@@ -185,6 +185,7 @@ Unit* PartyMemberToHeal::Calculate()
         float(sPlayerbotAIConfig.mediumHealth), float(sPlayerbotAIConfig.almostFullHealth)};
     bool const preHealing = ai->HasStrategy("preheal", BotState::BOT_STATE_COMBAT);
     bool const focused = ai->HasStrategy("focus heal targets", BotState::BOT_STATE_COMBAT);
+    bool const strictFocusHeal = focused && AI_VALUE(bool, "strict focus heal");
     // The layout seat this healer took (a mid-raid joiner's focus list is not
     // one) and whether its tank is quiet: only a quiet second seat on the tank
     // may help the raid, so the tank keeps its first healer. A player who
@@ -327,7 +328,7 @@ Unit* PartyMemberToHeal::Calculate()
     // A quiet tank seat helps the raid: an injured group member in sight and
     // inside heal range, below 70%. The seat keeps its own targets' line of
     // sight exemption; these helpers get none, and no walk into sight.
-    if (quietSeat)
+    if (quietSeat && !strictFocusHeal)
     {
         float const reach = HealReachLimit(ai);
         for (Player* player : LiveGroupMembers(bot->GetGroup()))

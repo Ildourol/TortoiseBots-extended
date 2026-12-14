@@ -1303,6 +1303,7 @@ void BotManager::OnPlayerLogin(::Player* player)
     record.enteredWorld = true;
     record.lifecycle = BotLifecycle::InWorld;
     record.syncedInWorld = true;
+    m_masterViewDirty = true;
     sRandomBotFacade.MarkNativePlayersDirty();
 
     // Bots created before an ability was granted (or whose provisioning never
@@ -1611,6 +1612,7 @@ void BotManager::OnPlayerBeforeLogout(::Player* player)
 
     if (it->second.record.lifecycle != BotLifecycle::Removing)
         it->second.record.lifecycle = BotLifecycle::Removing;
+    m_masterViewDirty = true;
     it->second.record.syncedInWorld = false;
     sRandomBotFacade.MarkNativePlayersDirty();
 }
@@ -1705,6 +1707,7 @@ void BotManager::RebindOwnedBots(::Player* master)
             continue;
 
         entry.record.masterGuid = masterGuid;
+    m_masterViewDirty = true;
         if (entry.aiAdapter && entry.aiAdapter->IsInitialized())
         {
             entry.aiAdapter->RebindMaster(master);
@@ -1746,6 +1749,7 @@ void BotManager::ReleaseToClient(::Player* player)
     AltBotService::Instance().OnReclaimed(player);
     uint32_t guidLow = player->GetObjectGuid().GetCounter();
     m_bots.erase(it);
+    m_masterViewDirty = true;
     sRandomBotFacade.MarkNativePlayersDirty();
     // Human reclaim owns the character now: evict any background lease with
     // active cleanup, then drop the master lock so no ghost lease lingers.
@@ -1753,8 +1757,129 @@ void BotManager::ReleaseToClient(::Player* player)
     BotActivityLeaseManager::Instance().ReleaseMaster(guidLow);
 }
 
+void BotManager::BotWorkerPool::EnsureStarted()
+{
+    if (!m_workers.empty() || m_stopping)
+        return;
+
+    unsigned int hw = std::thread::hardware_concurrency();
+    size_t count = hw > 2 ? std::min<size_t>(hw / 2, 4) : 1;
+    m_workers.reserve(count);
+    for (size_t i = 0; i < count; ++i)
+    {
+        m_workers.emplace_back([this]()
+        {
+            while (true)
+            {
+                std::function<void()> task;
+                {
+                    std::unique_lock<std::mutex> lock(m_mutex);
+                    m_cv.wait(lock, [this]() { return m_stopping || !m_tasks.empty(); });
+                    if (m_stopping && m_tasks.empty())
+                        return;
+                    task = std::move(m_tasks.front());
+                    m_tasks.pop_front();
+                    ++m_active;
+                }
+                task();
+                {
+                    std::lock_guard<std::mutex> lock(m_mutex);
+                    --m_active;
+                    if (m_tasks.empty() && m_active == 0)
+                        m_doneCv.notify_all();
+                }
+            }
+        });
+    }
+}
+
+void BotManager::BotWorkerPool::Stop()
+{
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        if (m_workers.empty())
+            return;
+        m_stopping = true;
+    }
+    m_cv.notify_all();
+    for (std::thread& t : m_workers)
+    {
+        if (t.joinable())
+            t.join();
+    }
+    m_workers.clear();
+    m_stopping = false;
+}
+
+void BotManager::BotWorkerPool::RunBatch(std::vector<std::function<void()>>& tasks)
+{
+    if (tasks.empty())
+        return;
+    EnsureStarted();
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        for (auto& task : tasks)
+            m_tasks.push_back(std::move(task));
+    }
+    m_cv.notify_all();
+    std::unique_lock<std::mutex> lock(m_mutex);
+    m_doneCv.wait(lock, [this]() { return m_tasks.empty() && m_active == 0; });
+}
+
+void BotManager::PrewarmSpatialCaches(std::vector<uint32_t> const& guids, size_t maxCount)
+{
+    if (guids.size() < 4 || maxCount < 4)
+        return;
+
+    std::unordered_map<uint64_t, std::vector<PlayerbotAI*>> buckets;
+    size_t count = 0;
+    for (uint32_t guidLow : guids)
+    {
+        if (count >= maxCount)
+            break;
+        auto it = m_bots.find(guidLow);
+        if (it == m_bots.end() || it->second.record.lifecycle != BotLifecycle::InWorld)
+            continue;
+        BotEntry const& entry = it->second;
+        if (!entry.aiAdapter || !entry.aiAdapter->IsUsable())
+            continue;
+        PlayerbotAI* ai = entry.aiAdapter->GetAI();
+        ::Player* bot = ai ? ai->GetBot() : nullptr;
+        if (!bot || !bot->IsInWorld() || bot->IsBeingTeleported() || !bot->GetMap())
+            continue;
+        uint64_t const mapKey = (static_cast<uint64_t>(bot->GetMapId()) << 32) | bot->GetInstanceId();
+        buckets[mapKey].push_back(ai);
+        ++count;
+    }
+
+    if (buckets.size() < 2)
+        return;
+
+    std::vector<std::function<void()>> tasks;
+    tasks.reserve(buckets.size());
+    for (auto& kv : buckets)
+    {
+        std::vector<PlayerbotAI*> bucket = std::move(kv.second);
+        tasks.push_back([bucket = std::move(bucket)]()
+        {
+            for (PlayerbotAI* ai : bucket)
+            {
+                if (AiObjectContext* ctx = ai->GetAiObjectContext())
+                {
+                    ctx->GetValue<std::list<ObjectGuid>>("possible targets")->GetRef();
+                    ctx->GetValue<std::list<ObjectGuid>>("possible triggers")->GetRef();
+                    ctx->GetValue<std::list<ObjectGuid>>("nearest npcs")->GetRef();
+                }
+            }
+        });
+    }
+    m_workerPool.RunBatch(tasks);
+}
+
 void BotManager::Shutdown()
 {
+    m_workerPool.Stop();
+
     std::vector<::ObjectGuid> guids;
     guids.reserve(m_bots.size());
     for (auto const& pair : m_bots)
@@ -1840,6 +1965,7 @@ bool BotManager::AddBotWithMaster(uint32_t accountId, ::ObjectGuid guid, ::Objec
     entry.record.accountId = accountId;
     entry.record.characterGuid = guid;
     entry.record.masterGuid = masterGuid;
+    m_masterViewDirty = true;
     entry.record.lifecycle = BotLifecycle::PendingAdd;
     m_bots.emplace(key, std::move(entry));
     sRandomBotFacade.MarkNativePlayersDirty();
@@ -2005,6 +2131,7 @@ bool BotManager::RemoveBot(::ObjectGuid guid, bool save)
                 TB_LOG_DETAIL("TortoiseBots: RemoveBot %s reclaimed by network — releasing", guid.GetString().c_str());
         }
         m_bots.erase(it);
+    m_masterViewDirty = true;
         sRandomBotFacade.MarkNativePlayersDirty();
         TB_LOG_DETAIL("TortoiseBots: RemoveBot %s immediate NotFound — erased", guid.GetString().c_str());
         return true;
@@ -2148,6 +2275,7 @@ bool BotManager::BindBotMaster(::ObjectGuid botGuid, ::ObjectGuid masterGuid)
     }
 
     it->second.record.masterGuid = masterGuid;
+    m_masterViewDirty = true;
     if (ai)
         it->second.aiAdapter->RebindMaster(master);
     AltBotService::Instance().OnMasterBound(bot, master);
@@ -2192,6 +2320,7 @@ bool BotManager::ClearBotMaster(::ObjectGuid botGuid)
     }
 
     it->second.record.masterGuid = ObjectGuid();
+    m_masterViewDirty = true;
     if (ai)
         it->second.aiAdapter->DetachMaster();
     BotActivityLeaseManager::Instance().ReleaseMaster(botGuid.GetCounter());
@@ -2366,10 +2495,8 @@ void BotManager::UpdateBots(uint32_t diff)
     // One scan builds both candidate lists: player-owned bots are separated
     // out so they can never queue behind the pool, and the pool is what the
     // later budget may cut.
-    std::vector<uint32_t> playerGuids;
-    std::vector<uint32_t> poolGuids;
-    playerGuids.reserve(m_bots.size());
-    poolGuids.reserve(m_bots.size());
+    m_playerGuids.clear();
+    m_poolGuids.clear();
     uint32_t masterBots = 0;       // player bots with a live real-player master
     uint32_t ownedAccountBots = 0; // player bots on the owner's own account
     for (auto const& kv : m_bots)
@@ -2380,15 +2507,17 @@ void BotManager::UpdateBots(uint32_t diff)
         PlayerBotClassificationInputs const classification = ClassifyBot(kv.second);
         if (IsPlayerOwnedBot(classification))
         {
-            playerGuids.push_back(kv.first);
+            m_playerGuids.push_back(kv.first);
             if (classification.hasLiveRealPlayerMaster)
                 ++masterBots;
             else
                 ++ownedAccountBots;
         }
         else
-            poolGuids.push_back(kv.first);
+            m_poolGuids.push_back(kv.first);
     }
+    auto& playerGuids = m_playerGuids;
+    auto& poolGuids = m_poolGuids;
 
     auto updateOneBot = [this, diff](uint32_t guidLow)
     {
@@ -2482,7 +2611,7 @@ void BotManager::UpdateBots(uint32_t diff)
                         travelBefore.target == travelAfter.target,
                         travelAfter.edge == TravelTurnEdge::Expired))
                     aiDelayMs = 0;
-                entry.turnSituation = TurnSituationOf(sObjectAccessor.FindPlayerNotInWorld(entry.record.characterGuid), stepAi);
+                entry.turnSituation = TurnSituationOf(stepAi->GetBot(), stepAi);
                 entry.turnDueMs = TurnNextDueMs(WorldTimer::getMSTime(), aiDelayMs, entry.turnSituation);
             }
 
@@ -2510,6 +2639,7 @@ void BotManager::UpdateBots(uint32_t diff)
     };
 
     // Pass 1: bots under a real player, always, first, with no budget.
+    PrewarmSpatialCaches(playerGuids, playerGuids.size());
     for (uint32_t guidLow : playerGuids)
         updateOneBot(guidLow);
 
@@ -2588,7 +2718,8 @@ void BotManager::UpdateBots(uint32_t diff)
         if (it == m_bots.end() || it->second.record.lifecycle != BotLifecycle::InWorld)
             continue;
         BotEntry& entry = it->second;
-        TurnSituation const situation = TurnSituationOf(sObjectAccessor.FindPlayerNotInWorld(entry.record.characterGuid),
+        ::Player* poolBot = sObjectAccessor.FindPlayerNotInWorld(entry.record.characterGuid);
+        TurnSituation const situation = TurnSituationOf(poolBot,
             entry.aiAdapter ? entry.aiAdapter->GetAI() : nullptr);
         if (situation != entry.turnSituation || entry.turnDueMs == 0)
         {
@@ -2597,11 +2728,19 @@ void BotManager::UpdateBots(uint32_t diff)
         }
         if (TurnIsDue(turnNowMs, entry.turnDueMs))
         {
-            ::Player* poolBot = sObjectAccessor.FindPlayerNotInWorld(entry.record.characterGuid);
             m_dueTurns.push_back({guidLow, entry.turnDueMs, situation, BotNearRealPlayer(poolBot)});
         }
     }
     OrderDueTurns(m_dueTurns, turnNowMs);
+    if (m_dueTurns.size() >= 4)
+    {
+        std::vector<uint32_t> dueGuids;
+        size_t const prewarmCap = std::min<size_t>(m_dueTurns.size(), 64);
+        dueGuids.reserve(prewarmCap);
+        for (size_t i = 0; i < prewarmCap; ++i)
+            dueGuids.push_back(m_dueTurns[i].guidLow);
+        PrewarmSpatialCaches(dueGuids, prewarmCap);
+    }
 
     auto const nowUs = []()
     {
@@ -2881,6 +3020,10 @@ void BotManager::OnWorldUpdate(uint32_t diff)
 
 void BotManager::PublishMasterView()
 {
+    if (!m_masterViewDirty)
+        return;
+    m_masterViewDirty = false;
+
     // Same filter as GetBotsForMaster, evaluated here on the world thread.
     // Only bots with a master are visited past the first compare, so the
     // random pool costs one guid test per record.

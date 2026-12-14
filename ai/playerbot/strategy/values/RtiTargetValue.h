@@ -32,18 +32,36 @@ namespace ai
             return index;
         }
 
-        Unit *Calculate() override
+        static std::vector<int> GetRtiIndices(std::string const& rtiList)
         {
-            return CalculateMark(AI_VALUE(std::string, type));
+            std::vector<int> indices;
+            for (std::string const& token : SplitMarkList(rtiList))
+            {
+                int idx = GetRtiIndex(token);
+                if (idx != -1)
+                    indices.push_back(idx);
+            }
+            return indices;
         }
 
-        // The bot's own focus mark, or Skull when the own mark is on no
-        // reachable mob. Only the damage and tank picks use the fallback; the
-        // CC mark (RtiCcTargetValue) never does.
+        Unit *Calculate() override
+        {
+            std::string const own = AI_VALUE(std::string, type);
+            for (std::string const& token : SplitMarkList(own))
+            {
+                if (Unit* unit = CalculateMark(token))
+                    return unit;
+            }
+            return nullptr;
+        }
+
+        // The bot's own focus mark(s), or Skull when none of the own marks is
+        // on a reachable mob. Only the damage and tank picks use the fallback;
+        // the CC mark (RtiCcTargetValue) never does.
         Unit* CalculateFocus()
         {
             std::string const own = AI_VALUE(std::string, type);
-            if (Unit* unit = CalculateMark(own))
+            if (Unit* unit = Calculate())
                 return unit;
             std::string const fallback = FocusFallbackMark(own, false);
             return fallback.empty() ? nullptr : CalculateMark(fallback);

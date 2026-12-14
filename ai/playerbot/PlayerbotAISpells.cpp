@@ -102,7 +102,7 @@ bool PlayerbotAI::HasAura(std::string name, Unit* unit, bool maxStack, bool chec
 
     std::wstring wnamepart;
 
-    std::vector<uint32> ids = chatHelper.SpellIds(name);
+    std::vector<uint32> const& ids = chatHelper.SpellIds(name);
 
     if (ids.empty())
     {
@@ -114,6 +114,79 @@ bool PlayerbotAI::HasAura(std::string name, Unit* unit, bool maxStack, bool chec
     }
 
     int auraAmount = 0;
+
+    auto processAura = [&](Aura* aura) -> bool
+    {
+        if (!aura || !IsRealAura(bot, aura, unit))
+            return false;
+
+        SpellAuraHolder* holder = aura->GetHolder();
+        if (hasMyAura && holder)
+        {
+            if (holder->GetCasterGuid() == bot->getObjectGuid())
+                return true;
+            return false;
+        }
+
+        if (checkIsOwner && holder)
+        {
+            if (holder->GetCasterGuid() != bot->getObjectGuid())
+                return false;
+        }
+
+        uint32 maxStackAmount = aura->GetSpellProto()->StackAmount;
+        uint32 maxProcCharges = aura->GetSpellProto()->procCharges;
+
+        if (maxStack)
+        {
+            if (maxStackAmount && aura->GetStackAmount() >= maxStackAmount)
+                auraAmount++;
+
+            if (maxProcCharges && holder && holder->GetAuraCharges() >= maxProcCharges)
+                auraAmount++;
+        }
+        else
+            auraAmount++;
+
+        bool minDurationPassed = true;
+        if (minDuration > 0 && holder)
+        {
+            int32 auraDuration = holder->GetAuraDuration();
+            minDurationPassed = minDuration <= auraDuration;
+        }
+
+        if (maxAuraAmount < 0 && minDurationPassed)
+            return auraAmount > 0;
+
+        return false;
+    };
+
+    if (!ids.empty() && auraTypeId == TOTAL_AURAS)
+    {
+        for (uint32 id : ids)
+        {
+            auto bounds = unit->GetSpellAuraHolderBounds(id);
+            for (auto itr = bounds.first; itr != bounds.second; ++itr)
+            {
+                SpellAuraHolder* holder = itr->second;
+                if (!holder)
+                    continue;
+                for (uint32 eff = EFFECT_INDEX_0; eff < MAX_EFFECT_INDEX; ++eff)
+                {
+                    if (Aura* aura = holder->GetAuraByEffectIndex(static_cast<SpellEffectIndex>(eff)))
+                    {
+                        if (processAura(aura))
+                            return true;
+                    }
+                }
+            }
+        }
+
+        if (maxAuraAmount >= 0)
+            return auraAmount == maxAuraAmount || (auraAmount > 0 && auraAmount <= maxAuraAmount);
+
+        return false;
+    }
 
 	for (uint32 auraType = SPELL_AURA_BIND_SIGHT; auraType < TOTAL_AURAS; auraType++)
 	{
@@ -143,47 +216,8 @@ bool PlayerbotAI::HasAura(std::string name, Unit* unit, bool maxStack, bool chec
                     continue;
             }
 
-			if (IsRealAura(bot, aura, unit))
-            {
-                if (hasMyAura && aura->GetHolder())
-                {
-                    if (aura->GetHolder()->GetCasterGuid() == bot->getObjectGuid())
-                        return true;
-                    else
-                        continue;
-                }
-
-                if (checkIsOwner && aura->GetHolder())
-                {
-                    if (aura->GetHolder()->GetCasterGuid() != bot->getObjectGuid())
-                        continue;
-                }
-
-                uint32 maxStackAmount = aura->GetSpellProto()->StackAmount;
-                uint32 maxProcCharges = aura->GetSpellProto()->procCharges;
-
-                if (maxStack)
-                {
-                    if (maxStackAmount && aura->GetStackAmount() >= maxStackAmount)
-                        auraAmount++;
-
-                    if (maxProcCharges && aura->GetHolder()->GetAuraCharges() >= maxProcCharges)
-                        auraAmount++;
-                }
-                else
-                    auraAmount++;
-
-                bool minDurationPassed = true;
-
-                if (minDuration > 0)
-                {
-                    int32 auraDuration = aura->GetHolder()->GetAuraDuration();
-                    minDurationPassed = minDuration <= auraDuration;
-                }
-
-                if (maxAuraAmount < 0 && minDurationPassed)
-                    return auraAmount > 0;
-            }
+            if (processAura(aura))
+                return true;
 		}
     }
 
@@ -213,7 +247,7 @@ Aura* PlayerbotAI::GetAura(uint32 spellId, Unit* unit, bool checkIsOwner)
             {
                 if (checkIsOwner)
                 {
-                    if (aura->GetHolder() && aura->GetHolder()->GetCasterGuid() == bot->getObjectGuid())
+                    if (auraTmp->GetHolder() && auraTmp->GetHolder()->GetCasterGuid() == bot->getObjectGuid())
                     {
                         aura = auraTmp;
                         break;
@@ -236,16 +270,35 @@ Aura* PlayerbotAI::GetAura(std::string name, Unit* unit, bool checkIsOwner)
     if (!name.empty() && unit)
     {
         std::wstring wnamepart;
-        std::vector<uint32> ids = chatHelper.SpellIds(name);
+        std::vector<uint32> const& ids = chatHelper.SpellIds(name);
 
-        if (ids.empty())
+        if (!ids.empty())
         {
-            //sLog.outError("Please add %s to spell list", name.c_str());
-            if (!Utf8toWStr(name, wnamepart))
-                return 0;
-
-            wstrToLower(wnamepart);
+            for (uint32 id : ids)
+            {
+                auto bounds = unit->GetSpellAuraHolderBounds(id);
+                for (auto itr = bounds.first; itr != bounds.second; ++itr)
+                {
+                    SpellAuraHolder* holder = itr->second;
+                    if (!holder)
+                        continue;
+                    if (checkIsOwner && holder->GetCasterGuid() != bot->getObjectGuid())
+                        continue;
+                    for (uint32 eff = EFFECT_INDEX_0; eff < MAX_EFFECT_INDEX; ++eff)
+                    {
+                        Aura* aura = holder->GetAuraByEffectIndex(static_cast<SpellEffectIndex>(eff));
+                        if (aura && IsRealAura(bot, aura, unit))
+                            return aura;
+                    }
+                }
+            }
+            return nullptr;
         }
+
+        if (!Utf8toWStr(name, wnamepart))
+            return 0;
+
+        wstrToLower(wnamepart);
 
         for (uint32 auraType = SPELL_AURA_BIND_SIGHT; auraType < TOTAL_AURAS; auraType++)
         {

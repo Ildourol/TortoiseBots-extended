@@ -5,6 +5,9 @@
 #include <set>
 #include <list>
 #include <map>
+#include <unordered_map>
+#include <vector>
+#include <charconv>
 #include <string_view>
 
 namespace ai
@@ -17,7 +20,12 @@ namespace ai
         Qualified(int32 qualifier1) { Qualify(qualifier1); }
 
     public:
-        virtual void Qualify(int32 qualifier) { std::ostringstream out; out << qualifier; this->qualifier = out.str(); }
+        virtual void Qualify(int32 qualifier)
+        {
+            char buf[16];
+            auto [ptr, ec] = std::to_chars(buf, buf + sizeof(buf), qualifier);
+            this->qualifier.assign(buf, static_cast<size_t>(ptr - buf));
+        }
         virtual void Qualify(const std::string& qualifier) { this->qualifier = qualifier; }
         std::string getQualifier() const { return qualifier; }
         std::string GetQualifier() const { return getQualifier(); }
@@ -210,7 +218,8 @@ namespace ai
                 return it->second;
 
             T* object = NamedObjectFactory<T>::Create(name, ai);
-            created[name] = object;
+            if (object)
+                created[name] = object;
             return object;
         }
 
@@ -221,10 +230,10 @@ namespace ai
 
         void Clear()
         {
-            for (typename std::map<std::string, T*>::iterator i = created.begin(); i != created.end(); i++)
+            for (auto const& kv : created)
             {
-                if (i->second)
-                    delete i->second;
+                if (kv.second)
+                    delete kv.second;
             }
 
             created.clear();
@@ -242,19 +251,19 @@ namespace ai
 
         void Update()
         {
-            for (typename std::map<std::string, T*>::iterator i = created.begin(); i != created.end(); i++)
+            for (auto const& kv : created)
             {
-                if (i->second)
-                    i->second->Update();
+                if (kv.second)
+                    kv.second->Update();
             }
         }
 
         void Reset()
         {
-            for (typename std::map<std::string, T*>::iterator i = created.begin(); i != created.end(); i++)
+            for (auto const& kv : created)
             {
-                if (i->second)
-                    i->second->Reset();
+                if (kv.second)
+                    kv.second->Reset();
             }
         }
 
@@ -266,13 +275,13 @@ namespace ai
         std::set<std::string> GetCreated()
         {
             std::set<std::string> keys;
-            for (typename std::map<std::string, T*>::iterator it = created.begin(); it != created.end(); it++)
-                keys.insert(it->first);
+            for (auto const& kv : created)
+                keys.insert(kv.first);
             return keys;
         }
 
     protected:
-        std::map<std::string, T*> created;
+        std::unordered_map<std::string, T*> created;
         bool shared;
         bool supportsSiblings;
     };
@@ -282,9 +291,8 @@ namespace ai
     public:
         virtual ~NamedObjectContextList()
         {
-            for (typename std::list<NamedObjectContext<T>*>::iterator i = contexts.begin(); i != contexts.end(); i++)
+            for (NamedObjectContext<T>* context : contexts)
             {
-                NamedObjectContext<T>* context = *i;
                 if (!context->IsShared())
                     delete context;
             }
@@ -293,44 +301,54 @@ namespace ai
         void Add(NamedObjectContext<T>* context)
         {
             contexts.push_back(context);
+            lookupCache.clear();
         }
 
         T* GetObject(const std::string& name, PlayerbotAI* ai)
         {
-            for (typename std::list<NamedObjectContext<T>*>::iterator i = contexts.begin(); i != contexts.end(); i++)
+            auto cached = lookupCache.find(name);
+            if (cached != lookupCache.end())
+                return cached->second;
+
+            for (NamedObjectContext<T>* context : contexts)
             {
-                T* object = (*i)->Create(name, ai);
-                if (object) return object;
+                T* object = context->Create(name, ai);
+                if (object)
+                {
+                    lookupCache.emplace(name, object);
+                    return object;
+                }
             }
             return NULL;
         }
 
         void Update()
         {
-            for (typename std::list<NamedObjectContext<T>*>::iterator i = contexts.begin(); i != contexts.end(); i++)
+            for (NamedObjectContext<T>* context : contexts)
             {
-                if (!(*i)->IsShared())
-                    (*i)->Update();
+                if (!context->IsShared())
+                    context->Update();
             }
         }
 
         void Reset()
         {
-            for (typename std::list<NamedObjectContext<T>*>::iterator i = contexts.begin(); i != contexts.end(); i++)
+            lookupCache.clear();
+            for (NamedObjectContext<T>* context : contexts)
             {
-                (*i)->Reset();
+                context->Reset();
             }
         }
 
         std::set<std::string> GetSiblings(const std::string& name)
         {
             std::set<std::string> siblings;
-            for (typename std::list<NamedObjectContext<T>*>::iterator i = contexts.begin(); i != contexts.end(); i++)
+            for (NamedObjectContext<T>* context : contexts)
             {
-                if ((*i)->IsSupportsSiblings())
+                if (context->IsSupportsSiblings())
                 {
                     std::set<std::string> supported;
-                    (*i)->GetSupportedKeys(supported);
+                    context->GetSupportedKeys(supported);
                     std::set<std::string>::iterator found = supported.find(name);
                     if (found != supported.end())
                     {
@@ -345,17 +363,19 @@ namespace ai
 
         void GetSupportedKeys(std::set<std::string>& keys) const
         {
-            for (typename std::list<NamedObjectContext<T>*>::const_iterator i = contexts.begin(); i != contexts.end(); i++)
+            for (NamedObjectContext<T>* context : contexts)
             {
-                (*i)->GetSupportedKeys(keys);
+                context->GetSupportedKeys(keys);
             }
         }
 
         bool IsCreated(const std::string& name) const
         {
-            for (typename std::list<NamedObjectContext<T>*>::const_iterator i = contexts.begin(); i != contexts.end(); i++)
+            if (lookupCache.find(name) != lookupCache.end())
+                return true;
+            for (NamedObjectContext<T>* context : contexts)
             {
-                if ((*i)->IsCreated(name))
+                if (context->IsCreated(name))
                     return true;
             }
             return false;
@@ -365,26 +385,28 @@ namespace ai
         {
             std::set<std::string> result;
 
-            for (typename std::list<NamedObjectContext<T>*>::iterator i = contexts.begin(); i != contexts.end(); i++)
+            for (NamedObjectContext<T>* context : contexts)
             {
-                std::set<std::string> createdKeys = (*i)->GetCreated();
+                std::set<std::string> createdKeys = context->GetCreated();
 
-                for (std::set<std::string>::iterator j = createdKeys.begin(); j != createdKeys.end(); j++)
-                    result.insert(*j);
+                for (std::string const& key : createdKeys)
+                    result.insert(key);
             }
             return result;
         }
 
         void Erase(const std::string& name)
         {
-            for (typename std::list<NamedObjectContext<T>*>::iterator i = contexts.begin(); i != contexts.end(); i++)
+            lookupCache.erase(name);
+            for (NamedObjectContext<T>* context : contexts)
             {
-                (*i)->Erase(name);
+                context->Erase(name);
             }
         }
 
     private:
-        std::list<NamedObjectContext<T>*> contexts;
+        std::vector<NamedObjectContext<T>*> contexts;
+        std::unordered_map<std::string, T*> lookupCache;
     };
 
     template <class T>

@@ -89,9 +89,9 @@ namespace ai
                 }
 
                 float angle = target->getOrientation() + M_PI;
-                if (!count) return angle;
+                if (count <= 1) return angle;
 
-                float increment = M_PI / 4 / count;
+                float increment = (M_PI / 2) / (count - 1);
                 return round((angle + index * increment - M_PI / 4) * 10.0f) / 10.0f;
             }
 
@@ -125,23 +125,34 @@ namespace ai
         virtual float GetAngle() override
         {
             Unit* target = GetTarget();
+            if (target && target->GetTypeId() != TYPEID_PLAYER && target->GetVictim() &&
+                target->GetVictim()->getObjectGuid() == bot->getObjectGuid())
+            {
+                return target->getOrientation();
+            }
+
             Group* group = bot->GetGroup();
             int count = 0;
-            float angle = 0.0f;
+            float centerX = 0.0f;
+            float centerY = 0.0f;
             if (group)
             {
                 for (Player* member : LiveGroupMembers(group))
                 {
                     if (member && ai->IsSafe(member) && member != bot && ai->IsRanged(member))
                     {
-                        angle += target->GetAngle(member);
+                        centerX += member->GetPositionX();
+                        centerY += member->GetPositionY();
                         count++;
                     }
                 }
             }
 
             if (!count) return target->getOrientation();
-            return round((angle / count) * 10.0f) / 10.0f + M_PI;
+            centerX /= count;
+            centerY /= count;
+            float centroidAngle = target->GetAngle(centerX, centerY);
+            return round(centroidAngle * 10.0f) / 10.0f + M_PI;
         }
     };
 
@@ -153,6 +164,12 @@ namespace ai
         virtual float GetAngle() override
         {
             Unit* target = GetTarget();
+            if (target && target->GetTypeId() != TYPEID_PLAYER && target->GetVictim() &&
+                target->GetVictim()->getObjectGuid() == bot->getObjectGuid())
+            {
+                return target->getOrientation();
+            }
+
             Group* group = bot->GetGroup();
             int index = 0, count = 0;
             if (group)
@@ -167,22 +184,46 @@ namespace ai
             }
 
             float angle = target->getOrientation() + M_PI;
-            if (!count) return angle;
+            if (count <= 1) return angle;
 
-            float increment = M_PI / 4 / count;
+            float increment = (M_PI / 2) / (count - 1);
             return round((angle + index * increment - M_PI / 4) * 10.0f) / 10.0f;
+        }
+    };
+
+    class AutoStance : public MoveStance
+    {
+    public:
+        AutoStance(PlayerbotAI* ai) : MoveStance(ai, "auto") {}
+
+        virtual float GetAngle() override
+        {
+            if (ai->IsTank(bot))
+            {
+                TankStance stance(ai);
+                return stance.GetAngle();
+            }
+
+            if (ai->IsHeal(bot) || ai->IsRanged(bot))
+            {
+                NearStance stance(ai);
+                return stance.GetAngle();
+            }
+
+            BehindStance stance(ai);
+            return stance.GetAngle();
         }
     };
 };
 
-StanceValue::StanceValue(PlayerbotAI* ai) : ManualSetValue<Stance*>(ai, new NearStance(ai), "stance")
+StanceValue::StanceValue(PlayerbotAI* ai) : ManualSetValue<Stance*>(ai, new AutoStance(ai), "stance")
 {
 }
 
 void StanceValue::Reset()
 {
     if (value) delete value;
-    value = new NearStance(ai);
+    value = new AutoStance(ai);
 }
 
 std::string StanceValue::Save()
@@ -192,12 +233,17 @@ std::string StanceValue::Save()
 
 bool StanceValue::Load(std::string name)
 {
-    if (name == "behind")
+    if (name == "auto" || name == "default")
+    {
+        if (value) delete value;
+        value = new AutoStance(ai);
+    }
+    else if (name == "behind")
     {
         if (value) delete value;
         value = new BehindStance(ai);
     }
-    else if (name == "near" || name == "default")
+    else if (name == "near")
     {
         if (value) delete value;
         value = new NearStance(ai);
@@ -243,7 +289,7 @@ bool SetStanceAction::Execute(Event& event)
     {
         std::ostringstream str; str << "Invalid stance: |cffff0000" << stance;
         ai->TellPlayer(requester, str);
-        ai->TellPlayer(requester, "Please set to any of: |cffffffffnear (default), tank, turnback, behind");
+        ai->TellPlayer(requester, "Please set to any of: |cffffffffauto (default), near, tank, turnback, behind");
         return false;
     }
 

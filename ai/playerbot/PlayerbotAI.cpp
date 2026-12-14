@@ -749,28 +749,24 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
 #endif
         if (HasCheat(BotCheatMask::repair))
         {
-            // The "repair" cheat is meant to mean gear never actually breaks, but nothing
-            // ever called PlayerbotAI::DurabilityLoss() (the only place that checked this
-            // cheat before applying durability loss) - normal combat/death durability loss
-            // goes through the core engine directly and bypasses it entirely. Left
-            // unrepaired, a broken (0-durability) weapon makes every spell that needs it
-            // fail CanCastSpell with SPELL_FAILED_EQUIPPED_ITEM_CLASS forever, regardless of
-            // range, since that failure has nothing to do with distance - this is what was
-            // permanently soft-locking hunters on their current target. Only pay for the
-            // repair scan when something is actually below full durability.
-            bool needsRepair = false;
-            for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+            uint32 const nowRepairMs = WorldTimer::getMSTime();
+            if (!m_lastRepairCheckMs || WorldTimer::getMSTimeDiff(m_lastRepairCheckMs, nowRepairMs) >= 5000)
             {
-                Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
-                if (item && item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY) &&
-                    item->GetUInt32Value(ITEM_FIELD_DURABILITY) < item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY))
+                m_lastRepairCheckMs = nowRepairMs ? nowRepairMs : 1;
+                bool needsRepair = false;
+                for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
                 {
-                    needsRepair = true;
-                    break;
+                    Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+                    if (item && item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY) &&
+                        item->GetUInt32Value(ITEM_FIELD_DURABILITY) < item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY))
+                    {
+                        needsRepair = true;
+                        break;
+                    }
                 }
+                if (needsRepair)
+                    bot->DurabilityRepairAll(false, 0.0f);
             }
-            if (needsRepair)
-                bot->DurabilityRepairAll(false, 0.0f);
         }
         if (HasCheat(BotCheatMask::movespeed))
         {
@@ -820,23 +816,28 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
                     PlayerbotFactory(bot, bot->GetLevel(), 0).InitAmmo();
                 }
             }
-            uint32 itemId = bot->GetUInt32Value(PLAYER_AMMO_ID);
-            if (itemId && bot->GetItemCount(itemId))
+            uint32 const nowAmmoMs = WorldTimer::getMSTime();
+            if (!m_lastAmmoRefillMs || WorldTimer::getMSTimeDiff(m_lastAmmoRefillMs, nowAmmoMs) >= 3000)
             {
-                std::list<Item*> items = AI_VALUE2(std::list<Item*>, "inventory items", this->chatHelper.formatQItem(itemId));
-
-                for (auto item : items)
+                m_lastAmmoRefillMs = nowAmmoMs ? nowAmmoMs : 1;
+                uint32 itemId = bot->GetUInt32Value(PLAYER_AMMO_ID);
+                if (itemId && bot->GetItemCount(itemId))
                 {
-                    if (bot->GetClass() == CLASS_HUNTER && item->GetProto()->SubClass == ITEM_SUBCLASS_WEAPON_THROWN) //Do not replenish thrown weapons for hunters.
-                        break;
+                    std::list<Item*> items = AI_VALUE2(std::list<Item*>, "inventory items", this->chatHelper.formatQItem(itemId));
 
-                    item->SetCount(item->GetProto()->GetMaxStackSize());
-                    break;
+                    for (auto item : items)
+                    {
+                        if (bot->GetClass() == CLASS_HUNTER && item->GetProto()->SubClass == ITEM_SUBCLASS_WEAPON_THROWN) //Do not replenish thrown weapons for hunters.
+                            break;
+
+                        item->SetCount(item->GetProto()->GetMaxStackSize());
+                        break;
+                    }
                 }
-            }
-            else
-            {
-                PlayerbotFactory(bot, bot->GetLevel(), 0).InitAmmo();
+                else
+                {
+                    PlayerbotFactory(bot, bot->GetLevel(), 0).InitAmmo();
+                }
             }
         }
         // Never-empty kit rations (owner addendum): pool-only sibling of the
@@ -1100,7 +1101,10 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
     {
         // Update the delay with the spell cast time
         Spell* currentSpell = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-        if (currentSpell && (currentSpell->getState() == SPELL_STATE_CASTING) && (currentSpell->GetCastedTime() > 0U))
+        if (!currentSpell || currentSpell->getState() == SPELL_STATE_FINISHED || currentSpell->getState() == SPELL_STATE_DELAYED || currentSpell->GetCastedTime() == 0U)
+            currentSpell = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+
+        if (currentSpell && (currentSpell->getState() == SPELL_STATE_PREPARING || currentSpell->getState() == SPELL_STATE_CASTING) && (currentSpell->GetCastedTime() > 0U))
         {
             SetAIInternalUpdateDelay(currentSpell->GetCastedTime() + sPlayerbotAIConfig.reactDelay + TortoiseBots::BotWorldUpdateDelay());
 
@@ -1378,7 +1382,7 @@ bool PlayerbotAI::IsInRaid()
         else if (!IsInPvp() && GetState() == BotState::BOT_STATE_COMBAT)
         {
             AiObjectContext* context = GetAiObjectContext();
-            const std::list<ObjectGuid>& attackers = AI_VALUE(std::list<ObjectGuid>, "attackers");
+            const std::list<ObjectGuid>& attackers = AI_VALUE_REF(std::list<ObjectGuid>, "attackers");
             for (const ObjectGuid& attackerGuid : attackers)
             {
                 Creature* creature = GetCreature(attackerGuid);
@@ -2578,33 +2582,50 @@ void PlayerbotAI::OnResurrected()
 void PlayerbotAI::HandleCommands()
 {
     ExternalEventHelper helper(aiObjectContext);
+    std::list<ChatCommandHolder> ready;
     std::list<ChatCommandHolder> delayed;
-    while (!chatCommands.empty())
     {
-        ChatCommandHolder holder = chatCommands.front();
-        time_t checkTime = holder.GetTime();
-        if (checkTime && time(0) < checkTime)
+        std::lock_guard<std::mutex> lock(m_chatQueuesMutex);
+        while (!chatCommands.empty())
         {
-            delayed.push_back(holder);
+            ChatCommandHolder holder = chatCommands.front();
             chatCommands.pop();
+            time_t checkTime = holder.GetTime();
+            if (checkTime && time(0) < checkTime)
+                delayed.push_back(holder);
+            else
+                ready.push_back(holder);
+        }
+        for (ChatCommandHolder const& item : delayed)
+            chatCommands.push(item);
+    }
+
+    for (ChatCommandHolder& holder : ready)
+    {
+        std::string command = holder.GetCommand();
+        Player* owner = holder.GetOwner();
+
+        if (command.compare(0, 8, "__pb_do ") == 0)
+        {
+            std::string action = command.substr(8);
+            if (owner)
+            {
+                Event event("do", "", owner);
+                DoSpecificAction(action, event);
+            }
+            else
+            {
+                DoSpecificAction(action);
+            }
             continue;
         }
 
-        std::string command = holder.GetCommand();
-        Player* owner = holder.GetOwner();
         if (!helper.ParseChatCommand(command, owner) && holder.GetType() == CHAT_MSG_WHISPER)
         {
             //ostringstream out; out << "Unknown command " << command;
             //TellPlayer(out);
             //helper.ParseChatCommand("help");
         }
-
-        chatCommands.pop();
-    }
-
-    for (std::list<ChatCommandHolder>::iterator i = delayed.begin(); i != delayed.end(); ++i)
-    {
-        chatCommands.push(*i);
     }
 }
 
@@ -3213,16 +3234,43 @@ void PlayerbotAI::HandleCommand(uint32 type, const std::string& text, Player& fr
 
     if ((filtered.size() > 2 && filtered.substr(0, 2) == "d ") || (filtered.size() > 3 && filtered.substr(0, 3) == "do "))
     {
-        Event event("do", "", &fromPlayer);
         std::string action = filtered.substr(filtered.find(" ") + 1);
-        DoSpecificAction(action, event);
+        time_t executeTime = 0;
+
+        if (action == "equip upgrades" && type != CHAT_MSG_WHISPER && bot->GetGroup())
+        {
+            uint32 index = 1;
+            Group* group = bot->GetGroup();
+            for (Player* member : LiveGroupMembers(group))
+            {
+                if (member == master)
+                    continue;
+                if (member == bot)
+                    break;
+                ++index;
+            }
+            static constexpr uint32 EQUIP_UPGRADES_BATCH_SIZE = 4;
+            uint32 delaySeconds = 1 + ((index - 1) / EQUIP_UPGRADES_BATCH_SIZE);
+            executeTime = time(0) + delaySeconds;
+        }
+
+        ChatCommandHolder cmd("__pb_do " + action, &fromPlayer, type, executeTime);
+        {
+            std::lock_guard<std::mutex> lock(m_chatQueuesMutex);
+            chatCommands.push(cmd);
+        }
+        return;
     }
     if (ChatHelper::parseValue("command", filtered).substr(0, 3) == "do ")
     {
-        Event event("do", "", &fromPlayer);
         std::string action = ChatHelper::parseValue("command", filtered);
         action = action.substr(3);
-        DoSpecificAction(action, event);
+        ChatCommandHolder cmd("__pb_do " + action, &fromPlayer, type);
+        {
+            std::lock_guard<std::mutex> lock(m_chatQueuesMutex);
+            chatCommands.push(cmd);
+        }
+        return;
     }
     else if (type != CHAT_MSG_WHISPER && filtered.size() > 6 && filtered.substr(0, 6) == "queue ")
     {
@@ -3243,6 +3291,7 @@ void PlayerbotAI::HandleCommand(uint32 type, const std::string& text, Player& fr
             }
         }
         ChatCommandHolder cmd(remaining, &fromPlayer, type, time(0) + index);
+        std::lock_guard<std::mutex> lock(m_chatQueuesMutex);
         chatCommands.push(cmd);
     }
     else if (filtered == "reset")
@@ -3295,6 +3344,7 @@ void PlayerbotAI::HandleCommand(uint32 type, const std::string& text, Player& fr
                (unsigned)type,
                filtered.c_str());
         ChatCommandHolder cmd(filtered, &fromPlayer, type);
+        std::lock_guard<std::mutex> lock(m_chatQueuesMutex);
         chatCommands.push(cmd);
     }
 }
@@ -5547,8 +5597,12 @@ void PlayerbotAI::UpdateCharmedAllyPetHold()
 
 size_t PlayerbotAI::DropQueuedMovementOrders()
 {
-    size_t const dropped = TortoiseBots::DropQueuedMovementOrders(chatCommands,
-        [](ChatCommandHolder& holder) { return holder.GetCommand(); });
+    size_t dropped = 0;
+    {
+        std::lock_guard<std::mutex> lock(m_chatQueuesMutex);
+        dropped = TortoiseBots::DropQueuedMovementOrders(chatCommands,
+            [](ChatCommandHolder& holder) { return holder.GetCommand(); });
+    }
     // HandleCommands may already have turned a queued order into a pending
     // trigger that the engine has not processed yet: clear that too.
     if (aiObjectContext)

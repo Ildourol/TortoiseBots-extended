@@ -60,6 +60,7 @@ namespace ai
             // values kept a dangling pointer to the deleted one. One never-freed placeholder instead, so the
             // pointer stays valid and nothing runs in a static destructor at shutdown.
             static PlayerbotAI* const placeholderAi = new PlayerbotAI();
+            std::lock_guard<std::mutex> lock(m_mutex);
             return valueContexts.GetObject(name, placeholderAi);
         }
 
@@ -83,6 +84,7 @@ namespace ai
         }
     protected:
         NamedObjectContextList<UntypedValue> valueContexts;
+        mutable std::mutex m_mutex;
     };
 #define sSharedObjectContext MaNGOS::Singleton<SharedObjectContext>::Instance()
 }

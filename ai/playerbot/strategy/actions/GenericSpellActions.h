@@ -327,8 +327,10 @@ namespace ai
     public:
         CastHealingSpellAction(PlayerbotAI* ai, std::string spell, uint8 estAmount, HealManaEfficiency efficiency) : CastAuraSpellAction(ai, spell, true), estAmount(estAmount), manaEfficiency(efficiency) {}
         CastHealingSpellAction(PlayerbotAI* ai, std::string spell) : CastAuraSpellAction(ai, spell, true), estAmount(15), manaEfficiency(HealManaEfficiency::MEDIUM) {}
+        virtual bool isUseful() override;
 
     protected:
+        bool IsStrictFocusHealTargetAllowed();
         virtual ActionThreatType getThreatType() override { return ActionThreatType::ACTION_THREAT_AOE; }
         virtual std::string GetTargetName() override { return "self target"; }
         virtual std::string GetReachActionName() override { return "reach party member to heal"; }
@@ -416,6 +418,8 @@ namespace ai
 
         // The dispel type this cure removes (a dispel_priority row ranks auras of the same type).
         uint32 GetDispelType() const { return dispelType; }
+        virtual Unit* GetTarget() override;
+        virtual bool Execute(Event& event) override;
 
     protected:
         virtual std::string GetReachActionName() override { return "reach party member to heal"; }

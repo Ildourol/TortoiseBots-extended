@@ -61,7 +61,7 @@ void PossibleTargetsValue::FindUnits(std::list<Unit*> &targets)
 
 bool PossibleTargetsValue::AcceptUnit(Unit* unit)
 {
-    return IsValid(unit, bot, ignoreLos);
+    return IsValid(unit, bot, ignoreLos, ai);
 }
 
 void PossibleTargetsValue::FindPossibleTargets(Player* player, std::list<Unit*>& targets, float range)
@@ -91,7 +91,7 @@ bool PossibleTargetsValue::IsAttackable(Unit* target, Player* player)
            !target->HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION);
 }
 
-bool PossibleTargetsValue::IsValid(Unit* target, Player* player, bool ignoreLos)
+bool PossibleTargetsValue::IsValid(Unit* target, Player* player, bool ignoreLos, PlayerbotAI* ai)
 {
     // If the target is available
     if (target && target->IsInWorld() && (target->GetMapId() == player->GetMapId()))
@@ -140,7 +140,7 @@ bool PossibleTargetsValue::IsValid(Unit* target, Player* player, bool ignoreLos)
                 return false;
             }
         }
-        if (!CanFreeMoveValue::CanFreeAttack(PlayerbotAIStorage::Instance().GetAI(player), target))
+        if (!CanFreeMoveValue::CanFreeAttack(ai ? ai : PlayerbotAIStorage::Instance().GetAI(player), target))
             return false;
 
         return true;
@@ -251,12 +251,16 @@ namespace
         }
     };
 
-    // Shared by every bot. World thread only: bot AI updates run in the
-    // module's world-thread pass (BotManager), never on a map thread.
     CreatureAuraSnapshotCache& KeepoutSnapshotCache()
     {
         static CreatureAuraSnapshotCache cache;
         return cache;
+    }
+
+    std::mutex& KeepoutSnapshotMutex()
+    {
+        static std::mutex mutex;
+        return mutex;
     }
 }
 
@@ -265,12 +269,8 @@ std::atomic<uint32_t> PossibleTriggersValue::hazardSnapshotBudgetMissCount{ 0 };
 
 void PossibleTriggersValue::BeginKeepoutTick()
 {
-    // Called from BotManager::OnWorldUpdate before the bot pass. The direct
-    // DoNextAction paths of chat commands (commands/BotCommandContext.cpp,
-    // BotCommands.cpp) also run on the world thread but between passes, so
-    // they share whatever budget the last pass left; that is safe because
-    // an end point then falls back to the live list (#882) and a gap-closer
-    // landing to #882's bounded lookup, never to "clear".
+    // Called from BotManager::OnWorldUpdate before the bot pass.
+    std::lock_guard<std::mutex> lock(KeepoutSnapshotMutex());
     CreatureAuraSnapshotBeginTick(KeepoutSnapshotCache());
 }
 
@@ -332,12 +332,16 @@ bool PossibleTriggersValue::SnapshotRingedAt(PlayerbotAI* ai, float x, float y, 
     {
         // A gap-closer landing never fails open: without a usable snapshot,
         // #882's one bounded lookup around the landing.
+        std::lock_guard<std::mutex> lock(KeepoutSnapshotMutex());
         ringed = CreatureAuraLandingRinged(KeepoutSnapshotCache(), key, now, x, y, z, judged, fill,
             [&](float px, float py) { return visit(px, py, maxHazard); }, &view, nullptr, ignoreTankExempt) != 0;
     }
     else
+    {
+        std::lock_guard<std::mutex> lock(KeepoutSnapshotMutex());
         ringed = CreatureAuraSnapshotRinged(KeepoutSnapshotCache(), key, now, x, y, z, judged, fill, &view,
             ignoreTankExempt) != 0;
+    }
     if (view.budgetMiss)
         hazardSnapshotBudgetMissCount.fetch_add(1, std::memory_order_relaxed);
     return ringed;

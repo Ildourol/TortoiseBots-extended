@@ -431,8 +431,7 @@ bool FindNonCcTargetStrategy::IsCcMark(Unit* attacker)
                     return true;
 
                 std::string rti = PAI_VALUE(std::string,"rti cc");
-                int index = RtiTargetValue::GetRtiIndex(rti);
-                if (index != -1)
+                for (int index : RtiTargetValue::GetRtiIndices(rti))
                 {
                     uint64 guid = group->GetTargetIcon(index);
                     if (guid && attacker->getObjectGuid() == ObjectGuid(guid))

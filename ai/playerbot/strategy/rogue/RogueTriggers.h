@@ -190,13 +190,13 @@ namespace ai
             {
                 target = AI_VALUE(Unit*, "dps target");
             }
-            if (!target)
+            if (!target || !target->IsInWorld() || target->GetMapId() != bot->GetMapId())
             {
                 return false;
             }
 
             float distance = 30.0f;
-            if (target && target->GetVictim())
+            if (target->GetVictim())
             {
                 distance -= 10;
             }
@@ -212,7 +212,7 @@ namespace ai
             }
 
 
-            return (target && sServerFacade.getDistance2d(bot, target) < distance);
+            return sServerFacade.getDistance2d(bot, target) < distance;
         }
     };
 

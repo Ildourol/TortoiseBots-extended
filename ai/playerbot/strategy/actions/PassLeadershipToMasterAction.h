@@ -25,8 +25,7 @@ namespace ai
 
                 if (TortoiseBots::BotManager::Instance().IsRandomBot(bot->GetObjectGuid()))
                 {
-                    ai->ResetStrategies();
-                    ai->Reset();
+                    ai->Reset(true);
                 }
 
                 return true;

@@ -42,62 +42,85 @@ bool IdleMobVeto::Wakes(float x, float y) const
     return false;
 }
 
-void FleeManager::calculateDistanceToCreatures(FleePoint *point)
+void FleeManager::calculateDistanceToCreatures(FleePoint *point, std::vector<Unit*> const& threatUnits)
 {
     point->minDistance = -1.0f;
     point->sumDistance = 0.0f;
-    std::list<ObjectGuid> units = *PlayerbotAIStorage::Instance().GetAI(bot)->GetAiObjectContext()->GetValue<std::list<ObjectGuid> >("possible targets no los");
-	for (std::list<ObjectGuid>::iterator i = units.begin(); i != units.end(); ++i)
+    for (Unit* unit : threatUnits)
     {
-		Unit* unit = PlayerbotAIStorage::Instance().GetAI(bot)->GetUnit(*i);
-		if (!unit)
-		    continue;
-
-        // do not count non-LOS mobs
         if (!unit->IsWithinLOS(point->x, point->y, point->z + unit->GetCollisionHeight(), true))
             continue;
 
-		float d = sServerFacade.getDistance2d(unit, point->x, point->y);
+        float d = sServerFacade.getDistance2d(unit, point->x, point->y);
         point->sumDistance += d;
-        if (point->minDistance < 0 || point->minDistance > d) point->minDistance = d;
-	}
+        if (point->minDistance < 0 || point->minDistance > d)
+            point->minDistance = d;
+    }
 }
 
-bool intersectsOri(float angle, std::list<float>& angles, float angleIncrement)
+void FleeManager::calculateDistanceToCreatures(FleePoint *point)
 {
-    for (std::list<float>::iterator i = angles.begin(); i != angles.end(); ++i)
+    PlayerbotAI* ai = PlayerbotAIStorage::Instance().GetAI(bot);
+    if (!ai)
     {
-        float ori = *i;
-        if (abs(angle - ori) < angleIncrement) return true;
+        point->minDistance = -1.0f;
+        point->sumDistance = 0.0f;
+        return;
     }
+    std::list<ObjectGuid> const& units = ai->GetAiObjectContext()->GetValue<std::list<ObjectGuid> >("possible targets no los")->GetRef();
+    std::vector<Unit*> threatUnits;
+    threatUnits.reserve(units.size());
+    for (ObjectGuid const& guid : units)
+    {
+        if (Unit* unit = ai->GetUnit(guid))
+            threatUnits.push_back(unit);
+    }
+    calculateDistanceToCreatures(point, threatUnits);
+}
 
+bool intersectsOri(float angle, std::vector<float> const& angles, float angleIncrement)
+{
+    for (float ori : angles)
+    {
+        if (abs(angle - ori) < angleIncrement)
+            return true;
+    }
     return false;
 }
 
 void FleeManager::calculatePossibleDestinations(std::list<FleePoint*> &points)
 {
-    Unit *target = *PlayerbotAIStorage::Instance().GetAI(bot)->GetAiObjectContext()->GetValue<Unit*>("current target");
+    PlayerbotAI* ai = PlayerbotAIStorage::Instance().GetAI(bot);
+    if (!ai)
+        return;
+
+    Unit* target = *ai->GetAiObjectContext()->GetValue<Unit*>("current target");
 
     float botPosX = startPosition.getX();
     float botPosY = startPosition.getY();
     float botPosZ = startPosition.getZ();
 
-    FleePoint start(PlayerbotAIStorage::Instance().GetAI(bot), botPosX, botPosY, botPosZ);
-    calculateDistanceToCreatures(&start);
-
-    std::list<float> enemyOri;
-    std::list<ObjectGuid> units = *PlayerbotAIStorage::Instance().GetAI(bot)->GetAiObjectContext()->GetValue<std::list<ObjectGuid> >("possible targets no los");
-    for (std::list<ObjectGuid>::iterator i = units.begin(); i != units.end(); ++i)
+    std::list<ObjectGuid> const& units = ai->GetAiObjectContext()->GetValue<std::list<ObjectGuid> >("possible targets no los")->GetRef();
+    std::vector<Unit*> threatUnits;
+    threatUnits.reserve(units.size());
+    std::vector<float> enemyOri;
+    enemyOri.reserve(units.size());
+    for (ObjectGuid const& guid : units)
     {
-        Unit* unit = PlayerbotAIStorage::Instance().GetAI(bot)->GetUnit(*i);
+        Unit* unit = ai->GetUnit(guid);
         if (!unit)
             continue;
-
-        float ori = bot->GetAngle(unit);
-        enemyOri.push_back(ori);
+        threatUnits.push_back(unit);
+        enemyOri.push_back(bot->GetAngle(unit));
     }
 
-    float distIncrement = std::max(sPlayerbotAIConfig.followDistance, (maxAllowedDistance - sPlayerbotAIConfig.tooCloseDistance) / 10.0f);
+    FleePoint start(ai, botPosX, botPosY, botPosZ);
+    calculateDistanceToCreatures(&start, threatUnits);
+
+    bool const checkEdges = MoveStyleValue::CheckForEdges(ai);
+    TerrainInfo const* terrain = startPosition.getTerrain();
+
+    float distIncrement = std::max(sPlayerbotAIConfig.followDistance, (maxAllowedDistance - sPlayerbotAIConfig.tooCloseDistance) / 4.0f);
     for (float dist = maxAllowedDistance; dist >= sPlayerbotAIConfig.tooCloseDistance; dist -= distIncrement)
     {
         float angleIncrement = std::max(M_PI / 20, M_PI / 4 / (1.0 + dist - sPlayerbotAIConfig.tooCloseDistance));
@@ -105,28 +128,32 @@ void FleeManager::calculatePossibleDestinations(std::list<FleePoint*> &points)
         {
             for (float angle = add; angle < add + 2 * M_PI_F + angleIncrement; angle += M_PI_F / 4)
             {
-                if (intersectsOri(angle, enemyOri, angleIncrement)) continue;
+                if (intersectsOri(angle, enemyOri, angleIncrement))
+                    continue;
 
-                float x = botPosX + cos(angle) * maxAllowedDistance, y = botPosY + sin(angle) * maxAllowedDistance, z = botPosZ + CONTACT_DISTANCE;
-                if (MoveStyleValue::CheckForEdges(PlayerbotAIStorage::Instance().GetAI(bot)) && isTooCloseToEdge(x, y, z, angle)) continue;
+                float x = botPosX + cos(angle) * dist;
+                float y = botPosY + sin(angle) * dist;
+                float z = botPosZ + CONTACT_DISTANCE;
 
                 if (forceMaxDistance && sServerFacade.IsDistanceLessThan(sServerFacade.getDistance2d(bot, x, y), maxAllowedDistance - sPlayerbotAIConfig.tooCloseDistance))
-                    continue;
-
-                bot->UpdateAllowedPositionZ(x, y, z);
-
-                const TerrainInfo* terrain = startPosition.getTerrain();
-                if (terrain && terrain->IsInWater(x, y, z))
-                    continue;
-
-                if (/*!bot->IsWithinLOS(x, y, z + bot->GetCollisionHeight(), true) || */(target && !target->IsWithinLOS(x, y, z + bot->GetCollisionHeight(), true)))
                     continue;
 
                 if (idleMobVeto && idleMobVeto->Wakes(x, y))
                     continue;
 
-                FleePoint *point = new FleePoint(PlayerbotAIStorage::Instance().GetAI(bot), x, y, z);
-                calculateDistanceToCreatures(point);
+                bot->UpdateAllowedPositionZ(x, y, z);
+
+                if (terrain && terrain->IsInWater(x, y, z))
+                    continue;
+
+                if (target && !target->IsWithinLOS(x, y, z + bot->GetCollisionHeight(), true))
+                    continue;
+
+                if (checkEdges && isTooCloseToEdge(x, y, z, angle))
+                    continue;
+
+                FleePoint* point = new FleePoint(ai, x, y, z);
+                calculateDistanceToCreatures(point, threatUnits);
 
                 if (sServerFacade.IsDistanceGreaterOrEqualThan(point->minDistance - start.minDistance, sPlayerbotAIConfig.followDistance))
                     points.push_back(point);
@@ -134,7 +161,7 @@ void FleeManager::calculatePossibleDestinations(std::list<FleePoint*> &points)
                     delete point;
             }
         }
-	}
+    }
 }
 
 bool FleeManager::isTooCloseToEdge(float x, float y, float z, float angle)

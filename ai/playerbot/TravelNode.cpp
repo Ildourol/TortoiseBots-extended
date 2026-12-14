@@ -2238,10 +2238,14 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
     std::vector<WorldPosition> beginPath, endPath;
     LastRouteFail().clear();
 
-    beginPath = endPos.GetPathFromPath({ startPos }, unit, 40);
+    bool const skipDirectProbe = (startPos.GetMapId() == endPos.GetMapId() && startPos.sqDistance2d(endPos) > (300.0f * 300.0f));
+    if (!skipDirectProbe)
+    {
+        beginPath = endPos.GetPathFromPath({ startPos }, unit, 40);
 
-    if (endPos.isPathTo(beginPath,sPlayerbotAIConfig.spellDistance)) //If we can get within spell distance a longer route won't help.
-        return TravelPath(beginPath);
+        if (endPos.isPathTo(beginPath,sPlayerbotAIConfig.spellDistance)) //If we can get within spell distance a longer route won't help.
+            return TravelPath(beginPath);
+    }
 
     //[[Node pathfinding system]]
                 //We try to find nodes near the bot and near the end position that have a route between them.
@@ -2259,6 +2263,8 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
     if (route.isEmpty())
     {
         route.cleanTempNodes();
+        if (skipDirectProbe)
+            directPath = endPos.GetPathFromPath({ startPos }, unit, 4);
         return TravelPath(directPath);
     }
 

@@ -109,7 +109,7 @@ namespace ai
     class CanSellValue : public BoolCalculatedValue
     {
     public:
-        CanSellValue(PlayerbotAI* ai) : BoolCalculatedValue(ai, "can sell",2) {}
+        CanSellValue(PlayerbotAI* ai) : BoolCalculatedValue(ai, "can sell", 5) {}
         virtual bool Calculate() override;
     };
 
@@ -218,13 +218,21 @@ namespace ai
     class CanAHSellValue : public BoolCalculatedValue
     {
     public:
-        CanAHSellValue(PlayerbotAI* ai) : BoolCalculatedValue(ai, "can ah sell", 2) {}
-        virtual bool Calculate() override { return ai->HasStrategy("rpg vendor", BotState::BOT_STATE_NON_COMBAT) && AI_VALUE2(uint32, "item count", "usage " + std::to_string((uint8)ItemUsage::ITEM_USAGE_AH)) > 1 && AI_VALUE2(uint32, "free money for", (uint32)NeedMoneyFor::ah) > GetAuctionDeposit(); };
+        CanAHSellValue(PlayerbotAI* ai) : BoolCalculatedValue(ai, "can ah sell", 5) {}
+        virtual bool Calculate() override
+        {
+            if (!ai->HasStrategy("rpg vendor", BotState::BOT_STATE_NON_COMBAT))
+                return false;
+            uint32 const freeMoney = AI_VALUE2(uint32, "free money for", (uint32)NeedMoneyFor::ah);
+            if (!freeMoney)
+                return false;
+            return AI_VALUE2(uint32, "item count", "usage " + std::to_string((uint8)ItemUsage::ITEM_USAGE_AH)) > 1 && freeMoney > GetAuctionDeposit();
+        };
 
         uint32 GetAuctionDeposit()
         {
             float minDeposit = 0;
-            for (auto item : AI_VALUE2(std::list<Item*>, "inventory items", "usage " + std::to_string((uint8)ItemUsage::ITEM_USAGE_AH)))
+            for (auto item : AI_VALUE2_REF(std::list<Item*>, "inventory items", "usage " + std::to_string((uint8)ItemUsage::ITEM_USAGE_AH)))
             {
                 uint32 deposit = ItemUsageValue::GetAhDepositCost(item->GetProto(), item->GetCount());
 
