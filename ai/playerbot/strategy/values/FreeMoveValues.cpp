@@ -17,8 +17,8 @@ GuidPosition FreeMoveCenterValue::Calculate()
         if (!followTarget)
             return bot;
 
-        //Use bot as center when follow target is on a different map.
-        if (followTarget->GetMapId() != bot->GetMapId())
+        //Use bot as center when follow target is on a different map or continent instance.
+        if (followTarget->GetMapId() != bot->GetMapId() || followTarget->GetInstanceId() != bot->GetInstanceId())
             return followTarget;
 
         Player* player = dynamic_cast<Player*>(followTarget);

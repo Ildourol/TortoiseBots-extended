@@ -344,6 +344,7 @@ private:
     // ready-to-join JSON fragments. Bounded: on overflow the batch is dropped
     // (the next cycle starts clean) the same way the other rolling tables
     // bound themselves.
+    mutable std::mutex m_pendingEventsMutex;
     std::vector<std::string> m_pendingEvents;
     void FlushBotEvents(uint64 seq);
 

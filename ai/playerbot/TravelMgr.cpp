@@ -2783,12 +2783,14 @@ void TravelMgr::GetPopulatedGrids(uint32 mapId)
 
 void TravelMgr::NoteUnreachablePoint(WorldPosition const& pos)
 {
+    std::lock_guard<std::mutex> lock(unreachableMutex);
     ai::NoteUnreachablePoint(unreachableNoted, unreachableRefused, pos.GetMapId(), pos.getX(), pos.getY(),
         WorldTimer::getMSTime());
 }
 
 bool TravelMgr::IsUnreachablePointRefused(WorldPosition const& pos) const
 {
+    std::lock_guard<std::mutex> lock(unreachableMutex);
     return ai::IsDeathPositionAvoided(pos.GetMapId(), pos.getX(), pos.getY(), WorldTimer::getMSTime(),
         unreachableRefused, ai::kUnreachablePointSlots);
 }
@@ -3011,16 +3013,18 @@ DestinationList TravelMgr::GetDestinations(const PlayerTravelInfo& info, uint32 
 
 void TravelMgr::GetPartitionsLock(bool getLock)
 {
+    uint32 const maxWorkers = std::max<uint32>(1, sPlayerbotAIConfig.travelWorkers);
     std::unique_lock<std::mutex> lock(sTravelMgr.getDestinationMutex);
     if (getLock)
     {
-        sTravelMgr.getDestinationVar.wait(lock, [&] { return sTravelMgr.availableDestinationWorkers; });
-        sTravelMgr.availableDestinationWorkers--;
+        sTravelMgr.getDestinationVar.wait(lock, [&] { return sTravelMgr.activeDestinationWorkers < maxWorkers; });
+        sTravelMgr.activeDestinationWorkers++;
 
         return;
     }
 
-    sTravelMgr.availableDestinationWorkers++;
+    if (sTravelMgr.activeDestinationWorkers > 0)
+        sTravelMgr.activeDestinationWorkers--;
     sTravelMgr.getDestinationVar.notify_one();
 }
 

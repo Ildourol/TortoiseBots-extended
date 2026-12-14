@@ -1513,7 +1513,14 @@ bool PlayerbotAIConfig::Initialize()
     autoShareConjuredOnTrade = config.GetBoolDefault("AiPlayerbot.AutoShareConjuredOnTrade", true);
     generateTravelNodes = config.GetBoolDefault("AiPlayerbot.GenerateTravelNodes", true);
     generateFishLocations = config.GetBoolDefault("AiPlayerbot.GenerateFishLocations", false);
-    asyncTravelPartitions = config.GetBoolDefault("AiPlayerbot.AsyncTravelPartitions", false); // false = travel/terrain lookups on main thread only (crash-safe on cores without concurrent terrain load)
+    asyncTravelPartitions = config.GetBoolDefault("AiPlayerbot.AsyncTravelPartitions", true);
+    workerPoolEnabled = config.GetBoolDefault("AiPlayerbot.WorkerPool.Enabled", true);
+    workerPoolThreads = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.WorkerPool.Threads", 0), 0, 32));
+    workerPoolMaxAutoThreads = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.WorkerPool.MaxAutoThreads", 8), 1, 32));
+    workerPoolMinBatchSize = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.WorkerPool.MinBatchSize", 4), 1, 256));
+    workerPoolPrewarmCap = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.WorkerPool.PrewarmCap", 256), 0, 4096));
+    workerPoolPrewarmCombatValues = config.GetBoolDefault("AiPlayerbot.WorkerPool.PrewarmCombatValues", true);
+    travelWorkers = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.TravelWorkers", 5), 1, 32));
     if (generateFishLocations)
     {
         sLog.outError("TortoiseBots: fish-location generation is disabled because the pinned core PathInfo has no area query; use persisted locations or direct fishing.");

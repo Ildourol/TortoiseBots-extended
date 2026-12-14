@@ -1759,11 +1759,16 @@ void BotManager::ReleaseToClient(::Player* player)
 
 void BotManager::BotWorkerPool::EnsureStarted()
 {
-    if (!m_workers.empty() || m_stopping)
+    if (!m_workers.empty() || m_stopping || !sPlayerbotAIConfig.workerPoolEnabled)
         return;
 
-    unsigned int hw = std::thread::hardware_concurrency();
-    size_t count = hw > 2 ? std::min<size_t>(hw / 2, 4) : 1;
+    size_t count = sPlayerbotAIConfig.workerPoolThreads;
+    if (count == 0)
+    {
+        unsigned int hw = std::thread::hardware_concurrency();
+        size_t maxAuto = std::max<size_t>(1, sPlayerbotAIConfig.workerPoolMaxAutoThreads);
+        count = hw > 2 ? std::min<size_t>(hw / 2, maxAuto) : 1;
+    }
     m_workers.reserve(count);
     for (size_t i = 0; i < count; ++i)
     {
@@ -1828,7 +1833,10 @@ void BotManager::BotWorkerPool::RunBatch(std::vector<std::function<void()>>& tas
 
 void BotManager::PrewarmSpatialCaches(std::vector<uint32_t> const& guids, size_t maxCount)
 {
-    if (guids.size() < 4 || maxCount < 4)
+    if (!sPlayerbotAIConfig.workerPoolEnabled)
+        return;
+    size_t const minBatch = std::max<size_t>(1, sPlayerbotAIConfig.workerPoolMinBatchSize);
+    if (guids.size() < minBatch || maxCount < minBatch)
         return;
 
     std::unordered_map<uint64_t, std::vector<PlayerbotAI*>> buckets;
@@ -1860,7 +1868,7 @@ void BotManager::PrewarmSpatialCaches(std::vector<uint32_t> const& guids, size_t
     for (auto& kv : buckets)
     {
         std::vector<PlayerbotAI*> bucket = std::move(kv.second);
-        tasks.push_back([bucket = std::move(bucket)]()
+        tasks.push_back([bucket = std::move(bucket), prewarmCombat = sPlayerbotAIConfig.workerPoolPrewarmCombatValues]()
         {
             for (PlayerbotAI* ai : bucket)
             {
@@ -1869,6 +1877,11 @@ void BotManager::PrewarmSpatialCaches(std::vector<uint32_t> const& guids, size_t
                     ctx->GetValue<std::list<ObjectGuid>>("possible targets")->GetRef();
                     ctx->GetValue<std::list<ObjectGuid>>("possible triggers")->GetRef();
                     ctx->GetValue<std::list<ObjectGuid>>("nearest npcs")->GetRef();
+                    if (prewarmCombat)
+                    {
+                        ctx->GetValue<std::list<ObjectGuid>>("possible attack targets")->GetRef();
+                        ctx->GetValue<std::list<ObjectGuid>>("nearest friendly players")->GetRef();
+                    }
                 }
             }
         });
@@ -2158,7 +2171,10 @@ BotRecord* BotManager::FindBot(::ObjectGuid guid)
 bool BotManager::IsBot(::ObjectGuid guid) const
 {
     uint32_t key = 0;
-    return BotRegistryKey(guid.GetRawValue(), key) && m_bots.find(key) != m_bots.end();
+    if (!BotRegistryKey(guid.GetRawValue(), key))
+        return false;
+    std::shared_lock<std::shared_mutex> lock(m_botsMutex);
+    return m_bots.find(key) != m_bots.end();
 }
 
 bool BotManager::IsRandomBot(::ObjectGuid guid) const
@@ -2166,6 +2182,7 @@ bool BotManager::IsRandomBot(::ObjectGuid guid) const
     uint32_t key = 0;
     if (!BotRegistryKey(guid.GetRawValue(), key))
         return false;
+    std::shared_lock<std::shared_mutex> lock(m_botsMutex);
     auto it = m_bots.find(key);
     return it != m_bots.end() && it->second.record.random;
 }
@@ -2732,10 +2749,12 @@ void BotManager::UpdateBots(uint32_t diff)
         }
     }
     OrderDueTurns(m_dueTurns, turnNowMs);
-    if (m_dueTurns.size() >= 4)
+    size_t const minBatch = std::max<size_t>(1, sPlayerbotAIConfig.workerPoolMinBatchSize);
+    if (sPlayerbotAIConfig.workerPoolEnabled && m_dueTurns.size() >= minBatch)
     {
         std::vector<uint32_t> dueGuids;
-        size_t const prewarmCap = std::min<size_t>(m_dueTurns.size(), 64);
+        size_t const capCfg = sPlayerbotAIConfig.workerPoolPrewarmCap;
+        size_t const prewarmCap = capCfg == 0 ? m_dueTurns.size() : std::min<size_t>(m_dueTurns.size(), capCfg);
         dueGuids.reserve(prewarmCap);
         for (size_t i = 0; i < prewarmCap; ++i)
             dueGuids.push_back(m_dueTurns[i].guidLow);

@@ -7888,9 +7888,25 @@ AiPlayerbot.HealDistanceBg = 25
 
 # Travel/terrain lookups run inline on the world thread when disabled (safe).
 # Cores whose MMapManager does not support concurrent tile loading (e.g.
-# vmangos) MUST keep this at 0 to avoid a worker-thread SIGSEGV; set 1 only on
-# cores with concurrent terrain support.
-# AiPlayerbot.AsyncTravelPartitions = 0
+# vmangos without MoveMap/GridMap locks) MUST keep this at 0. With MoveMap/GridMap
+# thread-safety enabled and Terrain.Preload.* = 1, set to 1 for parallel travel lookups.
+AiPlayerbot.AsyncTravelPartitions = 1
+
+# Worker pool for parallel spatial cache pre-warming across disjoint map/instance buckets.
+# WorkerPool.Enabled: 1 = use worker threads, 0 = force single-threaded prewarm off.
+# WorkerPool.Threads: 0 = auto-scale (clamp(hardware_concurrency / 2, 1, MaxAutoThreads)), >0 = explicit count (1..32).
+# WorkerPool.MaxAutoThreads: upper cap for auto-scaled worker threads (1..32).
+# WorkerPool.MinBatchSize: minimum due bots required before fanning out to workers (1..256).
+# WorkerPool.PrewarmCap: max due random bots pre-warmed per tick (0 = unlimited).
+# WorkerPool.PrewarmCombatValues: 1 = also pre-warm possible attack targets and nearest friendly players.
+# TravelWorkers: max concurrent async travel partition workers (1..32).
+AiPlayerbot.WorkerPool.Enabled = 1
+AiPlayerbot.WorkerPool.Threads = 0
+AiPlayerbot.WorkerPool.MaxAutoThreads = 8
+AiPlayerbot.WorkerPool.MinBatchSize = 4
+AiPlayerbot.WorkerPool.PrewarmCap = 256
+AiPlayerbot.WorkerPool.PrewarmCombatValues = 1
+AiPlayerbot.TravelWorkers = 5
 
 # Autonomous bots setting up Traveler's Tent + campfire at hand-picked camp spots.
 # CampEnabled: allow autonomous pool/alt bots to set up camps (1 = on, 0 = off).

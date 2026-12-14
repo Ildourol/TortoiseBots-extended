@@ -973,17 +973,25 @@ void ObservabilityEmitter::EmitBotActivity(std::string const& event,
     // borrow is always restored before the next event, so the delta stays real.
     ss << ",\"money\":" << bot->GetMoney() << "}";
 
-    if (m_pendingEvents.size() >= kMaxPendingEvents)
-        m_pendingEvents.clear();
-    m_pendingEvents.push_back(ss.str());
+    {
+        std::lock_guard<std::mutex> lock(m_pendingEventsMutex);
+        if (m_pendingEvents.size() >= kMaxPendingEvents)
+            m_pendingEvents.clear();
+        m_pendingEvents.push_back(ss.str());
+    }
 }
 
 void ObservabilityEmitter::FlushBotEvents(uint64 seq)
 {
-    if (m_pendingEvents.empty())
-        return;
+    std::vector<std::string> events;
+    {
+        std::lock_guard<std::mutex> lock(m_pendingEventsMutex);
+        if (m_pendingEvents.empty())
+            return;
+        events.swap(m_pendingEvents);
+    }
 
-    size_t const total = m_pendingEvents.size();
+    size_t const total = events.size();
     for (size_t start = 0; start < total; start += kEventBatchSize)
     {
         size_t const end = std::min(start + kEventBatchSize, total);
@@ -997,12 +1005,11 @@ void ObservabilityEmitter::FlushBotEvents(uint64 seq)
         for (size_t i = start; i < end; ++i)
         {
             if (i > start) ss << ",";
-            ss << m_pendingEvents[i];
+            ss << events[i];
         }
         ss << "]}";
         SendDatagram(ss.str());
     }
-    m_pendingEvents.clear();
 }
 
 void ObservabilityEmitter::AddStateTime(size_t stateIndex, uint32 diff)

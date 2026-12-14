@@ -1435,6 +1435,13 @@ public:
     // during startup, before bots log in. Later boots just load. Opt-out.
     bool generateTravelNodes;
     bool asyncTravelPartitions;
+    bool workerPoolEnabled;
+    uint32 workerPoolThreads;
+    uint32 workerPoolMaxAutoThreads;
+    uint32 workerPoolMinBatchSize;
+    uint32 workerPoolPrewarmCap;
+    bool workerPoolPrewarmCombatValues;
+    uint32 travelWorkers;
     // Fish-location generation scans populated grids and writes the resulting
     // points to WorldDatabase. Keep the expensive persistent rebuild opt-in.
     bool generateFishLocations;

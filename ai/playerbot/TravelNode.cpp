@@ -2410,7 +2410,7 @@ void TravelNodeMap::manageNodes(Unit* bot, bool mapFull)
         m_nMapMtx.unlock();
     }
 
-    sTravelNodeMap.m_nMapMtx.lock_shared();
+    m_nMapMtx.lock_shared();
 
     if (!rePrint && mapFull)
         printMap();

@@ -249,6 +249,7 @@ private:
 
 
     std::unordered_map<uint32_t, BotEntry> m_bots; // key = guid counter
+    mutable std::shared_mutex m_botsMutex;
     // Issue #839: master -> live bot guids for packet hooks off the world
     // thread; rebuilt from m_bots at the end of every OnWorldUpdate.
     MasterBotView m_masterView;

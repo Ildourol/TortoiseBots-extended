@@ -548,8 +548,16 @@ namespace ai
 			       (static_cast<uint64>(static_cast<uint16>(x)) << 16) |
 			       static_cast<uint64>(static_cast<uint16>(y));
 		}
-		void AddBadMmap(uint32 mapId, int x, int y) { badMmap.insert(PackBadMmapKey(mapId, x, y)); }
-		bool IsBadMmap(uint32 mapId, int x, int y) const { return badMmap.find(PackBadMmapKey(mapId, x, y)) != badMmap.end(); }
+		void AddBadMmap(uint32 mapId, int x, int y)
+		{
+			std::unique_lock<std::shared_mutex> lock(badMmapMutex);
+			badMmap.insert(PackBadMmapKey(mapId, x, y));
+		}
+		bool IsBadMmap(uint32 mapId, int x, int y) const
+		{
+			std::shared_lock<std::shared_mutex> lock(badMmapMutex);
+			return badMmap.find(PackBadMmapKey(mapId, x, y)) != badMmap.end();
+		}
 
 		int32 GetAreaLevel(uint32 area_id);
 		int32 GetAreaLevelLocked(uint32 area_id);
@@ -607,6 +615,7 @@ namespace ai
 		// above: the order planner asks per search row, so it reads the zone's
 		// spots, never a point walk.
 		std::unordered_map<uint32, std::vector<WorldPosition>> fishSpotsByZone;
+		mutable std::mutex unreachableMutex;
 		ai::DeathAvoidSpot unreachableNoted[ai::kUnreachablePointSlots] = {};
 		ai::DeathAvoidSpot unreachableRefused[ai::kUnreachablePointSlots] = {};
 		mutable std::shared_mutex areaLevelsMutex;
@@ -618,8 +627,9 @@ namespace ai
 
 		std::mutex getDestinationMutex;
 		std::condition_variable getDestinationVar;
-		uint8 availableDestinationWorkers = 5;
+		uint32 activeDestinationWorkers = 0;
 
+		mutable std::shared_mutex badMmapMutex;
 		std::unordered_set<uint64> badMmap;
 
 		std::unordered_map<std::pair<uint32, uint32>, std::vector<MapTransfer>, MapTransferKeyHash> mapTransfersMap;
