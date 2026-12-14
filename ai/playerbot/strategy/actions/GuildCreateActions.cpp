@@ -139,7 +139,11 @@ bool PetitionOfferAction::Execute(Event& event)
     data << petitions.front()->getObjectGuid();
     data << guid;
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    auto result = CharacterDatabase.PQuery("SELECT player_guid FROM petition_sign WHERE player_account = '%u' AND petition_guid = '%u'", player->GetSession()->GetAccountId(), petitions.front()->getObjectGuid().GetCounter());
+#else
     auto result = CharacterDatabase.PQuery("SELECT playerguid FROM petition_sign WHERE player_account = '%u' AND petitionguid = '%u'", player->GetSession()->GetAccountId(), petitions.front()->getObjectGuid().GetCounter());
+#endif
 
     if (result)
     {
@@ -148,7 +152,11 @@ bool PetitionOfferAction::Execute(Event& event)
 
     TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleOfferPetitionOpcode, data);
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    result = CharacterDatabase.PQuery("SELECT player_guid FROM petition_sign WHERE petition_guid = '%u'", petitions.front()->getObjectGuid().GetCounter());
+#else
     result = CharacterDatabase.PQuery("SELECT playerguid FROM petition_sign WHERE petitionguid = '%u'", petitions.front()->getObjectGuid().GetCounter());
+#endif
     uint8 signs = result ? (uint8)result->GetRowCount() : 0;
 
     context->GetValue<uint8>("petition signs")->Set(signs);

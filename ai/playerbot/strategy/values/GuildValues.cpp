@@ -1622,7 +1622,11 @@ uint8 PetitionSignsValue::Calculate()
     if (petitions.empty())
         return 0;
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    auto result = CharacterDatabase.PQuery("SELECT player_guid FROM petition_sign WHERE petition_guid = '%u'", petitions.front()->getObjectGuid().GetCounter());
+#else
     auto result = CharacterDatabase.PQuery("SELECT playerguid FROM petition_sign WHERE petitionguid = '%u'", petitions.front()->getObjectGuid().GetCounter());
+#endif
 
     return result ? (uint8)result->GetRowCount() : 0;
 };

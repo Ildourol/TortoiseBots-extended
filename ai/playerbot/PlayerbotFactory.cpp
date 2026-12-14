@@ -161,17 +161,31 @@ void PlayerbotFactory::PruneDuplicateEquipRows()
     if (!worldDb.empty())
     {
         CharacterDatabase.PExecute(
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            "DELETE ci FROM character_inventory ci WHERE ci.guid = %u AND ci.bag = 0 "
+            "AND ci.slot IN (4,6,7,15,16,17) "
+            "AND ci.item_guid NOT IN (SELECT item_guid FROM (SELECT x.item_guid, "
+            "ROW_NUMBER() OVER (PARTITION BY x.slot ORDER BY it.item_level DESC, it.quality DESC, x.item_guid DESC) rn "
+            "FROM character_inventory x JOIN `%s`.item_template it ON it.entry = x.item_id "
+            "WHERE x.guid = %u AND x.bag = 0 AND x.slot IN (4,6,7,15,16,17)) t WHERE t.rn = 1)",
+#else
             "DELETE ci FROM character_inventory ci WHERE ci.guid = %u AND ci.bag = 0 "
             "AND ci.slot IN (4,6,7,15,16,17) "
             "AND ci.item NOT IN (SELECT item FROM (SELECT x.item, "
             "ROW_NUMBER() OVER (PARTITION BY x.slot ORDER BY it.item_level DESC, it.Quality DESC, x.item DESC) rn "
             "FROM character_inventory x JOIN `%s`.item_template it ON it.entry = x.item_template "
             "WHERE x.guid = %u AND x.bag = 0 AND x.slot IN (4,6,7,15,16,17)) t WHERE t.rn = 1)",
+#endif
             guid, worldDb.c_str(), guid);
     }
     CharacterDatabase.PExecute(
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        "DELETE ii FROM item_instance ii LEFT JOIN character_inventory ci ON ci.item_guid = ii.guid "
+        "WHERE ci.item_guid IS NULL AND ii.owner_guid = %u",
+#else
         "DELETE ii FROM item_instance ii LEFT JOIN character_inventory ci ON ci.item = ii.guid "
         "WHERE ci.item IS NULL AND ii.owner_guid = %u",
+#endif
         guid);
 }
 

@@ -234,8 +234,14 @@ bool InitializePetAction::isUseful()
             bool hasTamedPet = false;
             if (storedPetLookup.ShouldQuery(false, time(nullptr)))
             {
-                std::unique_ptr<QueryResult> queryResult(CharacterDatabase.PQuery("SELECT id, entry, owner "
+                std::unique_ptr<QueryResult> queryResult(CharacterDatabase.PQuery(
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                                                                                    "SELECT id, entry, owner_guid "
+                                                                                    "FROM character_pet WHERE owner_guid = '%u' AND (slot = '%u' OR slot > '%u') ",
+#else
+                                                                                    "SELECT id, entry, owner "
                                                                                     "FROM character_pet WHERE owner = '%u' AND (slot = '%u' OR slot > '%u') ",
+#endif
                                                                                     bot->GetGUIDLow(), PET_SAVE_AS_CURRENT, PET_SAVE_LAST_STABLE_SLOT));
 
                 if (queryResult)

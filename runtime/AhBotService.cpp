@@ -647,7 +647,11 @@ bool AhBotService::StepBuyOne()
                 ownerPlayer->GetSession()->SendAuctionOwnerNotification(auction, false);
         }
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        CharacterDatabase.PExecute("UPDATE auction SET buyer_guid = '%u', last_bid = '%u' WHERE id = '%u'",
+#else
         CharacterDatabase.PExecute("UPDATE auction SET buyguid = '%u', lastbid = '%u' WHERE id = '%u'",
+#endif
             auction->bidder, auction->bid, auction->Id);
         ++m_totalBids;
 

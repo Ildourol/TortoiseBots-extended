@@ -175,7 +175,11 @@ namespace
 void DeleteCharacterPets(uint32 guidLow)
 {
     std::unique_ptr<QueryResult> pets(CharacterDatabase.PQuery(
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        "SELECT id FROM `character_pet` WHERE `owner_guid` = '%u'", guidLow));
+#else
         "SELECT id FROM `character_pet` WHERE `owner` = '%u'", guidLow));
+#endif
     if (!pets)
         return;
 

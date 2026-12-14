@@ -759,7 +759,11 @@ uint32_t AhBotSellerAccount::PurgeSellerMail(uint32_t maxMails)
 
     std::string receiverList = JoinUintList(sellers, 0, sellers.size());
     std::unique_ptr<QueryResult> mails(CharacterDatabase.PQuery(
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        "SELECT `id`, `item_text_id`, `has_items` FROM `mail` WHERE `receiver_guid` IN (%s) LIMIT %u",
+#else
         "SELECT `id`, `itemTextId`, `has_items` FROM `mail` WHERE `receiver` IN (%s) LIMIT %u",
+#endif
         receiverList.c_str(), maxMails));
     if (!mails)
         return 0;

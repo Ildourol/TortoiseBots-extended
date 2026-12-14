@@ -1380,7 +1380,11 @@ void BotManager::OnPlayerLogin(::Player* player)
         // current slot. So "owns a pet" is a row question, not an
         // IsLoaded question. Stabled pets stay: they are not in play.
         std::unique_ptr<QueryResult> petRows(CharacterDatabase.PQuery(
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            "SELECT id FROM character_pet WHERE owner_guid = '%u' AND (slot = '%u' OR slot > '%u')",
+#else
             "SELECT id FROM character_pet WHERE owner = '%u' AND (slot = '%u' OR slot > '%u')",
+#endif
             player->GetGUIDLow(), uint32(PET_SAVE_AS_CURRENT), uint32(PET_SAVE_LAST_STABLE_SLOT)));
 
         PlayerBotClassificationInputs const classification = ClassifyBot(entry);
