@@ -2374,7 +2374,11 @@ uint32 BGTactics::wsgFlagRole(BattleGround* bg)
     uint32 key = (bg->GetInstanceID() + 1) * 0x9E3779B1u;
     for (auto const& itr : bg->GetPlayers())
     {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        if (itr.second.playerTeam == bot->GetTeam())
+#else
         if (itr.second.PlayerTeam == bot->GetTeam())
+#endif
             key += (itr.first.GetCounter() + 1) * 0x85EBCA6Bu;
     }
     key &= ~3u;
@@ -2388,7 +2392,11 @@ uint32 BGTactics::wsgFlagRole(BattleGround* bg)
     uint32 const myGuid = bot->GetGUIDLow();
     for (auto const& itr : bg->GetPlayers())
     {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        if (itr.second.playerTeam != bot->GetTeam())
+#else
         if (itr.second.PlayerTeam != bot->GetTeam())
+#endif
             continue;
 
         Player* p = sObjectMgr.GetPlayer(itr.first);
@@ -2488,11 +2496,21 @@ bool BGTactics::selectWsgFlagRoleObjective(BattleGround* bg, float& x, float& y,
 // the same world states it sends a joining client (one per node is 1).
 static bool SvNodeStates(BattleGround* bg, uint8 (&states)[BG_SV_DYNAMIC_NODES_COUNT])
 {
+    bool found[BG_SV_DYNAMIC_NODES_COUNT] = {};
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    std::vector<std::pair<uint32, int32>> worldStates;
+    bg->FillInitialWorldStates(worldStates);
+    for (auto const& ws : worldStates)
+    {
+        uint32 const state = ws.first;
+        int32 const value = ws.second;
+        if (value != 1)
+            continue;
+#else
     WorldPacket data;
     uint32 count = 0;
     bg->FillInitialWorldStates(data, count);
 
-    bool found[BG_SV_DYNAMIC_NODES_COUNT] = {};
     data.rpos(0);
     for (uint32 i = 0; i < count && data.rpos() + 8 <= data.size(); ++i)
     {
@@ -2501,6 +2519,7 @@ static bool SvNodeStates(BattleGround* bg, uint8 (&states)[BG_SV_DYNAMIC_NODES_C
         data >> state >> value;
         if (value != 1)
             continue;
+#endif
         for (uint8 node = 0; node < BG_SV_DYNAMIC_NODES_COUNT; ++node)
         {
             if (state >= BG_SV_NodeWorldStates[node] && state <= BG_SV_NodeWorldStates[node] + BG_SV_NODE_STATUS_HORDE_OCCUPIED)
@@ -3391,13 +3410,13 @@ bool BGTactics::atFlag(std::vector<BattleBotPath*> const& vPaths, std::vector<ui
                     {
                         WorldPacket data(CMSG_AREATRIGGER);
                         data << uint32(WS_AT_WARSONG_ROOM);
-                        bot->GetSession()->HandleAreaTriggerOpcode(data);
+                        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAreaTriggerOpcode, data);
                     }
                     else
                     {
                         WorldPacket data(CMSG_AREATRIGGER);
                         data << uint32(WS_AT_SILVERWING_ROOM);
-                        bot->GetSession()->HandleAreaTriggerOpcode(data);
+                        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAreaTriggerOpcode, data);
                     }
                     //ostringstream out; out << "Capturing flag!";
                     //bot->Say(out.str(), LANG_UNIVERSAL);
@@ -3414,7 +3433,7 @@ bool BGTactics::atFlag(std::vector<BattleBotPath*> const& vPaths, std::vector<ui
                 //bot->Say(out.str(), LANG_UNIVERSAL);
                 WorldPacket data(CMSG_GAMEOBJ_USE);
                 data << go->getObjectGuid();
-                bot->GetSession()->HandleGameObjectUseOpcode(data);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGameObjectUseOpcode, data);
 
                 resetObjective();
                 return true;
@@ -3501,6 +3520,9 @@ bool BGTactics::useBuff()
             continue;
 
         // use speed buff only if close
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        static constexpr uint32 Buff_Entries[3] = { 179871, 179899, 179904 };
+#endif
         if (sServerFacade.IsDistanceGreaterThan(sServerFacade.getDistance2d(bot, go), go->GetEntry() == Buff_Entries[0] ? 20.0f : VISIBILITY_DISTANCE_SMALL))
             continue;
 

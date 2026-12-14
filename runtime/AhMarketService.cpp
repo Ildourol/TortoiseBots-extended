@@ -441,7 +441,7 @@ AhMarketService::PostResult AhMarketService::TryPostForBot(Player* bot, bool all
 
         // Per-bot posting uses the same try_lock gate as per-bot AhAction; outer
         // Update already holds the lock, so this is just the native call.
-        bot->GetSession()->HandleAuctionSellItem(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAuctionSellItem, packet);
 
         // Verify via legitimate ownership: item should no longer be in inventory
         // if core accepted the listing (deposit taken, auction created).
@@ -452,7 +452,7 @@ AhMarketService::PostResult AhMarketService::TryPostForBot(Player* bot, bool all
         sRandomBotFacade.SetValue(bot->GetGUIDLow(), "ahMarketLastPost", 1, "", (int32)sPlayerbotAIConfig.ahMarketInterval * 2);
         sPlayerbotAIConfig.logEvent(ai, "AhMarket", proto->Name1, std::to_string(proto->ItemId));
         TB_LOG_DEBUG("TortoiseBots: AhMarket bot %s posted %s x%u for %u buyout (deposit %u) via auctioneer %s",
-            bot->GetName(), proto->Name1.c_str(), count, buyout, deposit, auctioneer->GetName());
+            bot->GetName(), BotItemNameCStr(proto), count, buyout, deposit, auctioneer->GetName());
 
         return PostResult::Posted;
     }
@@ -619,7 +619,7 @@ bool AhMarketService::BuyAuctionCandidate(AuctionEntry* auction, AuctionHouseObj
         return false;
 
     uint32 oldMoney = buyer->GetMoney();
-    buyer->GetSession()->HandleAuctionPlaceBid(packet);
+    TortoiseBots::HandleBotOpcode(buyer->GetSession(), &WorldSession::HandleAuctionPlaceBid, packet);
     if (buyer->GetMoney() < oldMoney)
         sPlayerbotAIConfig.logEvent(ai, "AhMarketBuy", proto->Name1, std::to_string(proto->ItemId));
     BotActivity restore = previousActivity == BotActivity::Grinding
@@ -628,7 +628,7 @@ bool AhMarketService::BuyAuctionCandidate(AuctionEntry* auction, AuctionHouseObj
     ++m_totalBought;
     TB_LOG_DEBUG("TortoiseBots: AhMarket buyer %s placed %s on auc %u (item %s x%u) for %u",
         buyer->GetName(), (buyout > 0 && targetPrice == buyout) ? "buyout" : "bid",
-        auction->Id, proto->Name1.c_str(), count, targetPrice);
+        auction->Id, BotItemNameCStr(proto), count, targetPrice);
 
     return true;
 }

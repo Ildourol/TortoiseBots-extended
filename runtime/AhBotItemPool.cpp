@@ -161,6 +161,7 @@ void CollectObtainableAndPhases(
 
     // 1. Map phases from areatrigger_teleport.
     std::unordered_map<uint32_t, uint32_t> mapPhases;
+#ifndef TORTOISEBOTS_VMANGOS_HOST
     if (auto result = WorldDatabase.Query("SELECT target_map, required_phase FROM areatrigger_teleport"))
     {
         do
@@ -169,6 +170,7 @@ void CollectObtainableAndPhases(
             UpdateMinPhase(mapPhases, fields[0].GetUInt32(), fields[1].GetUInt32());
         } while (result->NextRow());
     }
+#endif
 
     // 2. Creature spawn map phases -> loot/skinning/pickpocket loot_id phases.
     // Aggregated per loot_id across spawned templates so unspawned clone templates sharing
@@ -344,6 +346,7 @@ void CollectObtainableAndPhases(
 
     // 6. Quest reward and choice reward items (event-gated quests inherit game_event.required_phase).
     std::unordered_map<uint32_t, uint32_t> eventPhases;
+#ifndef TORTOISEBOTS_VMANGOS_HOST
     if (auto result = WorldDatabase.Query("SELECT entry, required_phase FROM game_event WHERE required_phase > 0"))
     {
         do
@@ -352,6 +355,7 @@ void CollectObtainableAndPhases(
             eventPhases[fields[0].GetUInt32()] = fields[1].GetUInt32();
         } while (result->NextRow());
     }
+#endif
 
     std::unordered_map<uint32_t, std::vector<uint32_t>> questSourcePhases;
     if (auto result = WorldDatabase.Query("SELECT quest, event FROM game_event_quest"))
@@ -624,8 +628,14 @@ void AhBotItemPool::Load()
     std::unordered_map<uint32_t, uint32_t> itemPhases;
     CollectObtainableAndPhases(obtainableItems, recipeProducedItems, unlimitedVendorItems, itemPhases);
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    uint32_t const contentPhase = 0;
+    ai::AhBotItemFilterConfig filterCfg = BuildFilterConfigFromPlayerbotConfig(contentPhase);
+    filterCfg.respectContentPhase = false;
+#else
     uint32_t const contentPhase = sWorld.GetContentPhase();
     ai::AhBotItemFilterConfig const filterCfg = BuildFilterConfigFromPlayerbotConfig(contentPhase);
+#endif
     ai::AhBotItemFilterConfig unphasedCfg = filterCfg;
     unphasedCfg.respectContentPhase = false;
 

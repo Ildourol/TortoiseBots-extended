@@ -64,7 +64,9 @@ bool Stop(::Player* bot)
     // pi-lens-ignore: clang:incomplete_member_access
     bot->StopMoving();
     // pi-lens-ignore: clang:incomplete_member_access,clang:undeclared_var_use
+#ifndef TORTOISEBOTS_VMANGOS_HOST
     bot->ClearUnitState(UNIT_STAT_CHASE);
+#endif
     // pi-lens-ignore: clang:incomplete_member_access,clang:undeclared_var_use
     bot->ClearUnitState(UNIT_STAT_FOLLOW);
     return true;

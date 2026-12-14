@@ -119,7 +119,9 @@ void CustomStrategy::LoadActionLines(uint32 owner)
     CharacterDatabase.escape_string(safeQualifier);
     auto results = CharacterDatabase.PQuery("SELECT action_line FROM ai_playerbot_custom_strategy WHERE name = '%s' and owner = '%u' order by idx",
             safeQualifier.c_str(), owner);
+#ifndef TORTOISEBOTS_VMANGOS_HOST
     std::unique_ptr<QueryResult> results_guard(results);
+#endif
     if (results)
     {
         do

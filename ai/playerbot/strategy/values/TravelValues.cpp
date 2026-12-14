@@ -177,7 +177,7 @@ EntryTravelPurposeMap EntryTravelPurposeMapValue::Calculate()
 
     for (uint32 entry = 0; entry < sGOStorage.GetMaxEntry(); ++entry)
     {
-        GameObjectInfo const* gInfo = sObjectMgr.GetGameObjectInfo(entry);
+        GameObjectInfo const* gInfo = TortoiseBots::GetGameObjectTemplate(entry);
 
         if (!gInfo)
             continue;

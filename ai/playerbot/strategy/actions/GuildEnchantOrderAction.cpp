@@ -193,7 +193,7 @@ bool GuildEnchantOrderAction::Execute(Event& event)
             WorldPacket cancel;
             uint32 status = 0;
             cancel << status;
-            bot->GetSession()->HandleCancelTradeOpcode(cancel);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancel);
             if (order.state == OrderState::Enchanting || order.state == OrderState::Coming)
             {
                 TortoiseBots::GuildOrders::SetState(bot->GetGUIDLow(), order.state == OrderState::Enchanting ?
@@ -288,7 +288,7 @@ bool GuildEnchantOrderAction::Execute(Event& event)
                     NoteEnchantTradeOpened(bot->GetGUIDLow(), WorldTimer::getMSTime());
                     WorldPacket packet(CMSG_INITIATE_TRADE, 8);
                     packet << giver->GetObjectGuid();
-                    bot->GetSession()->HandleInitiateTradeOpcode(packet);
+                    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleInitiateTradeOpcode, packet);
                     if (bot->GetTrader() == giver)
                     {
                         TortoiseBots::GuildOrders::SetState(bot->GetGUIDLow(), OrderState::Enchanting, OrderReason::None);
@@ -350,7 +350,7 @@ bool GuildEnchantOrderAction::Execute(Event& event)
             WorldPacket cancel;
             uint32 status = 0;
             cancel << status;
-            bot->GetSession()->HandleCancelTradeOpcode(cancel);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancel);
             if (next == TradeTryAction::GiveUp)
             {
                 TortoiseBots::GuildOrders::SetState(bot->GetGUIDLow(), OrderState::Ready, OrderReason::None);

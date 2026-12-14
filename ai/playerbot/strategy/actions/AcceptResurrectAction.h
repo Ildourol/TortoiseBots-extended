@@ -22,7 +22,7 @@ namespace ai
                 WorldPacket packet(CMSG_RESURRECT_RESPONSE, 8+1);
                 packet << guid;
                 packet << uint8(1);                                       // accept
-                bot->GetSession()->HandleResurrectResponseOpcode(packet); // queue the packet to get around race condition
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleResurrectResponseOpcode, packet); // queue the packet to get around race condition
                 return true;
             }
 

@@ -19,8 +19,11 @@ test -f data/sql/character/20260824090002_char.sql || fail "character compatibil
 test -f data/sql/world/20260824090003_world.sql || fail "world cleanup migration is missing"
 test -f data/sql/character/20260824090003_char.sql || fail "character cleanup migration is missing"
 test -f data/sql/world/20260916090001_world.sql || fail "weight-scale seed migration is missing"
-test ! -e data/sql/World || fail "uppercase World migration directory remains"
-test ! -e data/sql/Char || fail "uppercase Char migration directory remains"
+for path in data/sql/*; do
+    case "$path" in
+        data/sql/World|data/sql/Char) fail "uppercase migration directory remains: $path" ;;
+    esac
+done
 
 grep -q 'template_changed' data/sql/world/20260824090002_world.sql \
     || fail "help schema lacks template_changed"

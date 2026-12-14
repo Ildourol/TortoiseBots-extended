@@ -26,13 +26,13 @@ namespace ai
             {
                 WorldPacket packet(CMSG_DUEL_CANCELLED, 8);
                 packet << flagGuid;
-                bot->GetSession()->HandleDuelCancelledOpcode(packet);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleDuelCancelledOpcode, packet);
                 return false;
             }
 
             WorldPacket packet(CMSG_DUEL_ACCEPTED, 8);
             packet << flagGuid;
-            bot->GetSession()->HandleDuelAcceptedOpcode(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleDuelAcceptedOpcode, packet);
 
             ai->ResetStrategies();
             return true;

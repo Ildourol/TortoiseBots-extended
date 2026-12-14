@@ -1,0 +1,18 @@
+{
+  "original_module": "1fa226756dec9e405912d3fabcff095c3f586567",
+  "reference_turtle_core": "a4972d9a8e4e6a6233cf7292becb6997e3335aa5",
+  "target_core_baseline": "f75436b16c219ea51eb31c8918391dd906d78f0e",
+  "snapshot": {
+    "path": "sql/turtle/world_full_11_december_2026.7z",
+    "sha256": "a86ee3e6ae7748e15bc72be10c1d07ca0c2d96fff86ce91490c01510a7bdbb47"
+  },
+  "migration_sha256": {
+    "character": "13e8c6f104e88337fec6caab41ca260ea92074113ef67c863a7a8611f264bf52",
+    "world": "9a635a255ac6dc934b73da574e7aec9a5f8104fac47afdd07fc8f904acf5cf07"
+  },
+  "skip_character_migrations": {
+    "20260916090000_char.sql": "legacy pet-spell cleanup affects all non-hunter characters",
+    "20261018120000_char.sql": "legacy appearance repair only applies to imported bot characters",
+    "20261108120000_char.sql": "old Turtle migration ledger cleanup has no VMaNGOS equivalent"
+  }
+}

@@ -265,7 +265,7 @@ bool QuestAction::AcceptQuest(Player* requester, Quest const* quest, uint64 ques
         uint32 unk1 = 0;
         p << questGiver << questId << unk1;
         p.rpos(0);
-        bot->GetSession()->HandleQuestgiverAcceptQuestOpcode(p);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleQuestgiverAcceptQuestOpcode, p);
 
         if (bot->GetQuestStatus(questId) == QUEST_STATUS_NONE && sPlayerbotAIConfig.syncQuestWithPlayer)
         {
@@ -332,7 +332,7 @@ bool QuestUpdateAddKillAction::Execute(Event& event)
     if (qInfo && (entry & 0x80000000))
     {
         entry &= 0x7FFFFFFF;
-        GameObjectInfo const* info = sObjectMgr.GetGameObjectInfo(entry);
+        GameObjectInfo const* info = TortoiseBots::GetGameObjectTemplate(entry);
         if (info)
         {
             ai->TellPlayer(requester, chat->formatQuestObjective(info->name, available, required), PlayerbotSecurityLevel::PLAYERBOT_SECURITY_ALLOW_ALL, false);

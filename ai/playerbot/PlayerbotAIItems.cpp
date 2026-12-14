@@ -917,7 +917,7 @@ Item* PlayerbotAI::FindStoneFor(Item* weapon) const
         || pProto->SubClass == ITEM_SUBCLASS_WEAPON_AXE || pProto->SubClass == ITEM_SUBCLASS_WEAPON_AXE2
         || pProto->SubClass == ITEM_SUBCLASS_WEAPON_DAGGER))
     {
-        for (uint8 i = 0; i < countof(uPriorizedSharpStoneIds); ++i)
+        for (uint8 i = 0; i < std::size(uPriorizedSharpStoneIds); ++i)
         {
             stone = FindConsumable(uPriorizedSharpStoneIds[i]);
             if (stone)
@@ -926,7 +926,7 @@ Item* PlayerbotAI::FindStoneFor(Item* weapon) const
     }
     else if (pProto && pProto->Class == ITEM_CLASS_WEAPON && (pProto->SubClass == ITEM_SUBCLASS_WEAPON_MACE || pProto->SubClass == ITEM_SUBCLASS_WEAPON_MACE2))
     {
-        for (uint8 i = 0; i < countof(uPriorizedWeightStoneIds); ++i)
+        for (uint8 i = 0; i < std::size(uPriorizedWeightStoneIds); ++i)
         {
             stone = FindConsumable(uPriorizedWeightStoneIds[i]);
             if (stone)

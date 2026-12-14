@@ -619,7 +619,11 @@ void PlayerbotFactory::InitPet(bool saveToDb)
 			if (!co)
 				continue;
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            if (!co->IsTameable())
+#else
             if (!co->isTameable())
+#endif
                 continue;
 
             if ((int)co->level_min > (int)bot->GetLevel())
@@ -757,7 +761,11 @@ bool PlayerbotFactory::TrainHunterPet(Player* bot, Pet* pet, bool apply, std::fu
     int32 const budget = TortoiseBots::HunterPetTrainingBudget(level,
         rebuild ? uint32(BEST_FRIEND) : uint32(pet->GetLoyaltyLevel()));
     CreatureInfo const* info = sObjectMgr.GetCreatureTemplate(pet->GetEntry());
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    uint32 const family = info ? info->pet_family : 0;
+#else
     uint32 const family = info ? info->beast_family : 0;
+#endif
 
     std::map<TortoiseBots::PetRankLadder const*, int> knownRank;
     std::vector<uint32> knownManaged;
@@ -825,7 +833,11 @@ bool PlayerbotFactory::TrainHunterPet(Player* bot, Pet* pet, bool apply, std::fu
         return !toUnlearn.empty() || !toLearn.empty();
 
     for (uint32 spellId : toUnlearn)
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        pet->UnlearnSpell(spellId, false);
+#else
         pet->unlearnSpell(spellId, false);
+#endif
     for (TortoiseBots::PetWantedSpell const& wanted : toLearn)
     {
         int rank = -1;
@@ -3872,11 +3884,19 @@ void PlayerbotFactory::InitAmmo()
                     Item* ammo = quiverBag->GetItemByPos(i);
                     if (!ammo)
                         continue;
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                    quiverBag->RemoveItem(i);
+#else
                     quiverBag->RemoveItem(i, false);
+#endif
                     ItemPosCountVec dest;
                     if (bot->CanStoreItem(NULL_BAG, NULL_SLOT, dest, ammo, false) != EQUIP_ERR_OK)
                     {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                        quiverBag->StoreItem(i, ammo);
+#else
                         quiverBag->StoreItem(i, ammo, false);
+#endif
                         movedAll = false;
                         break;
                     }

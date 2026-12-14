@@ -207,7 +207,7 @@ bool TryEmergencyAction::Execute(Event& event)
 
     // Else loop over the list of health consumable to pick one
     Item* healthItem = nullptr;
-    for (uint8 i = 0; i < countof(uPriorizedHealingItemIds); ++i)
+    for (uint8 i = 0; i < std::size(uPriorizedHealingItemIds); ++i)
     {
         healthItem = ai->FindConsumable(uPriorizedHealingItemIds[i]);
         if (healthItem)

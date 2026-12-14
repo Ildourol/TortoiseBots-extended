@@ -196,6 +196,6 @@ bool GuildLeaveAction::Execute(Event& event)
     sPlayerbotAIConfig.logEvent(ai, "GuildLeaveAction", guild->GetName(), std::to_string(guild->GetMemberSize()));
 
     WorldPacket packet;
-    bot->GetSession()->HandleGuildLeaveOpcode(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGuildLeaveOpcode, packet);
     return true;
 }

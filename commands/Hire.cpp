@@ -490,7 +490,7 @@ bool HandleAdd(ChatHandler* handler, char const* args)
         return true;
     }
 
-    PlayerCacheData* data = sObjectMgr.GetPlayerDataByName(name);
+    PlayerCacheData const* data = sObjectMgr.GetPlayerDataByName(name);
     if (!data)
     {
         // Try online lookup
@@ -593,7 +593,7 @@ bool HandleRemove(ChatHandler* handler, char const* args)
         return true;
     }
 
-    PlayerCacheData* data = sObjectMgr.GetPlayerDataByName(name);
+    PlayerCacheData const* data = sObjectMgr.GetPlayerDataByName(name);
     if (!data)
     {
         handler->PSendSysMessage("Character '%s' not found.", name.c_str());

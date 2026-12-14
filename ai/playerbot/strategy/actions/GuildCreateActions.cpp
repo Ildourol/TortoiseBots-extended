@@ -51,7 +51,7 @@ bool BuyPetitionAction::Execute(Event& event)
         data << uint32(0); // index
         data << uint32(0);
 
-        bot->GetSession()->HandlePetitionBuyOpcode(data);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetitionBuyOpcode, data);
 
         return true;
     }
@@ -146,7 +146,7 @@ bool PetitionOfferAction::Execute(Event& event)
         return false;
     }
 
-    bot->GetSession()->HandleOfferPetitionOpcode(data);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleOfferPetitionOpcode, data);
 
     result = CharacterDatabase.PQuery("SELECT playerguid FROM petition_sign WHERE petitionguid = '%u'", petitions.front()->getObjectGuid().GetCounter());
     uint8 signs = result ? (uint8)result->GetRowCount() : 0;
@@ -246,7 +246,7 @@ bool PetitionTurnInAction::Execute(Event& event)
 
         data << petition->getObjectGuid();
 
-        bot->GetSession()->HandleTurnInPetitionOpcode(data);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleTurnInPetitionOpcode, data);
 
         if (bot->GetGuildId())
         {

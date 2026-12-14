@@ -314,7 +314,11 @@ bool PlayerbotAI::IsSpatialScanIdle() const
     // Sanctuary flag covers city/inn rest areas; RESTING without movement
     // covers drinking/eating recovery elsewhere safe.
     if (bot->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_RESTING) &&
-        (bot->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_SANCTUARY) || !sServerFacade.isMoving(bot)))
+        (
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+            bot->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_SANCTUARY) ||
+#endif
+            !sServerFacade.isMoving(bot)))
         return true;
     return false;
 }

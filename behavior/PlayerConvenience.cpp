@@ -281,7 +281,7 @@ void PlayerConvenience::UpdateSummons(uint32 diff)
                 if (bot->IsBeingTeleportedNear())
                     bot->ExecuteTeleportNear();
                 else if (bot->IsBeingTeleportedFar())
-                    bot->GetSession()->HandleMoveWorldportAckOpcode();
+                    TortoiseBots::AcknowledgeBotWorldport(bot->GetSession());
             }
 
             if (!bot->IsInWorld() || bot->IsBeingTeleported())
@@ -403,7 +403,7 @@ void PlayerConvenience::UpdateSummons(uint32 diff)
             if (bot->IsBeingTeleportedNear())
                 bot->ExecuteTeleportNear();
             else if (bot->IsBeingTeleportedFar())
-                bot->GetSession()->HandleMoveWorldportAckOpcode();
+                TortoiseBots::AcknowledgeBotWorldport(bot->GetSession());
         }
         // The bot AI ticks before this update: re-anchor a holding bot now,
         // before its next tick can walk it back to the old stay spot.

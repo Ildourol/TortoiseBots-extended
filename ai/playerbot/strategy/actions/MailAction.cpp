@@ -2,7 +2,11 @@
 #include "Mail/Mail.h"
 #include "playerbot/playerbot.h"
 #include "MailAction.h"
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+#include "Chat/MasterPlayer.h"
+#else
 #include "MapNodes/MasterPlayer.h"
+#endif
 #include "playerbot/PlayerbotAIConfig.h"
 #include "playerbot/Helpers.h"
 #include "runtime/GuildOrderRelistPolicy.h"
@@ -77,7 +81,7 @@ TortoiseBots::GuildOrders::RelistMail MakeRelistMailView(Mail* mail, MasterPlaye
         ParseAuctionSaleBody(sObjectMgr.GetItemText(mail->itemTextId), view);
     if (view.hasItems)
     {
-        Item* item = owner->GetMItem(mail->items.front().item_guid);
+        Item* item = owner->GetMItem(BotMailItemGuid(mail->items.front()));
         if (item)
         {
             view.itemId = item->GetEntry();
@@ -124,9 +128,9 @@ public:
         {
             for (MailItemInfoVec::iterator i = mail->items.begin(); i != mail->items.end(); ++i)
             {
-                Item* item = mailOwner->GetMItem(i->item_guid);
+                Item* item = mailOwner->GetMItem(BotMailItemGuid(*i));
                 int count = item ? item->GetCount() : 1;
-                ItemPrototype const *proto = sObjectMgr.GetItemPrototype(i->item_template);
+                ItemPrototype const *proto = sObjectMgr.GetItemPrototype(BotMailItemTemplate(*i));
                 if (proto)
                 {
                     sPlayerbotAIConfig.logEvent(ai, "MailAction", proto->Name1, std::to_string(proto->ItemId));
@@ -205,7 +209,7 @@ public:
             WorldPacket packet;
             packet << mailbox;
             packet << mail->messageID;
-            bot->GetSession()->HandleMailTakeMoney(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMailTakeMoney, packet);
             moneyTaken = true;
         }
 
@@ -214,9 +218,9 @@ public:
             std::list<uint32> guids;
             for (MailItemInfoVec::iterator i = mail->items.begin(); i != mail->items.end(); ++i)
             {
-                ItemPrototype const* proto = sObjectMgr.GetItemPrototype(i->item_template);
+                ItemPrototype const* proto = sObjectMgr.GetItemPrototype(BotMailItemTemplate(*i));
                 if (proto)
-                    guids.push_back(i->item_guid);
+                    guids.push_back(BotMailItemGuid(*i));
             }
 
             for (std::list<uint32>::iterator i = guids.begin(); i != guids.end(); ++i)
@@ -240,7 +244,7 @@ public:
                     }
                 }
 
-                bot->GetSession()->HandleMailTakeItem(packet);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMailTakeItem, packet);
             }
         }
 
@@ -348,9 +352,9 @@ uint32_t ai::TakeOrderMail(PlayerbotAI* ai, uint32_t itemId)
         uint32_t wantedGuid = 0;
         uint32_t senderLow = mail->sender;
         for (MailItemInfoVec::const_iterator it = mail->items.begin(); it != mail->items.end(); ++it)
-            if (it->item_template == itemId)
+            if (BotMailItemTemplate(*it) == itemId)
             {
-                wantedGuid = it->item_guid;
+                wantedGuid = BotMailItemGuid(*it);
                 break;
             }
         if (!wantedGuid)
@@ -365,7 +369,7 @@ uint32_t ai::TakeOrderMail(PlayerbotAI* ai, uint32_t itemId)
         WorldPacket packet;
         packet << mailbox;
         packet << mail->messageID;
-        bot->GetSession()->HandleMailTakeItem(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMailTakeItem, packet);
         taken += count;
         if (senderLow)
             TortoiseBots::GuildOrders::NoteTakenMailSender(senderLow, itemId, count);
@@ -375,7 +379,7 @@ uint32_t ai::TakeOrderMail(PlayerbotAI* ai, uint32_t itemId)
             WorldPacket delPacket;
             delPacket << mailbox;
             delPacket << mail->messageID;
-            bot->GetSession()->HandleMailDelete(delPacket);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMailDelete, delPacket);
         }
     }
     return taken;
@@ -395,7 +399,7 @@ bool TakeRelistValue(PlayerbotAI* ai, Player* bot, ObjectGuid mailbox, Mail* mai
         WorldPacket packet;
         packet << mailbox;
         packet << mail->messageID;
-        bot->GetSession()->HandleMailTakeMoney(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMailTakeMoney, packet);
         uint32_t after = bot->GetMoney();
         if (after <= before)
             return false;
@@ -407,9 +411,9 @@ bool TakeRelistValue(PlayerbotAI* ai, Player* bot, ObjectGuid mailbox, Mail* mai
     uint32_t itemGuid = 0;
     for (MailItemInfoVec::const_iterator it = mail->items.begin(); it != mail->items.end(); ++it)
     {
-        if (it->item_template == itemId)
+        if (BotMailItemTemplate(*it) == itemId)
         {
-            itemGuid = it->item_guid;
+            itemGuid = BotMailItemGuid(*it);
             break;
         }
     }
@@ -419,7 +423,7 @@ bool TakeRelistValue(PlayerbotAI* ai, Player* bot, ObjectGuid mailbox, Mail* mai
     WorldPacket packet;
     packet << mailbox;
     packet << mail->messageID;
-    bot->GetSession()->HandleMailTakeItem(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMailTakeItem, packet);
     uint32_t after = ai->GetInventoryItemsCountWithId(itemId);
     if (after <= before)
         return false;
@@ -436,7 +440,7 @@ void DeleteEmptyRelistMail(PlayerbotAI* ai, MasterPlayer* owner, ObjectGuid mail
         WorldPacket delPacket;
         delPacket << mailbox;
         delPacket << messageId;
-        ai->GetBot()->GetSession()->HandleMailDelete(delPacket);
+        TortoiseBots::HandleBotOpcode(ai->GetBot()->GetSession(), &WorldSession::HandleMailDelete, delPacket);
     }
 }
 } // namespace
@@ -675,7 +679,7 @@ void MailProcessor::RemoveMail(Player* bot, uint32 id, ObjectGuid mailbox)
     WorldPacket packet;
     packet << mailbox;
     packet << id;
-    bot->GetSession()->HandleMailDelete(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMailDelete, packet);
 }
 
 ObjectGuid MailProcessor::FindMailbox(PlayerbotAI* ai)

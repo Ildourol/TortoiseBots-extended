@@ -30,7 +30,7 @@ bool ShareQuestAction::Execute(Event& event)
         {
             WorldPacket p;
             p << entry;
-            bot->GetSession()->HandlePushQuestToParty(p);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePushQuestToParty, p);
             ai->TellPlayer(requester, "Quest shared", PlayerbotSecurityLevel::PLAYERBOT_SECURITY_ALLOW_ALL, false);
             return true;
         }
@@ -75,7 +75,7 @@ bool AutoShareQuestAction::Execute(Event& event)
             if (!player->SatisfyQuestLog(false))
                 continue;
 
-            if (player->GetDividerGuid())
+            if (TortoiseBots::QuestSharer(player))
                 continue;
 
             if (PlayerbotAIStorage::Instance().GetAI(player))
@@ -96,7 +96,7 @@ bool AutoShareQuestAction::Execute(Event& event)
 
         WorldPacket p;
         p << logQuest;
-        bot->GetSession()->HandlePushQuestToParty(p);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePushQuestToParty, p);
         ai->TellPlayer(requester, "Quest shared", PlayerbotSecurityLevel::PLAYERBOT_SECURITY_ALLOW_ALL, false);
         shared = true;
     }

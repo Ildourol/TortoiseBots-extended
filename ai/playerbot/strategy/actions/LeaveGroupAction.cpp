@@ -35,7 +35,7 @@ namespace ai
             WorldPacket p;
             std::string member = bot->GetName();
             p << uint32(PARTY_OP_LEAVE) << member << uint32(0);
-            bot->GetSession()->HandleGroupDisbandOpcode(p);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGroupDisbandOpcode, p);
             if (ai->HasRealPlayerMaster() && ai->GetMaster()->getObjectGuid() != player->getObjectGuid())
                 ai->TellPlayer(player, "I left my group");
         }

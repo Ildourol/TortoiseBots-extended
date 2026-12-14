@@ -167,7 +167,7 @@ bool HandleInvite(ChatHandler* handler, char const* args)
     auto* previousInvite = bot->GetGroupInvite();
     WorldPacket packet;
     packet << bot->GetName() << uint32(0);
-    requester->GetSession()->HandleGroupInviteOpcode(packet);
+    TortoiseBots::HandleBotOpcode(requester->GetSession(), &WorldSession::HandleGroupInviteOpcode, packet);
     if (bot->GetGroupInvite() == previousInvite)
     {
         handler->PSendSysMessage("The group invitation for %s was rejected by the native group handler.", name.c_str());
@@ -217,7 +217,7 @@ bool HandleUninvite(ChatHandler* handler, char const* args)
 
     WorldPacket packet;
     packet << bot->GetName();
-    requester->GetSession()->HandleGroupUninviteOpcode(packet);
+    TortoiseBots::HandleBotOpcode(requester->GetSession(), &WorldSession::HandleGroupUninviteOpcode, packet);
     handler->PSendSysMessage("Uninvite sent for bot %s.", name.c_str());
     return true;
 }
@@ -1050,7 +1050,7 @@ bool HandleFollow(ChatHandler* handler, char const* args)
         return true;
     }
 
-    PlayerCacheData* data = sObjectMgr.GetPlayerDataByName(name);
+    PlayerCacheData const* data = sObjectMgr.GetPlayerDataByName(name);
     if (!data)
     {
         handler->PSendSysMessage("Bot '%s' not found.", name.c_str());

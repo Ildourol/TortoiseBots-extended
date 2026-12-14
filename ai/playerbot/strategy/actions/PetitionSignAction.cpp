@@ -80,7 +80,7 @@ bool PetitionSignAction::Execute(Event& event)
     {
         WorldPacket data(MSG_PETITION_DECLINE);
         data << petitionGuid;
-        bot->GetSession()->HandlePetitionDeclineOpcode(data);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetitionDeclineOpcode, data);
         sLog.outDetail("Bot #%d <%s> declines guild invite", bot->GetGUIDLow(), bot->GetName());
         return false;
     }
@@ -88,7 +88,7 @@ bool PetitionSignAction::Execute(Event& event)
     {
         WorldPacket data(CMSG_PETITION_SIGN, 20);
         data << petitionGuid << unk;
-        bot->GetSession()->HandlePetitionSignOpcode(data);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetitionSignOpcode, data);
         sLog.outDetail("Bot #%d <%s> accepts guild invite", bot->GetGUIDLow(), bot->GetName());
         return true;
     }

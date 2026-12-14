@@ -312,9 +312,13 @@ void AttackersValue::AddTargetsOf(Player* player, std::set<Unit*>& targets, std:
         // Add the duel opponent (Only consider the owner bot)
         if (bot == player && bot->m_duel && bot->m_duel->opponent)
         {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            units.insert(bot->m_duel->opponent);
+#else
             // Penqle's DuelInfo::opponent is an ObjectGuid; resolve to Unit*.
             if (Unit* opp = ObjectAccessor::GetUnit(*bot, bot->m_duel->opponent))
                 units.insert(opp);
+#endif
         }
 
         // Add the pet attackers (if nearby)
@@ -470,7 +474,11 @@ bool AttackersValue::IsValid(Unit* target, Player* player, Player* owner, bool c
             return false;
         }
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        const bool isDuelOpponent = player->m_duel && player->m_duel->opponent == target;
+#else
         const bool isDuelOpponent = player->m_duel && player->m_duel->opponent == target->getObjectGuid();
+#endif
 
         // Don't check distance on duel opponents
         if (!isDuelOpponent)

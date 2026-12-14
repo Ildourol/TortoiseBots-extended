@@ -197,7 +197,7 @@ void AutoLearnSpellAction::LearnTrainerSpells(std::ostringstream* out)
                 trainer_spells = sObjectMgr.GetNpcTrainerSpells(trainerId);
             if (!trainer_spells)
                 continue;
-            CachedTrainer entry{ co->trainer_type, co->trainer_class, trainer_spells };
+            CachedTrainer entry{ static_cast<uint8>(co->trainer_type), static_cast<uint8>(co->trainer_class), trainer_spells };
             if (co->trainer_type == TRAINER_TYPE_TRADESKILLS)
                 s_tradeskillTrainers.push_back(entry);
             else

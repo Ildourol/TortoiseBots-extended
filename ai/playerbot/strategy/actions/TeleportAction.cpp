@@ -46,7 +46,7 @@ bool TeleportAction::Execute(Event& event)
         p << movement.lastAreaTrigger;
         p.rpos(0);
 
-        bot->GetSession()->HandleAreaTriggerOpcode(p);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAreaTriggerOpcode, p);
         movement.lastAreaTrigger = 0;
         return true;
     }

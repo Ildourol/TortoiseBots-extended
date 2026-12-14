@@ -163,10 +163,14 @@ bool TravelCostContext::canUseAreaTrigger(uint32 triggerId)
 
     AreaTriggerEntry const* atEntry = sAreaTriggerStore.LookupEntry(triggerId);
     AreaTriggerTeleport const* at = sObjectMgr.GetAreaTriggerTeleport(triggerId);
-    if (atEntry && at && atEntry->mapid == mapId)
+    if (atEntry && at && BotAreaTriggerMapId(*atEntry) == mapId)
     {
-        Map* map = WorldPosition(atEntry->mapid, atEntry->box_x, atEntry->box_y, atEntry->box_z).GetMap(instanceId);
+        Map* map = WorldPosition(BotAreaTriggerMapId(*atEntry), atEntry->box_x, atEntry->box_y, atEntry->box_z).GetMap(instanceId);
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        if (map && at->requiredCondition && !::IsConditionSatisfied(at->requiredCondition, bot, map, nullptr, CONDITION_FROM_AREATRIGGER))
+#else
         if (map && at->requiredCondition && !sObjectMgr.IsConditionSatisfied(at->requiredCondition, bot, map, nullptr, (ConditionSource)CONDITION_FROM_AREATRIGGER_TELEPORT))
+#endif
             usable = false;
     }
 
@@ -304,7 +308,7 @@ uint32 TravelNode::getAreaTriggerId()
         if (!atEntry)
             continue;
 
-        WorldPosition inPos = WorldPosition(atEntry->mapid, atEntry->x, atEntry->y, atEntry->z - 4.0f, 0);
+        WorldPosition inPos = WorldPosition(BotAreaTriggerMapId(*atEntry), atEntry->x, atEntry->y, atEntry->z - 4.0f, 0);
 
         if (*getPosition() == inPos)
             return link.second->getPathObject();
@@ -1962,7 +1966,7 @@ bool LeaveDeeprunTram(PlayerbotAI* ai, Player* bot, WorldPosition const& goal)
     for (uint32 i = 0; i < sAreaTriggerStore.GetNumRows(); i++)
     {
         AreaTriggerEntry const* atEntry = sAreaTriggerStore.LookupEntry(i);
-        if (!atEntry || atEntry->mapid != MAP_DEEPRUN_TRAM)
+        if (!atEntry || BotAreaTriggerMapId(*atEntry) != MAP_DEEPRUN_TRAM)
             continue;
         AreaTriggerTeleport const* at = sObjectMgr.GetAreaTriggerTeleport(i);
         if (!at || at->destination.mapId == MAP_DEEPRUN_TRAM)
@@ -2524,7 +2528,7 @@ void TravelNodeMap::generateAreaTriggerNodes()
         if (!at)
             continue;
 
-        WorldPosition inPos = WorldPosition(atEntry->mapid, atEntry->x, atEntry->y, atEntry->z - 4.0f, 0);
+        WorldPosition inPos = WorldPosition(BotAreaTriggerMapId(*atEntry), atEntry->x, atEntry->y, atEntry->z - 4.0f, 0);
 
         WorldPosition outPos = WorldPosition(at->destination.mapId, at->destination.x, at->destination.y, at->destination.z, at->destination.o);
 
@@ -2552,7 +2556,7 @@ void TravelNodeMap::generateAreaTriggerNodes()
         if (!at)
             continue;
 
-        WorldPosition inPos = WorldPosition(atEntry->mapid, atEntry->x, atEntry->y, atEntry->z - 4.0f, 0);
+        WorldPosition inPos = WorldPosition(BotAreaTriggerMapId(*atEntry), atEntry->x, atEntry->y, atEntry->z - 4.0f, 0);
 
         WorldPosition outPos = WorldPosition(at->destination.mapId, at->destination.x, at->destination.y, at->destination.z, at->destination.o);
 

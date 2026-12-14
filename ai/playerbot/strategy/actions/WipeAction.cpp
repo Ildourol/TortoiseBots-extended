@@ -7,7 +7,7 @@
  */
 
 #include "WipeAction.h"
-#include "PlayerbotAI.h"
+#include "playerbot/PlayerbotAI.h"
 
 bool WipeAction::Execute(Event& event)
 {

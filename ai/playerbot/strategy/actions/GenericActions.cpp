@@ -332,7 +332,7 @@ bool SetPetAction::Execute(Event& event)
             packet << petGuid;
             packet << data;
             packet << uint64(0);
-            bot->GetSession()->HandlePetAction(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetAction, packet);
             bot->PetSpellInitialize();
 
             ai->TellPlayer(requester, "Setting pet to aggressive mode");
@@ -350,7 +350,7 @@ bool SetPetAction::Execute(Event& event)
             packet << petGuid;
             packet << data;
             packet << uint64(0);
-            bot->GetSession()->HandlePetAction(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetAction, packet);
             bot->PetSpellInitialize();
 
             ai->TellPlayer(requester, "Setting pet to defensive mode");
@@ -368,7 +368,7 @@ bool SetPetAction::Execute(Event& event)
             packet << petGuid;
             packet << data;
             packet << uint64(0);
-            bot->GetSession()->HandlePetAction(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetAction, packet);
             bot->PetSpellInitialize();
 
             ai->TellPlayer(requester, "Setting pet to passive mode");
@@ -387,7 +387,7 @@ bool SetPetAction::Execute(Event& event)
             data << petGuid;
             data << command;
             data << targetGuid;
-            bot->GetSession()->HandlePetAction(data);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetAction, data);
 
             ai->TellPlayer(requester, "Setting pet to follow me");
             return true;
@@ -405,7 +405,7 @@ bool SetPetAction::Execute(Event& event)
             data << petGuid;
             data << command;
             data << targetGuid;
-            bot->GetSession()->HandlePetAction(data);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetAction, data);
 
             ai->TellPlayer(requester, "Setting pet to stay in place");
             return true;
@@ -435,7 +435,7 @@ bool SetPetAction::Execute(Event& event)
                 data << petGuid;
                 data << command;
                 data << targetGuid;
-                bot->GetSession()->HandlePetAction(data);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetAction, data);
 
                 ai->TellPlayer(requester, "Sending pet to attack");
                 return true;
@@ -474,7 +474,7 @@ bool SetPetAction::Execute(Event& event)
                 data << petGuid;
                 data << command;
                 data << targetGuid;
-                bot->GetSession()->HandlePetAction(data);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetAction, data);
 
                 ai->ChangeStrategy("+pet", BotState::BOT_STATE_COMBAT);
                 ai->ChangeStrategy("+pet", BotState::BOT_STATE_NON_COMBAT);
@@ -499,7 +499,7 @@ bool SetPetAction::Execute(Event& event)
                 WorldPacket packet(CMSG_PET_ABANDON);
                 packet << petGuid;
 
-                bot->GetSession()->HandlePetAbandon(packet);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetAbandon, packet);
 
                 return true;
             }
@@ -727,6 +727,6 @@ bool PetAttackAction::Execute(Event& event)
     data << petGuid;
     data << command;
     data << targetGuid;
-    bot->GetSession()->HandlePetAction(data);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetAction, data);
     return true;
 }

@@ -5,7 +5,11 @@
 #include "playerbot/strategy/actions/SellAction.h"
 #include "runtime/policy/provision/NearbyServicePolicy.h"
 #include "Mail/Mail.h"
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+#include "Chat/MasterPlayer.h"
+#else
 #include "MapNodes/MasterPlayer.h"
+#endif
 #include "runtime/GuildOrderStore.h"
 #include "playerbot/strategy/values/GuildValues.h"
 #include "TrainerValues.h"

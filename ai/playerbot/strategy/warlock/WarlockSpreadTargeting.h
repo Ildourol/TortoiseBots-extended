@@ -25,7 +25,11 @@ inline bool WarlockBossTarget(PlayerbotAI* ai, Unit* target)
         return false;
     return TortoiseBots::WarlockIsBossTarget(
         creature->IsWorldBoss(),
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        false,
+#else
         creature->HasExtraFlag(CREATURE_FLAG_EXTRA_INSTANCE_BIND),
+#endif
         ai::GetDungeonPlans().IsBossEntry(creature->GetMapId(), creature->GetEntry()));
 }
 

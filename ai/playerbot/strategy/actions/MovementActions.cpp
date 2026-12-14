@@ -4646,7 +4646,7 @@ void AvoidAoeAction::RecallPetFromHazard(float radius, const WorldPosition& cent
     data << petGuid;
     data << command;
     data << targetGuid;
-    bot->GetSession()->HandlePetAction(data);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetAction, data);
 }
 
 bool AvoidAoeAction::AvoidAuraWithDynamicObj(float& outRadius, WorldPosition& outCenter)
@@ -5383,7 +5383,7 @@ bool TankFaceAwayAction::Execute(Event& event)
     // the anti-oscillation: after the sidestep the tank sits ~108 degrees
     // off, outside the fire window, so it holds instead of ping-ponging.
     const float dist = std::max(sServerFacade.getDistance2d(bot, target), 3.0f);
-    const float sides[] = { averageAngle + 3.0f * M_PI / 5.0f, averageAngle - 3.0f * M_PI / 5.0f };
+    const float sides[] = { averageAngle + 3.0f * float(M_PI) / 5.0f, averageAngle - 3.0f * float(M_PI) / 5.0f };
     float bestX = 0.0f, bestY = 0.0f, bestZ = 0.0f, bestDist = FLT_MAX;
     bool found = false;
     for (float side : sides)
@@ -6261,7 +6261,7 @@ bool JumpAction::DoJump(const WorldPosition &dest, const WorldPosition& highestP
 
     // write jump info
     uint32 curTime = WorldTimer::getMSTime();
-    uint32 jumpTime = curTime + sWorld.GetAverageDiff() * 2 + uint32(timeToLand * static_cast<float>(IN_MILLISECONDS));
+    uint32 jumpTime = curTime + TortoiseBots::BotWorldUpdateDelay() * 2 + uint32(timeToLand * static_cast<float>(IN_MILLISECONDS));
     ai->SetJumpTime(jumpTime);
     bot->m_movementInfo.jump.zspeed = -vSpeed;
     bot->m_movementInfo.jump.cosAngle = vcos;

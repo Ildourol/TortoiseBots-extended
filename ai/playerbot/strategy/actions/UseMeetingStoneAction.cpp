@@ -315,7 +315,7 @@ bool AcceptSummonAction::Execute(Event& event)
 
     WorldPacket response(CMSG_SUMMON_RESPONSE);
     response << summonerGuid;
-    bot->GetSession()->HandleSummonResponseOpcode(response);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleSummonResponseOpcode, response);
 
     return true;
 }

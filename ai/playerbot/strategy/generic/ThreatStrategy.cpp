@@ -240,11 +240,19 @@ float ThreatMultiplier::GetValue(Action* action)
         {
             if (AI_VALUE2(bool, "trigger active", "high threat"))
             {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                ai->GetBot()->SendPlaySpellVisualKit(6372);
+#else
                 ai->GetBot()->SendPlaySpellVisual(6372);
+#endif
             }
             else if (AI_VALUE2(bool, "trigger active", "medium threat"))
             {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                ai->GetBot()->SendPlaySpellVisualKit(5036);
+#else
                 ai->GetBot()->SendPlaySpellVisual(5036);
+#endif
             }
         }
     }

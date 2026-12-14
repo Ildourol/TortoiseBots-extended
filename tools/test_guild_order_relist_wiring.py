@@ -26,7 +26,7 @@ class GuildOrderRelistWiringTest(unittest.TestCase):
         relist = body(BUY, "uint32_t RelistSurplus(", "\n} // namespace")
         self.assertIn("NoteRelistPosted(bot->GetGUIDLow(), bot->GetGuildId(), itemId, postCount, unitPrice, bid, buyout,", relist)
         self.assertIn("deposit, kRelistDurationMinutes * 60);", relist)
-        sell = relist.index("HandleAuctionSellItem(")
+        sell = relist.index("&WorldSession::HandleAuctionSellItem")
         self.assertGreater(relist.index("NoteRelistPosted("), sell)
 
     def test_mail_take_settles_the_ledger_at_any_order_state(self):
@@ -43,8 +43,8 @@ class GuildOrderRelistWiringTest(unittest.TestCase):
         self.assertIn("NoteRelistClaimed(bot->GetGUIDLow(), entry.seq,", take)
         self.assertIn("NoteRelistReceived(bot->GetGUIDLow(), entry.seq, gold, items)", take)
         helper = body(MAIL, "bool TakeRelistValue(", "void DeleteEmptyRelistMail(")
-        self.assertIn("HandleMailTakeMoney(", helper)
-        self.assertIn("HandleMailTakeItem(", helper)
+        self.assertIn("&WorldSession::HandleMailTakeMoney", helper)
+        self.assertIn("&WorldSession::HandleMailTakeItem", helper)
         self.assertIn("TakeRelistValue(ai, bot, mailbox, mail, entry.itemId, kind, gold, items)", take)
         # The claim write lands before the take, and the received write after
         # it: a failed claim leaves the mail untouched, a failed received

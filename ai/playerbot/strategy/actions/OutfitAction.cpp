@@ -64,7 +64,7 @@ bool OutfitAction::Execute(Event& event)
 
                 WorldPacket packet(CMSG_AUTOSTORE_BAG_ITEM, 3);
                 packet << bagIndex << slot << dstBag;
-                bot->GetSession()->HandleAutoStoreBagItemOpcode(packet);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAutoStoreBagItemOpcode, packet);
             }
             EquipItems(requester, outfit);
             return true;

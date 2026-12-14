@@ -357,7 +357,7 @@ bool RollAction::Execute(Event& event)
         WorldPacket data(MSG_RANDOM_ROLL);
         data << stoi(args[1]);
         data << stoi(args[2]);
-        bot->GetSession()->HandleRandomRollOpcode(data);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleRandomRollOpcode, data);
 
         return true;
     }

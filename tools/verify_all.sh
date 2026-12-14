@@ -57,6 +57,15 @@ if command -v g++ >/dev/null 2>&1; then
     trap 'rm -rf "${BUILD_DIR}"' EXIT
     export BUILD_DIR
 
+    for mode in turtle vmangos; do
+        defines=()
+        if [[ "$mode" == vmangos ]]; then
+            defines=(-DTORTOISEBOTS_VMANGOS_HOST=1)
+        fi
+        g++ -std=c++17 -Wall -Wextra -Itools/fixtures/vmangos_opcode "${defines[@]}" \
+            tools/fixtures/vmangos_opcode/test_opcode.cpp -o "${BUILD_DIR}/test_bot_opcode_${mode}"
+        "${BUILD_DIR}/test_bot_opcode_${mode}"
+    done
     # Special case: needs a writable scratch directory as its argument.
     g++ -std=c++17 -Wall -Wextra -pedantic tools/test_log_file_rotation.cpp -o "${BUILD_DIR}/test_log_file_rotation"
     "${BUILD_DIR}/test_log_file_rotation" "${TMPDIR:-/tmp}"

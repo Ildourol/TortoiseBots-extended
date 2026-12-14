@@ -10,8 +10,8 @@ include:
 variables:
   RELEASE_NAME: TortoiseBots
   # The project's own changelog generator writes the notes and CHANGELOG.md.
-  NOTES_COMMAND: python3 tools/generate_changelog.py --write --out-notes "$$NOTES_FILE" --tag "$$TAG" --date "$$TAG ($$RELEASE_DATE)" && echo "$$VERSION" > VERSION
-  COMMIT_FILES: CHANGELOG.md VERSION
+  NOTES_COMMAND: python3 tools/generate_changelog.py --write --out-notes "$$NOTES_FILE" --tag "$$TAG" --date "$$TAG ($$RELEASE_DATE)" && echo "$$VERSION" > TORTOISEBOTS_VERSION.txt
+  COMMIT_FILES: CHANGELOG.md TORTOISEBOTS_VERSION.txt
   # The observability dashboard program, attached to every release.
   ASSETS_COMMAND: |
     apk add --no-cache go >/dev/null

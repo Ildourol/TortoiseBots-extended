@@ -188,7 +188,7 @@ uint32 SellAllDowntimeJunk(PlayerbotAI* ai, Player* bot, Player* master)
                 continue;
             WorldPacket p;
             p << vendorguid << item->getObjectGuid() << item->GetCount();
-            bot->GetSession()->HandleSellItemOpcode(p);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleSellItemOpcode, p);
             ++sold;
         }
         sPlayerbotAIConfig.logEvent(ai, "SellAction", std::to_string(sold) + " items",

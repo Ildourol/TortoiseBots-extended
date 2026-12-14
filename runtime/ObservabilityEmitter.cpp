@@ -481,7 +481,11 @@ void FillLiveUnitSnapshot(Player* unit, BotTelemetrySnapshot& snap)
             BattleGroundQueueTypeId queueType = unit->GetBattleGroundQueueTypeId(i);
             if (queueType == BATTLEGROUND_QUEUE_NONE)
                 continue;
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            BattleGround* bgTemplate = sBattleGroundMgr.GetBattleGroundTemplate(sBattleGroundMgr.BgTemplateId(queueType));
+#else
             BattleGround* bgTemplate = sBattleGroundMgr.GetBattleGroundTemplate(BattleGroundMgr::BGTemplateId(queueType));
+#endif
             if (bgTemplate && bgTemplate->GetName())
                 snap.pvpWhere += (snap.pvpWhere.empty() ? "" : ", ") + std::string(bgTemplate->GetName());
         }
@@ -2037,7 +2041,9 @@ void ObservabilityEmitter::EmitServerInfo()
        << ",\"honor\":" << sWorld.getConfig(CONFIG_FLOAT_RATE_HONOR)
        << ",\"rep_gain\":" << sWorld.getConfig(CONFIG_FLOAT_RATE_REPUTATION_GAIN)
        << ",\"rep_low_kill\":" << sWorld.getConfig(CONFIG_FLOAT_RATE_REPUTATION_LOWLEVEL_KILL)
+#ifndef TORTOISEBOTS_VMANGOS_HOST
        << ",\"rep_low_quest\":" << sWorld.getConfig(CONFIG_FLOAT_RATE_REPUTATION_LOWLEVEL_QUEST)
+#endif
        << ",\"talent\":" << sWorld.getConfig(CONFIG_FLOAT_RATE_TALENT)
        << ",\"bot_xp_mult\":" << sPlayerbotAIConfig.playerbotsXPrate
        << "}"

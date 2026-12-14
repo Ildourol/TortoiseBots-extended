@@ -1,6 +1,10 @@
 // pi-lens-ignore: clang:pp_file_not_found,clang:unknown_typename,clang:undeclared_var_use,clang:use_of_undeclared_identifier,clang:unknown_type_name
 //add here most rarely modified headers to speed up debug build compilation
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+#include "Server/WorldSocket.h"
+#else
 #include "Protocol/WorldSocket.h"
+#endif
 #include "Common.h"
 
 // Core game systems
@@ -28,6 +32,7 @@
 #include "Movement/MotionMaster.h"
 #include "Guild/Guild.h"
 #include "Objects/Player.h"
+#include "Objects/Bag.h"
 #include "Group/Group.h"
 #include "Database/DatabaseEnv.h"
 
@@ -45,12 +50,20 @@
 #include "Guild/Guild.h"
 #include "Chat/Chat.h"
 #include "LootMgr.h"
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+#include "Mail/Mail.h"
+#include "Utilities/Random.h"
+#include "Movement/spline/MoveSpline.h"
+#include "Conditions.h"
+#include "Objects/TradeData.h"
+#endif
 
 // cmangos -> Penqle compatibility shim. Must come AFTER Penqle's core headers
 // (so the shim's proxy methods can inline-call sSpellMgr.GetSpellEntry(...) etc.)
 // and BEFORE the bot module's own headers (which reference the shim's typedefs
 // like GuidSet, AreaTableEntry, GenericTransport).
 #include "cmangos-compat-shim.h"
+#include "host/BotOpcode.h"
 
 // Boost headers - removed for minimal TortoiseBots build (Penqle builder has no Boost).
 // Original Shyalya botpch.h required these for some AHBot/RPG logic, but the

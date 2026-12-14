@@ -482,7 +482,7 @@ std::string ChatHelper::formatWorldEntry(int32 entry)
     if (entry > 0)
         cInfo = sObjectMgr.GetCreatureTemplate(entry);
     else
-        gInfo = sObjectMgr.GetGameObjectInfo(entry * -1);
+        gInfo = TortoiseBots::GetGameObjectTemplate(entry * -1);
 
     std::ostringstream out;
     out << "|cFFFFFF00|Hentry:" << abs(entry) << ":" << "|h[";

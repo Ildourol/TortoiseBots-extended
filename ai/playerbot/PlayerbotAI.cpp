@@ -405,8 +405,13 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
     // a camera game object used before RpgUseTrigger excluded the type -
     // would leave it untargetable (Unit::IsTargetable) until logout. Member
     // read only, no DB/scan; the OnPlayerLogin call keeps owning first login.
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    if (bot->GetCurrentCinematicEntry())
+        bot->CinematicEnd();
+#else
     if (bot->watching_cinematic_entry)
         bot->CinematicEnd();
+#endif
 
     // Issue #984: a Headless bot never sends CMSG_AREATRIGGER, so a scripted
     // area trigger (Zum'rah's at_zumrah) never fired for an all-bot party. Run
@@ -465,7 +470,7 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
         if (sServerFacade.IsInCombat(bot) || (master && sServerFacade.IsInCombat(master) && sServerFacade.getDistance2d(bot, master) < 30.0f))
         {
             WorldPacket p;
-            bot->GetSession()->HandleLogoutCancelOpcode(p);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLogoutCancelOpcode, p);
             TellPlayer(GetMaster(), BOT_TEXT("logout_cancel"));
         }
     }
@@ -737,7 +742,11 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
         if (HasCheat(BotCheatMask::power) && bot->GetPowerType() != POWER_MANA)
             bot->SetPower(bot->GetPowerType(), bot->GetMaxPower(bot->GetPowerType()));
         if (HasCheat(BotCheatMask::cooldown))
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            bot->RemoveAllCooldowns();
+#else
             bot->RemoveAllSpellCooldown();
+#endif
         if (HasCheat(BotCheatMask::repair))
         {
             // The "repair" cheat is meant to mean gear never actually breaks, but nothing
@@ -1093,7 +1102,7 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
         Spell* currentSpell = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
         if (currentSpell && (currentSpell->getState() == SPELL_STATE_CASTING) && (currentSpell->GetCastedTime() > 0U))
         {
-            SetAIInternalUpdateDelay(currentSpell->GetCastedTime() + sPlayerbotAIConfig.reactDelay + sWorld.GetAverageDiff());
+            SetAIInternalUpdateDelay(currentSpell->GetCastedTime() + sPlayerbotAIConfig.reactDelay + TortoiseBots::BotWorldUpdateDelay());
 
             // Cancel the update if the new delay increased
             if (!CanUpdateAIInternal())
@@ -1452,9 +1461,10 @@ bool PlayerbotAI::CanEnterArea(const AreaTrigger* area)
 {
     if (sRandomBotFacade.IsRandomBot(GetBot()))
     {
-        DungeonPersistentState* state = bot->GetBoundInstanceSaveForSelfOrGroup(area->mapid);
-        Map* map = sMapMgr.FindMap(area->mapid, state ? state->GetInstanceId() : 0);
-        const MapEntry* mapEntry = sMapStore.LookupEntry(area->mapid);
+        uint32 const areaMapId = BotAreaTriggerMapId(*area);
+        DungeonPersistentState* state = bot->GetBoundInstanceSaveForSelfOrGroup(areaMapId);
+        Map* map = sMapMgr.FindMap(areaMapId, state ? state->GetInstanceId() : 0);
+        const MapEntry* mapEntry = sMapStore.LookupEntry(areaMapId);
 
         // check if this account try to abuse reseting instance
         if (mapEntry->IsNonRaidDungeon())
@@ -1467,7 +1477,7 @@ bool PlayerbotAI::CanEnterArea(const AreaTrigger* area)
         if (map && map->IsDungeon())
         {
             // cannot enter if the instance is full (player cap), GMs don't count, must not check when teleporting around the same map
-            if (bot->GetMapId() != area->mapid)
+            if (bot->GetMapId() != areaMapId)
             {
                 if (((DungeonMap*)map)->GetPlayersCountExceptGMs() >= ((DungeonMap*)map)->GetMaxPlayers())
                 {
@@ -1481,7 +1491,7 @@ bool PlayerbotAI::CanEnterArea(const AreaTrigger* area)
                 }
 
                 // Bind Checks
-                InstancePlayerBind* pBind = bot->GetBoundInstance(area->mapid);
+                InstancePlayerBind* pBind = bot->GetBoundInstance(areaMapId);
                 if (pBind && pBind->perm && pBind->state != state)
                 {
                     return false;
@@ -1546,7 +1556,11 @@ bool PlayerbotAI::IsGroupMemberNearInCombat()
             continue;
 
         // A duel is not the group's fight.
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        if (member->m_duel && member->GetVictim() == member->m_duel->opponent)
+#else
         if (member->m_duel && member->GetVictim() && member->GetVictim()->GetObjectGuid() == member->m_duel->opponent)
+#endif
             continue;
 
         if (sServerFacade.GetDistance2d(bot, member) <= sPlayerbotAIConfig.sightDistance)
@@ -2720,7 +2734,7 @@ void PlayerbotAI::HandleTeleportAck()
         p << bot->getObjectGuid();
 		p << bot->GetLastCounterForMovementChangeType(TELEPORT); // movement counter the core is waiting to ACK
 		p << (uint32) time(0); // time - not currently used
-        bot->GetSession()->HandleMoveTeleportAckOpcode(p);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMoveTeleportAckOpcode, p);
 
         // Every acknowledged near teleport drops a fall or knockback still in flight, with the landing key off too:
         // its pending destination would Relocate the bot back to where it fell before the teleport when its time
@@ -2770,7 +2784,7 @@ void PlayerbotAI::HandleTeleportAck()
 	}
 	else if (bot->IsBeingTeleportedFar())
 	{
-        bot->GetSession()->HandleMoveWorldportAckOpcode();
+        TortoiseBots::AcknowledgeBotWorldport(bot->GetSession());
 
         // add delay to simulate teleport delay
         SetAIInternalUpdateDelay(urand(2000, 5000));
@@ -2871,7 +2885,7 @@ void PlayerbotAI::Reset(bool full)
         if (!logout && bot->GetSession()->isLogingOut())
         {
             WorldPacket p;
-            bot->GetSession()->HandleLogoutCancelOpcode(p);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLogoutCancelOpcode, p);
             TellPlayer(GetMaster(), BOT_TEXT("logout_cancel"));
         }
     }
@@ -3254,7 +3268,7 @@ void PlayerbotAI::HandleCommand(uint32 type, const std::string& text, Player& fr
                 TellPlayer(&fromPlayer, BOT_TEXT("logout_cancel"));
 
             WorldPacket p;
-            bot->GetSession()->HandleLogoutCancelOpcode(p);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLogoutCancelOpcode, p);
             SetShouldLogOut(false);
         }
     }
@@ -4334,7 +4348,7 @@ bool PlayerbotAI::PlayEmote(uint32 emote)
     data << (TextEmotes)emote;
     data << urand(0, EmoteAction::GetNumberOfEmoteVariants((TextEmotes)emote, bot->GetRace(), bot->GetGender()) - 1);
     data << ((master && (sServerFacade.getDistance2d(bot, master) < 30.0f) && urand(0, 1)) ? master->getObjectGuid() : (bot->GetSelectionGuid() && urand(0, 1)) ? bot->GetSelectionGuid() : ObjectGuid());
-    bot->GetSession()->HandleTextEmoteOpcode(data);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleTextEmoteOpcode, data);
 
     return true;
 }
@@ -5875,8 +5889,8 @@ float PlayerbotAI::GetRange(std::string type)
 //Copy from reputation GetFactionReaction
 ReputationRank PlayerbotAI::GetFactionReaction(FactionTemplateEntry const* thisTemplate, FactionTemplateEntry const* otherTemplate)
 {
-    MANGOS_ASSERT(thisTemplate)
-        MANGOS_ASSERT(otherTemplate)
+    MANGOS_ASSERT(thisTemplate);
+    MANGOS_ASSERT(otherTemplate);
 
         // Original logic begins
 
@@ -6115,7 +6129,7 @@ void PlayerbotAI::StopMoving()
     mInfo.ChangePosition(x, y, z, o);
     WorldPacket data(MSG_MOVE_STOP);
     data << mInfo;
-    bot->GetSession()->HandleMovementOpcodes(data);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMovementOpcodes, data);
 
     if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType())
     {

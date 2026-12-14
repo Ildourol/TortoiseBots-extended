@@ -2015,7 +2015,11 @@ bool ItemTargetTrigger::IsTargetValid(Unit* target)
             {
                 for (uint8 i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)
                 {
-                    if (proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_USE || proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_NO_DELAY_USE)
+                    if (proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+                        || proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+                        )
                     {
                         if (proto->Spells[i].SpellId > 0 && ai->HasAura(proto->Spells[i].SpellId, target))
                         {
@@ -2047,7 +2051,11 @@ bool ItemTargetTrigger::IsSpellReady()
     {
         for (uint8 i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)
         {
-            if (proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_USE || proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_NO_DELAY_USE)
+            if (proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+                || proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+                )
             {
                 if (proto->Spells[i].SpellId > 0)
                 {

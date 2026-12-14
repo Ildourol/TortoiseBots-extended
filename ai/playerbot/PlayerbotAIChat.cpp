@@ -1,6 +1,6 @@
 #include "playerbot/playerbot.h"
 #include "PlayerbotAI.h"
-#include "Chat/ChannelMgr.h"
+#include "host/BotChannel.h"
 
 using namespace ai;
 
@@ -171,14 +171,7 @@ bool PlayerbotAI::SayToGuild(std::string msg, bool likePlayer)
 
 static bool SayToNamedChannel(Player* bot, std::string const& name, std::string const& msg)
 {
-    if (!bot || msg.empty()) return false;
-    ChannelMgr* mgr = channelMgr(bot->GetTeam());
-    Channel* channel = mgr ? mgr->GetOrCreateChannel(name) : nullptr;
-    if (!channel) return false;
-    ObjectGuid guid = bot->GetObjectGuid();
-    channel->Join(guid, "", false);
-    channel->AsyncSay(guid, msg.c_str(), LANG_UNIVERSAL);
-    return true;
+    return bot && !msg.empty() && TortoiseBots::SayInBotChannel(*bot, name, msg);
 }
 
 bool PlayerbotAI::SayToWorld(std::string msg) { return SayToNamedChannel(bot, "World", msg); }

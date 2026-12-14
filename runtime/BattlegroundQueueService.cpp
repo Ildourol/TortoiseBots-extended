@@ -698,7 +698,7 @@ bool BattlegroundQueueService::TryQueue(::Player* bot, uint32 queueTypeValue)
     // owns queue/invite/cancellation state (BattleGroundMgr/BattleGroundQueue).
     // Invites are delivered via SMSG_BATTLEFIELD_STATUS and handled by the
     // existing PlayerbotAI BGStatusAction -> HandleBattleFieldPortOpcode path.
-    bot->GetSession()->HandleBattlemasterJoinOpcode(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleBattlemasterJoinOpcode, packet);
 
     const char* name = "BG";
     if (bgType == BATTLEGROUND_WS) name = "WSG";
@@ -800,7 +800,7 @@ void BattlegroundQueueService::ReconcileMasterQueue()
                 continue; // fail-closed: no valid map for this bg type
             WorldPacket packet(CMSG_BATTLEFIELD_PORT, 8);
             packet << mapId << uint8(0);
-            sess->HandleBattleFieldPortOpcode(packet);
+            TortoiseBots::HandleBotOpcode(sess, &WorldSession::HandleBattleFieldPortOpcode, packet);
             if (!bot->InBattleGroundQueueForBattleGroundQueueType(q))
             {
                 m_ownedQueuedGuids.erase(key);
@@ -1292,7 +1292,7 @@ void BattlegroundQueueService::OnLeaseEvicted(uint32_t guidLow)
                 WorldPacket packet(CMSG_BATTLEFIELD_PORT, 8);
                 packet << mapId << uint8(0);
                 if (WorldSession* sess = bot->GetSession())
-                    sess->HandleBattleFieldPortOpcode(packet);
+                    TortoiseBots::HandleBotOpcode(sess, &WorldSession::HandleBattleFieldPortOpcode, packet);
             }
         }
         m_ownedQueuedGuids.erase(key);

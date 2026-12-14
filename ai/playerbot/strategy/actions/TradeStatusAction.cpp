@@ -52,7 +52,7 @@ bool TradeStatusAction::Execute(Event& event)
         WorldPacket p;
         uint32 status = 0;
         p << status;
-        bot->GetSession()->HandleCancelTradeOpcode(p);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, p);
         return false;
     }
     // Issue #872 (B8): an autonomous alt never trades with a stranger. The
@@ -65,7 +65,7 @@ bool TradeStatusAction::Execute(Event& event)
         WorldPacket cancelTrade;
         uint32 cancelStatus = 0;
         cancelTrade << cancelStatus;
-        bot->GetSession()->HandleCancelTradeOpcode(cancelTrade);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancelTrade);
         return false;
     }
 
@@ -110,7 +110,7 @@ bool TradeStatusAction::Execute(Event& event)
         WorldPacket noTrade;
         uint32 noTradeStatus = 0;
         noTrade << noTradeStatus;
-        bot->GetSession()->HandleCancelTradeOpcode(noTrade);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, noTrade);
         return false;
     }
 
@@ -143,7 +143,7 @@ bool TradeStatusAction::Execute(Event& event)
                     takenItemIds[item->GetProto()->ItemId] += item->GetCount();
             }
 
-            bot->GetSession()->HandleAcceptTradeOpcode(p);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAcceptTradeOpcode, p);
 
             if (bot->GetTradeData())
             {
@@ -232,7 +232,7 @@ void TradeStatusAction::BeginTrade()
         return;
 
     WorldPacket p;
-    bot->GetSession()->HandleBeginTradeOpcode(p);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleBeginTradeOpcode, p);
 
     ListItemsVisitor visitor;
     ai->InventoryIterateItems(&visitor, IterateItemsMask::ITERATE_ITEMS_IN_BAGS);
@@ -316,7 +316,7 @@ void TradeStatusAction::ConjureAndPlace(uint32 itemId, uint32 count)
             continue;
         WorldPacket packet(CMSG_SET_TRADE_ITEM, 3);
         packet << static_cast<uint8>(i) << static_cast<uint8>(item->GetBagSlot()) << static_cast<uint8>(item->GetSlot());
-        bot->GetSession()->HandleSetTradeItemOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleSetTradeItemOpcode, packet);
         return;
     }
 }
@@ -779,7 +779,7 @@ bool TradeStatusAction::HandleEnchantOrderTrade(Event& event, Player* trader)
         WorldPacket cancel;
         uint32 cancelStatus = 0;
         cancel << cancelStatus;
-        bot->GetSession()->HandleCancelTradeOpcode(cancel);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancel);
         return true;
     }
 
@@ -844,7 +844,7 @@ bool TradeStatusAction::HandleEnchantOrderTrade(Event& event, Player* trader)
             WorldPacket cancel;
             uint32 cancelStatus = 0;
             cancel << cancelStatus;
-            bot->GetSession()->HandleCancelTradeOpcode(cancel);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancel);
             return true;
         }
         if (checked.verdict == ai::MaterialsTradeVerdict::NoGold)
@@ -854,7 +854,7 @@ bool TradeStatusAction::HandleEnchantOrderTrade(Event& event, Player* trader)
             WorldPacket cancel;
             uint32 cancelStatus = 0;
             cancel << cancelStatus;
-            bot->GetSession()->HandleCancelTradeOpcode(cancel);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancel);
             return true;
         }
         // All materials offered and the giver accepted: accept, then count
@@ -872,7 +872,7 @@ bool TradeStatusAction::HandleEnchantOrderTrade(Event& event, Player* trader)
             WorldPacket accept;
             uint32 acceptStatus = TRADE_STATUS_TRADE_ACCEPT;
             accept << acceptStatus;
-            bot->GetSession()->HandleAcceptTradeOpcode(accept);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAcceptTradeOpcode, accept);
             if (!bot->GetTrader())
             {
                 TortoiseBots::GuildOrders::NoteSupplyProgress(bot->GetGUIDLow());
@@ -923,7 +923,7 @@ bool TradeStatusAction::HandleEnchantOrderTrade(Event& event, Player* trader)
             WorldPacket cancel;
             uint32 cancelStatus = 0;
             cancel << cancelStatus;
-            bot->GetSession()->HandleCancelTradeOpcode(cancel);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancel);
             return true;
         }
         case ai::TradeTryAction::GiveUp:
@@ -933,7 +933,7 @@ bool TradeStatusAction::HandleEnchantOrderTrade(Event& event, Player* trader)
             WorldPacket cancel;
             uint32 cancelStatus = 0;
             cancel << cancelStatus;
-            bot->GetSession()->HandleCancelTradeOpcode(cancel);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancel);
             bool need = order.reason == TortoiseBots::GuildOrders::OrderReason::NeedItems;
             TortoiseBots::GuildOrders::SetState(bot->GetGUIDLow(),
                 need ? TortoiseBots::GuildOrders::OrderState::Waiting :
@@ -955,7 +955,7 @@ bool TradeStatusAction::HandleEnchantOrderTrade(Event& event, Player* trader)
         WorldPacket cancel;
         uint32 cancelStatus = 0;
         cancel << cancelStatus;
-        bot->GetSession()->HandleCancelTradeOpcode(cancel);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancel);
         return true;
     }
 
@@ -1020,7 +1020,7 @@ bool TradeStatusAction::HandleEnchantOrderTrade(Event& event, Player* trader)
                 cast << uint32(order.itemId);
                 cast << uint16(TARGET_FLAG_TRADE_ITEM);
                 cast << ObjectGuid(uint64(TRADE_SLOT_NONTRADED)).WriteAsPacked();
-                bot->GetSession()->HandleCastSpellOpcode(cast);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCastSpellOpcode, cast);
             }
             if (trader->GetTradeData() && trader->GetTradeData()->IsAccepted())
             {
@@ -1031,7 +1031,7 @@ bool TradeStatusAction::HandleEnchantOrderTrade(Event& event, Player* trader)
                 WorldPacket accept;
                 uint32 acceptStatus = TRADE_STATUS_TRADE_ACCEPT;
                 accept << acceptStatus;
-                bot->GetSession()->HandleAcceptTradeOpcode(accept);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAcceptTradeOpcode, accept);
                 if (!bot->GetTrader() && !parkedGuid.IsEmpty())
                 {
                     // The window is gone: the core applied the enchant with
@@ -1111,7 +1111,7 @@ bool TradeStatusAction::HandleDisenchantDropOffTrade(Event& event, Player* trade
     if (status == TRADE_STATUS_BEGIN_TRADE)
     {
         WorldPacket begin;
-        bot->GetSession()->HandleBeginTradeOpcode(begin);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleBeginTradeOpcode, begin);
         return true;
     }
     // The bot never puts anything of its own in: refuse outright when it did
@@ -1129,7 +1129,7 @@ bool TradeStatusAction::HandleDisenchantDropOffTrade(Event& event, Player* trade
         WorldPacket cancel;
         uint32 cancelStatus = 0;
         cancel << cancelStatus;
-        bot->GetSession()->HandleCancelTradeOpcode(cancel);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancel);
         return true;
     }
     TortoiseBots::GuildOrders::DisenchantDropOffOffer offer;
@@ -1159,7 +1159,7 @@ bool TradeStatusAction::HandleDisenchantDropOffTrade(Event& event, Player* trade
                 WorldPacket cancel;
                 uint32 cancelStatus = 0;
                 cancel << cancelStatus;
-                bot->GetSession()->HandleCancelTradeOpcode(cancel);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancel);
             }
             return true;
         case TortoiseBots::GuildOrders::DisenchantDropOffVerdict::Empty:
@@ -1175,7 +1175,7 @@ bool TradeStatusAction::HandleDisenchantDropOffTrade(Event& event, Player* trade
                 WorldPacket cancel;
                 uint32 cancelStatus = 0;
                 cancel << cancelStatus;
-                bot->GetSession()->HandleCancelTradeOpcode(cancel);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancel);
             }
             return true;
         case TortoiseBots::GuildOrders::DisenchantDropOffVerdict::Accept:
@@ -1196,7 +1196,7 @@ bool TradeStatusAction::HandleDisenchantDropOffTrade(Event& event, Player* trade
     WorldPacket accept;
     uint32 acceptStatus = TRADE_STATUS_TRADE_ACCEPT;
     accept << acceptStatus;
-    bot->GetSession()->HandleAcceptTradeOpcode(accept);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAcceptTradeOpcode, accept);
     if (bot->GetTrader())
         return true;
     uint32_t senderLow = trader->GetGUIDLow();

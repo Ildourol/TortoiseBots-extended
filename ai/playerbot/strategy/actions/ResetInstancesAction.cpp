@@ -8,7 +8,7 @@ bool ResetInstancesAction::Execute(Event& event)
 {
     Player* requester = event.GetOwner() ? event.GetOwner() : GetMaster();
     WorldPacket packet(CMSG_RESET_INSTANCES, 0);
-    bot->GetSession()->HandleResetInstancesOpcode(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleResetInstancesOpcode, packet);
 
     ai->TellPlayer(requester, "Resetting all instances", PlayerbotSecurityLevel::PLAYERBOT_SECURITY_ALLOW_ALL, false);
     return true;

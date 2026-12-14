@@ -36,7 +36,7 @@ class RaidEntryByCommanderWiringTest(unittest.TestCase):
     def test_raid_and_script_gate_the_waiver(self):
         gather = self.gather()
         self.assertIn("facts.raidMap = targetMap->IsDungeon() && targetMap->IsRaid();", squash(gather))
-        self.assertIn("bool const unscriptedTrigger = sScriptMgr.GetAreaTriggerScriptId(triggerId) == 0;",
+        self.assertIn("bool const unscriptedTrigger = !TortoiseBots::HasAreaTriggerScript(triggerId);",
                       squash(gather))
         start = gather.index("if (facts.conditionFailed")
         gate = squash(gather[start:gather.index("{", start)])
@@ -48,7 +48,7 @@ class RaidEntryByCommanderWiringTest(unittest.TestCase):
         # Both checks are read before the gate, so they cannot be bypassed by a later write.
         self.assertLess(gather.index("facts.raidMap = targetMap->IsDungeon() && targetMap->IsRaid();"),
                         start)
-        self.assertLess(gather.index("sScriptMgr.GetAreaTriggerScriptId(triggerId)"), start)
+        self.assertLess(gather.index("TortoiseBots::HasAreaTriggerScript(triggerId)"), start)
 
     def test_waiver_passes_the_gates_to_the_policy(self):
         gather = squash(self.gather())
@@ -73,7 +73,7 @@ class RaidEntryByCommanderWiringTest(unittest.TestCase):
         send = body(COMMANDER, "bool SendEnterTrigger(", "\n}\n")
         self.assertIn("if (facts.conditionWaived && bot->TeleportTo(tele->destination))", squash(send))
         # The trigger packet still goes first; the teleport is only the fallback for the waiver.
-        self.assertLess(send.index("HandleAreaTriggerOpcode(packet)"), send.index("facts.conditionWaived"))
+        self.assertLess(send.index("&WorldSession::HandleAreaTriggerOpcode"), send.index("facts.conditionWaived"))
 
     def test_key_default_matches_template(self):
         self.assertIn("raidEntryByCommander = true;", CONF_H)

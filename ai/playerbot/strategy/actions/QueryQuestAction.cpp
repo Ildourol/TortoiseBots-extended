@@ -85,7 +85,7 @@ void QueryQuestAction::TellObjectives(Player* requester, uint32 questId)
 
             if (questTemplate->ReqCreatureOrGOId[i] < 0)
             {
-                GameObjectInfo const* info = sObjectMgr.GetGameObjectInfo(-questTemplate->ReqCreatureOrGOId[i]);
+                GameObjectInfo const* info = TortoiseBots::GetGameObjectTemplate(-questTemplate->ReqCreatureOrGOId[i]);
                 if (info)
                     TellObjective(requester, info->name, available, required);
             }

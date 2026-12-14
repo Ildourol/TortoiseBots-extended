@@ -295,7 +295,7 @@ static bool OpenTradeWith(Player* bot, Player* requester)
         return false;
     WorldPacket packet(CMSG_INITIATE_TRADE, 8);
     packet << requester->GetObjectGuid();
-    bot->GetSession()->HandleInitiateTradeOpcode(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleInitiateTradeOpcode, packet);
     return bot->GetTrader() == requester;
 }
 
@@ -570,7 +570,7 @@ bool HandleItem(ChatHandler* handler, char const* args)
     }
     WorldPacket packet(CMSG_SET_TRADE_ITEM, 3);
     packet << static_cast<uint8>(tradeSlot) << static_cast<uint8>(bag) << static_cast<uint8>(slot);
-    bot->GetSession()->HandleSetTradeItemOpcode(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleSetTradeItemOpcode, packet);
     if (!item->IsInTrade())
     {
         SendActionError(handler, intent, "failed", "The trade refused this item.");

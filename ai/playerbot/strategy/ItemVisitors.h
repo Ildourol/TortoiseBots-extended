@@ -223,7 +223,11 @@ namespace ai
         virtual bool Visit(Item* item) override
         {
             const ItemPrototype* proto = item->GetProto();
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            if (proto && (!proto->Name1 || !*proto->Name1) && strstri(proto->Name1 ? proto->Name1 : "", name.c_str()))
+#else
             if (proto && proto->Name1.empty() && strstri(proto->Name1, name.c_str()))
+#endif
                 count += item->GetCount();
 
             return true;
@@ -242,7 +246,11 @@ namespace ai
 
         virtual bool Accept(const ItemPrototype* proto) override
         {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            return proto && proto->Name1 && *proto->Name1 && strstri(proto->Name1, name.c_str());
+#else
             return proto && !proto->Name1.empty() && strstri(proto->Name1, name.c_str());
+#endif
         }
 
     private:

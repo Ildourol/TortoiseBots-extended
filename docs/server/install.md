@@ -14,6 +14,8 @@ relates_to:
 
 TortoiseBots compiles natively as an in-tree module for the Tortoise WoW 1.18.1 server core. This page covers cloning the module, compiling with CMake, config file and database setup, and checking which version is running.
 
+For the custom Turtle VMaNGOS checkout, use the [port guide](../developers/vmangos-port.md) for its build and migration procedure.
+
 For what the settings mean, see [How configuration works](configuration.md).
 
 ## Prerequisites
@@ -74,7 +76,7 @@ Module database updates live in `data/sql/world/` and `data/sql/character/` of t
 
 ## Verifying Your Build Version
 
-The version comes from the repository root `VERSION` file, written by the release workflow on every release. If the file is unreadable or absent, the build reports `dev`.
+The version comes from the repository root `TORTOISEBOTS_VERSION.txt` file, written by the release workflow on every release. If the file is unreadable or absent, the build reports `dev`.
 
 Four ways to check the running version:
 
@@ -85,7 +87,7 @@ Four ways to check the running version:
 | **Addon roster reply** | Addon roster responses carrying `TBM:VERSION|<version>` | The addon shows the server version from this line (shows `server ?` when the connected module never sends it). |
 | **Git release tags** | Git repository tags | Semver release tags (e.g. `v1.4.0`), alongside older per-merge `<UTC date>-v<N>` build tags. |
 
-If the log shows `dev`, the build had no readable root `VERSION` file.
+If the log shows `dev`, the build had no readable root `TORTOISEBOTS_VERSION.txt` file.
 
 ## Updating TortoiseBots
 

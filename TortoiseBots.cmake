@@ -67,12 +67,12 @@ if(TORTOISE_MODULE_CMAKE_PHASE STREQUAL "DISCOVERY")
       set(TORTOISEBOTS_SOURCE_STATE "dirty")
     endif()
   endif()
-  # Release version from the root VERSION file,
+  # Release version from the root TORTOISEBOTS_VERSION.txt file,
   # written by the GitLab release job (.gitlab-ci.yml) on every release.
   # Falls back to "dev" for source checkouts without the file.
   set(TORTOISEBOTS_BUILD_VERSION "dev")
-  if(EXISTS "${TORTOISEBOTS_ROOT}/VERSION")
-    file(READ "${TORTOISEBOTS_ROOT}/VERSION" TORTOISEBOTS_BUILD_VERSION_RAW)
+  if(EXISTS "${TORTOISEBOTS_ROOT}/TORTOISEBOTS_VERSION.txt")
+    file(READ "${TORTOISEBOTS_ROOT}/TORTOISEBOTS_VERSION.txt" TORTOISEBOTS_BUILD_VERSION_RAW)
     string(STRIP "${TORTOISEBOTS_BUILD_VERSION_RAW}" TORTOISEBOTS_BUILD_VERSION)
     if("${TORTOISEBOTS_BUILD_VERSION}" STREQUAL "")
       set(TORTOISEBOTS_BUILD_VERSION "dev")
@@ -87,9 +87,9 @@ if(TORTOISE_MODULE_CMAKE_PHASE STREQUAL "DISCOVERY")
   else()
     message(STATUS "TortoiseBots: core ${TORTOISEBOTS_CORE_REVISION} (${TORTOISEBOTS_CORE_DATE})")
   endif()
-  # Re-run CMake when the workflow stamps a new VERSION so the compiled
+  # Re-run CMake when the workflow stamps a new TORTOISEBOTS_VERSION.txt so the compiled
   # string cannot go stale.
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${TORTOISEBOTS_ROOT}/VERSION")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${TORTOISEBOTS_ROOT}/TORTOISEBOTS_VERSION.txt")
 
   # Configuration ships as templates. The core installs conf/*.conf.dist into
   # the modules config folder and loads the matching .conf; PlayerbotAIConfig
@@ -414,14 +414,19 @@ if(TORTOISE_MODULE_CMAKE_PHASE STREQUAL "POST_TARGETS")
 
   if(TARGET "${TORTOISEBOTS_TARGET}")
     set(TORTOISEBOTS_ROOT "${CMAKE_CURRENT_LIST_DIR}")
+    target_compile_features("${TORTOISEBOTS_TARGET}" PRIVATE cxx_std_17)
+    if(EXISTS "${CMAKE_SOURCE_DIR}/src/game/Server/HeadlessSessionMgr.h"
+       AND EXISTS "${CMAKE_SOURCE_DIR}/src/game/CollectionMgr.h")
+      target_compile_definitions("${TORTOISEBOTS_TARGET}" PRIVATE TORTOISEBOTS_VMANGOS_HOST=1)
+    endif()
     # BUILD_PLAYERBOTS is the core's legacy-vendor escape hatch. Native module
     # selection is controlled by MODULE_TORTOISEBOTS, so do not force the
     # legacy option on from inside this module.
     # Recompute the build version here too: POST_TARGETS may run in a fresh
     # CMake scope without the DISCOVERY-phase variable.
     set(TORTOISEBOTS_BUILD_VERSION "dev")
-    if(EXISTS "${TORTOISEBOTS_ROOT}/VERSION")
-      file(READ "${TORTOISEBOTS_ROOT}/VERSION" TORTOISEBOTS_BUILD_VERSION_RAW)
+    if(EXISTS "${TORTOISEBOTS_ROOT}/TORTOISEBOTS_VERSION.txt")
+      file(READ "${TORTOISEBOTS_ROOT}/TORTOISEBOTS_VERSION.txt" TORTOISEBOTS_BUILD_VERSION_RAW)
       string(STRIP "${TORTOISEBOTS_BUILD_VERSION_RAW}" TORTOISEBOTS_BUILD_VERSION)
       if("${TORTOISEBOTS_BUILD_VERSION}" STREQUAL "")
         set(TORTOISEBOTS_BUILD_VERSION "dev")

@@ -44,7 +44,11 @@
 // pi-lens-ignore: clang:pp_file_not_found
 #include "Mail/Mail.h"
 // pi-lens-ignore: clang:pp_file_not_found
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+#include "Chat/MasterPlayer.h"
+#else
 #include "MapNodes/MasterPlayer.h"
+#endif
 
 #include <algorithm>
 #include <cstdint>
@@ -3193,9 +3197,9 @@ uint32_t MailboxItems(Player* bot, uint32_t itemId)
         if (!mail->has_items)
             continue;
         for (MailItemInfoVec::const_iterator itemItr = mail->items.begin(); itemItr != mail->items.end(); ++itemItr)
-            if (itemItr->item_template == itemId)
+            if (BotMailItemTemplate(*itemItr) == itemId)
             {
-                Item* mailItem = master->GetMItem(itemItr->item_guid);
+                Item* mailItem = master->GetMItem(BotMailItemGuid(*itemItr));
                 count += mailItem ? mailItem->GetCount() : 1;
             }
     }
@@ -3656,7 +3660,7 @@ std::optional<OrderStepHistory> FindStepHistory(uint32_t botGuidLow)
 
 bool IsOrderableItem(ItemPrototype const* proto)
 {
-    return proto && !proto->Name1.empty() && proto->Bonding != BIND_WHEN_PICKED_UP &&
+    return proto && *BotItemNameCStr(proto) != '\0' && proto->Bonding != BIND_WHEN_PICKED_UP &&
            proto->Bonding != BIND_QUEST_ITEM && proto->Class != ITEM_CLASS_QUEST && proto->Duration == 0;
 }
 

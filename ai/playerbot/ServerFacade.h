@@ -267,10 +267,11 @@ class ServerFacade
 
         BattleGroundTypeId BgTemplateId(BattleGroundQueueTypeId queueTypeId)
         {
-#ifdef MANGOS
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            return sBattleGroundMgr.BgTemplateId(queueTypeId);
+#elif defined(MANGOS)
             return sBattleGroundMgr.BGTemplateId(queueTypeId);
-#endif
-#ifdef CMANGOS
+#elif defined(CMANGOS)
             return sBattleGroundMgr.BGTemplateId(queueTypeId);
 #endif
         }

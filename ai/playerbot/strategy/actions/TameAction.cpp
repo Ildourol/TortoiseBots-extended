@@ -89,7 +89,11 @@ Creature* TameAction::FindTarget(std::string const& mode, std::string const& val
             continue;
         if (mode == "family")
         {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            CreatureFamilyEntry const* family = sCreatureFamilyStore.LookupEntry(info->pet_family);
+#else
             CreatureFamilyEntry const* family = sCreatureFamilyStore.LookupEntry(info->beast_family);
+#endif
             if (!family || Lower(family->Name[LOCALE_enUS]) != needle)
                 continue;
         }
@@ -186,7 +190,11 @@ bool TameAction::Execute(Event& event)
     }
 
     Creature* target = FindTarget(mode, value, requester);
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    if (!target || !target->GetCreatureInfo() || !target->GetCreatureInfo()->IsTameable())
+#else
     if (!target || !target->GetCreatureInfo() || !target->GetCreatureInfo()->isTameable())
+#endif
     {
         ai->TellPlayer(requester, "I cannot find a nearby tameable beast.");
         return false;

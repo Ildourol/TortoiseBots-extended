@@ -669,7 +669,7 @@ bool RunCcOrder(ChatHandler* handler, BotCommandContext const& context, Player* 
         // every hostile mob, so a GM needs only a live, targetable unit.
         bool const requesterIsGm = requester->IsGameMaster();
         bool const badTarget = !ccTarget->IsInWorld() || !ccTarget->IsAlive()
-            || (requesterIsGm ? !ccTarget->IsTargetable(true, true)
+            || (requesterIsGm ? !TortoiseBots::IsTargetableByPlayer(ccTarget, requester)
                               : !requester->IsValidAttackTarget(ccTarget));
         if (badTarget)
         {

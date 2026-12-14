@@ -491,6 +491,7 @@ void AhBotSellerAccount::RunRepairCheck()
 
         std::string pw = GenerateRandomPassword();
         AccountOpResult res = sAccountMgr.CreateAccount(normalizedName, pw);
+#ifndef TORTOISEBOTS_VMANGOS_HOST
         if (res == AOR_NAME_ALREDY_EXIST)
         {
             // The login DB has no row (checked above), but the core keeps deleted
@@ -509,6 +510,7 @@ void AhBotSellerAccount::RunRepairCheck()
                 res = AOR_OK;
             }
         }
+#endif
         if (res != AOR_OK)
         {
             sLog.outError("TortoiseBots: AhBot could not create seller account '%s' (result %u)",

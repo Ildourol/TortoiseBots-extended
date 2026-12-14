@@ -86,7 +86,7 @@ bool GuildAcceptAction::Execute(Event& event)
     WorldPacket packet;
     if (accept)
     {
-        bot->GetSession()->HandleGuildAcceptOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGuildAcceptOpcode, packet);
 
         TalentSpec::SetPublicNote(bot);
 
@@ -119,7 +119,7 @@ bool GuildAcceptAction::Execute(Event& event)
     }
     else
     {
-        bot->GetSession()->HandleGuildDeclineOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGuildDeclineOpcode, packet);
     }
     return true;
 }

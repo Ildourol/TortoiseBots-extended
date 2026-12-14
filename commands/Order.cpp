@@ -922,7 +922,7 @@ bool HandleOrderCancel(ChatHandler* handler, Player* requester, std::string cons
         WorldPacket cancel;
         uint32 cancelStatus = 0;
         cancel << cancelStatus;
-        bot->GetSession()->HandleCancelTradeOpcode(cancel);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCancelTradeOpcode, cancel);
     }
     GuildOrders::Cancel(guid.GetCounter());
     SendActionAck(handler, "order", "bot:" + (bot ? bot->GetName() : botName), 1, "cancel");

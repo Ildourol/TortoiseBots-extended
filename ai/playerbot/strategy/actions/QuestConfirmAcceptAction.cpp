@@ -30,6 +30,6 @@ bool QuestConfirmAcceptAction::Execute(Event& event)
     std::ostringstream out;
     out << "Quest: " << chat->formatQuest(quest) << " confirm accept";
     ai->TellPlayerNoFacing(ai->GetMaster(), out.str());
-    bot->GetSession()->HandleQuestConfirmAccept(sendPacket);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleQuestConfirmAccept, sendPacket);
     return true;
 }

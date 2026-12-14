@@ -81,7 +81,11 @@ std::vector<std::string> ConfigAccess::GetValues(const std::string& name) const
                 continue;
             if (!seen.insert(key).second)
                 continue;
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            std::string value;
+#else
             ACE_TString value;
+#endif
             if (m_config.GetValueHelper(key.c_str(), value))
                 values.emplace_back(key);
         }

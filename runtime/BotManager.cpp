@@ -450,7 +450,7 @@ bool TeleportMisplacedBot(::Player* bot, int32 areaLevel, const std::string& cau
     if (bot->GetGroup() && bot->GetSession())
     {
         WorldPacket leave;
-        bot->GetSession()->HandleGroupDisbandOpcode(leave);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGroupDisbandOpcode, leave);
     }
     if (bot->GetLevel() < 10)
     {
@@ -530,8 +530,13 @@ void BotManager::DrainPublicNoteQueue()
             continue;
         // The bot's own public note is a server feature: no rank right
         // needed. SetPublicNote skips the DB write when unchanged.
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        if (member->Pnote != entry.second)
+            member->SetPNOTE(entry.second);
+#else
         if (member->PublicNote != entry.second)
             member->SetPublicNote(entry.second);
+#endif
     }
 }
 
@@ -687,7 +692,7 @@ void BotManager::SweepDeadBots(uint32_t diff)
             m_deadSince.erase(it);
             WorldPacket packet(CMSG_REPOP_REQUEST);
             packet << uint8(0);
-            p->GetSession()->HandleRepopRequestOpcode(packet);
+            TortoiseBots::HandleBotOpcode(p->GetSession(), &WorldSession::HandleRepopRequestOpcode, packet);
             if (p->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_GHOST))
                 ++released;
             continue;
@@ -865,7 +870,7 @@ bool BotManager::SendStrandedLowbieHome(::Player* bot)
     if (bot->GetGroup() && bot->GetSession())
     {
         WorldPacket leave;
-        bot->GetSession()->HandleGroupDisbandOpcode(leave);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGroupDisbandOpcode, leave);
     }
     if (!bot->TeleportToHomebind(0, false))
     {
@@ -1018,7 +1023,7 @@ void BotManager::SweepAbandonedInstanceBots(uint32_t diff)
         if (p->GetGroup() && p->GetSession())
         {
             WorldPacket leave;
-            p->GetSession()->HandleGroupDisbandOpcode(leave);
+            TortoiseBots::HandleBotOpcode(p->GetSession(), &WorldSession::HandleGroupDisbandOpcode, leave);
         }
         uint32 const fromMapId = p->GetMapId();
         if (!p->IsAlive())
@@ -1126,7 +1131,7 @@ void BotManager::SweepOrphanedBotGroups(uint32_t diff)
         m_orphanedGroupSince.erase(it);
 
         WorldPacket leave;
-        p->GetSession()->HandleGroupDisbandOpcode(leave);
+        TortoiseBots::HandleBotOpcode(p->GetSession(), &WorldSession::HandleGroupDisbandOpcode, leave);
         sLog.outString("TortoiseBots: random bot %s left orphaned bot-only group", p->GetName());
     }
 
@@ -1148,8 +1153,11 @@ bool NormalizeHeadlessGmPresentation(::Player* bot)
         return false;
 
     uint32 const gmFlags = PLAYER_EXTRA_GM_ON | PLAYER_EXTRA_GM_ACCEPT_TICKETS |
-        PLAYER_EXTRA_GM_INVISIBLE | PLAYER_EXTRA_GM_CHAT |
-        PLAYER_EXTRA_GM_DISABLE_SOCIAL;
+        PLAYER_EXTRA_GM_INVISIBLE | PLAYER_EXTRA_GM_CHAT
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+        | PLAYER_EXTRA_GM_DISABLE_SOCIAL
+#endif
+        ;
     uint32 const flags = bot->GetExtraFlags();
     if (!(flags & gmFlags) && (flags & PLAYER_EXTRA_ACCEPT_WHISPERS) &&
         bot->IsGMVisible() && !bot->IsGameMaster() && bot->GetInvincibilityHpThreshold() == 0)
@@ -1163,8 +1171,10 @@ bool NormalizeHeadlessGmPresentation(::Player* bot)
         bot->SetGMChat(false);
     if (flags & PLAYER_EXTRA_GM_ACCEPT_TICKETS)
         bot->SetAcceptTicket(false);
+#ifndef TORTOISEBOTS_VMANGOS_HOST
     if (flags & PLAYER_EXTRA_GM_DISABLE_SOCIAL)
         bot->SetGMSocials(true);
+#endif
     if (!(flags & PLAYER_EXTRA_ACCEPT_WHISPERS))
         bot->SetAcceptWhispers(true);
 
@@ -1240,8 +1250,13 @@ void BotManager::OnPlayerLogin(::Player* player)
     // character as an attack target: a creature the bot hits finds no victim in
     // its threat list and evades at once, healing back to full. A Headless
     // session has no client to finish the intro, so finish it here.
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    if (player->GetCurrentCinematicEntry())
+        player->CinematicEnd();
+#else
     if (player->watching_cinematic_entry)
         player->CinematicEnd();
+#endif
 
     BotEntry& entry = it->second;
     BotRecord& record = entry.record;
@@ -2922,7 +2937,11 @@ void BotManager::UpdatePacketBridgeTest(uint32_t diff)
             bot->SetGMVisible(false);
             uint32 const botGmFlags = PLAYER_EXTRA_GM_ON |
                 PLAYER_EXTRA_GM_ACCEPT_TICKETS | PLAYER_EXTRA_GM_INVISIBLE |
-                PLAYER_EXTRA_GM_CHAT | PLAYER_EXTRA_GM_DISABLE_SOCIAL;
+                PLAYER_EXTRA_GM_CHAT
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+                | PLAYER_EXTRA_GM_DISABLE_SOCIAL
+#endif
+                ;
             bool headlessPresentationPassed = NormalizeHeadlessGmPresentation(bot) &&
                 bot->IsGMVisible() && !bot->IsGameMaster() &&
                 !(bot->GetExtraFlags() & botGmFlags);
@@ -2937,7 +2956,11 @@ void BotManager::UpdatePacketBridgeTest(uint32_t diff)
             WorldSession* originalSession = master->GetSession();
             WorldSession* syntheticNetwork = new WorldSession(
                 m_packetTestAccount, nullptr, sAccountMgr.GetSecurity(m_packetTestAccount),
-                time_t(0), LOCALE_enUS, "packet-test", 0, SessionTransport::Network);
+                time_t(0), LOCALE_enUS,
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+                "packet-test", 0,
+#endif
+                SessionTransport::Network);
             syntheticNetwork->SetPlayer(master);
             master->SetSession(syntheticNetwork);
 
@@ -2999,13 +3022,17 @@ void BotManager::UpdatePacketBridgeTest(uint32_t diff)
             WorldSession* originalSession = master->GetSession();
             WorldSession* syntheticNetwork = new WorldSession(
                 m_packetTestAccount, nullptr, sAccountMgr.GetSecurity(m_packetTestAccount),
-                time_t(0), LOCALE_enUS, "packet-test", 0, SessionTransport::Network);
+                time_t(0), LOCALE_enUS,
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+                "packet-test", 0,
+#endif
+                SessionTransport::Network);
             syntheticNetwork->SetPlayer(master);
             master->SetSession(syntheticNetwork);
 
             WorldPacket uninvite(CMSG_GROUP_UNINVITE);
             uninvite << bot->GetName();
-            syntheticNetwork->HandleGroupUninviteOpcode(uninvite);
+            TortoiseBots::HandleBotOpcode(syntheticNetwork, &WorldSession::HandleGroupUninviteOpcode, uninvite);
 
             master->SetSession(originalSession);
             syntheticNetwork->SetPlayer(nullptr);

@@ -13,6 +13,20 @@ It is a hobby project built for its owner and interested players: pragmatic, sma
 - **Player control first.** Explicit orders beat automation; a big new feature or system ships behind a toggle, off by default (fixes and smaller behaviour improvements need none).
 - **Bots are always alive.** Activity throttling (`DisableActivityPriorities = 0`, `botActiveAlone`) is an opt-in kept for other forks' users, not the direction.
 
+## Turtle VMaNGOS port
+
+Use the [port guide](docs/developers/vmangos-port.md) and its
+[feature contract](docs/developers/vmangos-port-issue.md) for the custom VMaNGOS
+host. Compare `TortoiseBots-original-dev` for module behavior, the original
+Turtle core for host behavior, and the active VMaNGOS core for implementation
+and SQL. Treat reference checkouts as read-only. Keep changes to host
+differences local to adapters where possible, and verify both host layouts
+when editing a shared path.
+
+Preserve the converted Turtle world. Review changed SQL against the target
+snapshot and use the read-only migration preflight before staging character
+SQL. Record source, compile, link, DB and in-game evidence separately.
+
 ## Docs (OKF) — read and keep in sync
 
 `docs/` is the source of truth for architecture, commands, configuration, classes and mechanics; start at [`docs/README.md`](docs/README.md) / [`docs/manifest.yaml`](docs/manifest.yaml). The code is the truth when they disagree — fix the doc.

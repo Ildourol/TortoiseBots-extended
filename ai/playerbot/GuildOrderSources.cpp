@@ -268,7 +268,7 @@ void BuildGuildOrderSourceIndex()
 
     for (uint32_t entry = 0; entry < sGOStorage.GetMaxEntry(); ++entry)
     {
-        GameObjectInfo const* goInfo = sObjectMgr.GetGameObjectInfo(entry);
+        GameObjectInfo const* goInfo = TortoiseBots::GetGameObjectTemplate(entry);
         if (!goInfo)
             continue;
         uint32_t reqSkill = 0;
@@ -299,7 +299,7 @@ void BuildGuildOrderSourceIndex()
     // lock keep it, unlocked pools let the zone rule decide.
     for (uint32_t entry = 0; entry < sGOStorage.GetMaxEntry(); ++entry)
     {
-        GameObjectInfo const* goInfo = sObjectMgr.GetGameObjectInfo(entry);
+        GameObjectInfo const* goInfo = TortoiseBots::GetGameObjectTemplate(entry);
         if (!goInfo || goInfo->type != GAMEOBJECT_TYPE_FISHINGHOLE || !goInfo->GetLootId())
             continue;
         uint32_t reqSkill = 0;

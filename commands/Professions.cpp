@@ -26,7 +26,11 @@
 // pi-lens-ignore: clang:pp_file_not_found
 #include "Mail/Mail.h"
 // pi-lens-ignore: clang:pp_file_not_found
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+#include "Chat/MasterPlayer.h"
+#else
 #include "MapNodes/MasterPlayer.h"
+#endif
 // pi-lens-ignore: clang:pp_file_not_found
 #include "playerbot/PlayerbotAI.h"
 
@@ -104,9 +108,9 @@ uint32_t SnapshotMailItems(Player* bot, uint32_t itemId)
             continue;
         for (MailItemInfoVec::const_iterator itemItr = mail->items.begin(); itemItr != mail->items.end();
             ++itemItr)
-            if (itemItr->item_template == itemId)
+            if (BotMailItemTemplate(*itemItr) == itemId)
             {
-                Item* mailItem = master->GetMItem(itemItr->item_guid);
+                Item* mailItem = master->GetMItem(BotMailItemGuid(*itemItr));
                 count += mailItem ? mailItem->GetCount() : 1;
             }
     }

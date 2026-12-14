@@ -60,7 +60,7 @@ GameObject* GuildCraftOrderAction::FindFocusObject(uint32 focusId, float range)
         if (!go || !sServerFacade.isSpawned(go))
             continue;
 
-        GameObjectInfo const* info = sObjectMgr.GetGameObjectInfo(go->GetEntry());
+        GameObjectInfo const* info = TortoiseBots::GetGameObjectTemplate(go->GetEntry());
         if (!info || info->type != GAMEOBJECT_TYPE_SPELL_FOCUS || info->spellFocus.focusId != focusId)
             continue;
 

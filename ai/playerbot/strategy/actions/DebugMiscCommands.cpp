@@ -666,8 +666,10 @@ bool DebugAction::HandleNPC(Event& event, Player* requester, const std::string& 
         ai->TellPlayerNoFacing(requester, "UNIT_NPC_FLAG_STABLEMASTER");
     if (guidP.HasNpcFlag(UNIT_NPC_FLAG_REPAIR))
         ai->TellPlayerNoFacing(requester, "UNIT_NPC_FLAG_REPAIR");
+#ifndef TORTOISEBOTS_VMANGOS_HOST
     if (guidP.HasNpcFlag(UNIT_NPC_FLAG_OUTDOORPVP))
         ai->TellPlayerNoFacing(requester, "UNIT_NPC_FLAG_OUTDOORPVP");
+#endif
 
 
     std::ostringstream out2;

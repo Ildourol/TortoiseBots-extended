@@ -36,7 +36,7 @@
 // pi-lens-ignore: clang:pp_file_not_found
 #include "Database/DatabaseEnv.h"
 // pi-lens-ignore: clang:pp_file_not_found
-#include "Chat/ChannelMgr.h"
+#include "host/BotChannel.h"
 // pi-lens-ignore: clang:pp_file_not_found
 #include "Chat/Chat.h"
 #include "Database/DBCStores.h"
@@ -164,11 +164,12 @@ uint32 BotLfgService::LoadPlans()
             AreaTriggerEntry const* entry = sAreaTriggerStore.LookupEntry(i);
             if (!entry)
                 continue;
-            MapEntry const* entryMap = sMapStorage.LookupEntry<MapEntry>(entry->mapid);
+            uint32 const entryMapId = BotAreaTriggerMapId(*entry);
+            MapEntry const* entryMap = sMapStorage.LookupEntry<MapEntry>(entryMapId);
             if (!entryMap || entryMap->Instanceable())
                 continue;
             row.entranceKnown = true;
-            row.entranceMap = entry->mapid;
+            row.entranceMap = entryMapId;
             row.entranceX = entry->x;
             row.entranceY = entry->y;
             break;
@@ -931,12 +932,8 @@ void BotLfgService::PostInChannel(BotLfgGroup& group, Player* leader)
 {
     std::string const text = BotLfgAdvert::PostText(group.posts, BotLfgAdvert::DungeonName(group.plan),
         group.openRole, group.minLevel, group.maxLevel);
-    ChannelMgr* mgr = channelMgr(leader->GetTeam());
-    Channel* channel = mgr ? mgr->GetOrCreateChannel(BotLfgAdvert::kChannel) : nullptr;
-    if (!channel)
+    if (!SayInBotChannel(*leader, BotLfgAdvert::kChannel, text))
         return;
-    channel->Join(leader->GetObjectGuid(), "", false);
-    channel->AsyncSay(leader->GetObjectGuid(), text.c_str(), LANG_UNIVERSAL);
     ++group.posts;
     group.lastPostMs = m_nowMs;
     m_channelPostMs[group.team] = m_nowMs;
@@ -1049,7 +1046,7 @@ void BotLfgService::HandleWhisper(LfgWhisper const& whisper)
         WorldPacket invite;
         invite << sender->GetName();
         invite << uint32(0);
-        leader->GetSession()->HandleGroupInviteOpcode(invite);
+        TortoiseBots::HandleBotOpcode(leader->GetSession(), &WorldSession::HandleGroupInviteOpcode, invite);
         Group* pending = sender->GetGroupInvite();
         if (pending && pending->GetId() == group->groupId)
         {

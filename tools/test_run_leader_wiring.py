@@ -700,7 +700,7 @@ class RunLeaderWiringTest(unittest.TestCase):
         self.assertIn("run.lootFfaLive = false;", restore)
         self.assertIn("group->IsLeader(lead->GetObjectGuid())", restore)
         self.assertIn("static_cast<int>(group->GetLootMethod()) != RemoteCommander::kLootFfa", restore)
-        self.assertIn("HandleLootMethodOpcode(packet)", restore)
+        self.assertIn("&WorldSession::HandleLootMethodOpcode", restore)
         # Every way a run stops being a running one restores: pause / stop / time limit (ReleaseRunHold),
         # an unbind (ReleaseBinding), the key switched off.
         hold = body(COMMANDS, "void ReleaseRunHold(", "\n    if (slot.heldRaw.empty()")

@@ -104,9 +104,9 @@ class BotAreaTriggerWiringTest(unittest.TestCase):
     def test_index_filter_uses_every_exclusion(self):
         fn = body(MGR, "BotAreaTriggerIndex const& GetIndex()", "\n    }\n}\n")
         # Every scripted dungeon trigger is indexed with its listed flag; the per-check arming decides.
-        self.assertIn("IsBotIndexableAreaTrigger(sScriptMgr.GetAreaTriggerScriptId(at.id) != 0,", fn)
+        self.assertIn("IsBotIndexableAreaTrigger(TortoiseBots::HasAreaTriggerScript(at.id),", fn)
         self.assertIn("shape.listed = IsListedAreaTrigger(sPlayerbotAIConfig.botAreaTriggerIds, at.id);", fn)
-        self.assertIn("sScriptMgr.GetAreaTriggerScriptId(at.id) != 0", fn)
+        self.assertIn("TortoiseBots::HasAreaTriggerScript(at.id)", fn)
         self.assertIn("map && map->IsNonRaidDungeon()", fn)
         self.assertNotIn("map->IsDungeon()", fn)
         self.assertIn("sObjectMgr.GetAreaTriggerTeleport(at.id) != nullptr", fn)

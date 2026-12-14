@@ -970,7 +970,11 @@ uint32 HealPartyMemberAction::DownrankSpellId(Unit* target)
                 continue;
             // Same estimate shape as the server's EffectHeal:
             // base incl. level scaling, then the +healing bonus.
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            int32 base = info->CalculateSimpleValue(SpellEffectIndex(effect));
+#else
             int32 base = bot->CalculateSpellDamage(target, info, SpellEffectIndex(effect), nullptr);
+#endif
             if (base <= 0)
                 continue;
             heal += bot->SpellHealingBonusDone(target, info, SpellEffectIndex(effect), base, HEAL);
@@ -1002,10 +1006,10 @@ uint32 HealPartyMemberAction::DownrankSpellId(Unit* target)
         ? float(AI_VALUE2(uint32, "incoming damage", GetTargetName())) * 100.0f / float(maxHealth)
         : 0.0f;
     HealDownrankState const state{missing,
-        healthPct > 100.0f ? 100 : (std::uint8_t)healthPct,
+        healthPct > 100.0f ? (std::uint8_t)100 : (std::uint8_t)healthPct,
         (std::uint8_t)sPlayerbotAIConfig.lowHealth,
         (std::uint8_t)sPlayerbotAIConfig.criticalHealth,
-        incomingPct > 100.0f ? 100 : (std::uint8_t)incomingPct};
+        incomingPct > 100.0f ? (std::uint8_t)100 : (std::uint8_t)incomingPct};
     return PickHealRank(ranks, state);
 }
 
@@ -1291,7 +1295,11 @@ bool CastItemTargetAction::IsTargetValid(Unit* target)
             {
                 for (uint8 i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)
                 {
-                    if (proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_USE || proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_NO_DELAY_USE)
+                    if (proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+                        || proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+                        )
                     {
                         if (proto->Spells[i].SpellId > 0 && ai->HasAura(proto->Spells[i].SpellId, target))
                         {
@@ -1367,7 +1375,11 @@ bool CastItemTargetAction::isPossible()
             continue;
 
         // wrong triggering type
-        if (spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_USE && spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE)
+        if (spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+            && spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+            )
             continue;
 
         SpellEntry const* spellInfo = sSpellTemplate.LookupEntry<SpellEntry>(spellData.SpellId);
@@ -1424,7 +1436,11 @@ bool CastItemTargetAction::Execute(Event& event)
             continue;
 
         // wrong triggering type
-        if (spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_USE && spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE)
+        if (spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+            && spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+            )
             continue;
 
         SpellEntry const* spellInfo = sSpellTemplate.LookupEntry<SpellEntry>(spellData.SpellId);

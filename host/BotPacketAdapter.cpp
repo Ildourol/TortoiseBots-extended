@@ -491,7 +491,8 @@ void BotPacketAdapter::MaybeSendMimicSummary(Player* master, WorldPacket const& 
         return;
 
     ItemPrototype const* proto = masterItem->GetProto();
-    std::string what = proto->Name1.empty() ? "consumables" : proto->Name1;
+    char const* rawName = BotItemNameCStr(proto);
+    std::string what = (rawName && *rawName) ? rawName : "consumables";
     std::ostringstream out;
     out << "[Raid Mimic]: " << mimicCount << " bots mimicked " << what << " with role equivalents";
     relayAi->TellPlayerNoFacing(master, out.str());

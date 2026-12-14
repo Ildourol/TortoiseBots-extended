@@ -18,7 +18,11 @@
 // pi-lens-ignore: clang:pp_file_not_found
 #include "Guild/GuildMgr.h"
 // pi-lens-ignore: clang:pp_file_not_found
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+#include "Guild/GuildBank.h"
+#else
 #include "GuildBank/GuildBank.h"
+#endif
 // pi-lens-ignore: clang:pp_file_not_found
 #include "Database/DatabaseEnv.h"
 // pi-lens-ignore: clang:pp_file_not_found
@@ -44,6 +48,15 @@ namespace GuildOrders
 namespace
 {
 
+GuildBank* GetDeliveryBank(Guild* guild, Player* bot)
+{
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    return bot->IsHardcore() && !bot->IsHC60() ? nullptr : guild->GetBank(bot->IsHC60());
+#else
+    return guild->_Bank;
+#endif
+}
+
 // Entries the core accepts as guild bankers outright; anything else must
 // carry the guild-banker gossip option (same list as the bank itself).
 bool IsGuildBankerEntry(uint32_t entry)
@@ -65,6 +78,10 @@ bool IsGuildBankerEntry(uint32_t entry)
 
 bool HasGuildBankerGossip(Creature* banker)
 {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    (void)banker;
+    return false;
+#else
     if (!banker || !banker->HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP))
         return false;
     GossipMenuItemsMapBounds menuItems =
@@ -79,6 +96,7 @@ bool HasGuildBankerGossip(Creature* banker)
             return true;
     }
     return false;
+#endif
 }
 
 bool IsGuildBanker(Creature* creature)
@@ -200,7 +218,7 @@ Item* SmallestStack(Player* bot, uint32_t itemId)
 uint32_t DepositPass(Player* bot, Guild* guild, Unit* banker, uint32_t itemId,
                      uint32_t delivered, uint32_t amount)
 {
-    if (!bot || !guild || !guild->_Bank || !banker)
+    if (!bot || !guild || !GetDeliveryBank(guild, bot) || !banker)
         return 0;
     ObjectGuid oldSelection = bot->GetSelectionGuid();
     bot->SetSelectionGuid(banker->getObjectGuid());
@@ -217,7 +235,7 @@ uint32_t DepositPass(Player* bot, Guild* guild, Unit* banker, uint32_t itemId,
         std::ostringstream msg;
         msg << "DepositItem:" << uint32_t(bag) << ':' << uint32_t(slot) << ':'
             << uint32_t(DeliveryTabAt(tab)) << ":0:" << stack->GetCount();
-        guild->_Bank->HandleAddonMessages(msg.str(), bot);
+        GetDeliveryBank(guild, bot)->HandleAddonMessages(msg.str(), bot);
         uint32_t after = bot->GetItemCount(itemId);
         if (after < before)
             moved += before - after;
@@ -755,7 +773,7 @@ private:
         ::PlayerbotAI* ai = ::PlayerbotAIStorage::Instance().GetAI(bot);
         Unit* banker = FindNearbyGuildBanker(bot, ai);
         Guild* guild = sGuildMgr.GetGuildById(order->guildId);
-        if (!banker || !guild || !guild->_Bank)
+        if (!banker || !guild || !GetDeliveryBank(guild, bot))
             return;
 
         ObjectGuid oldSelection = bot->GetSelectionGuid();
@@ -778,7 +796,7 @@ private:
             }
             std::ostringstream message;
             message << "WithdrawMoney:" << take;
-            guild->_Bank->HandleAddonMessages(message.str(), bot);
+            GetDeliveryBank(guild, bot)->HandleAddonMessages(message.str(), bot);
             uint32_t after = bot->GetMoney();
             if (after > before)
             {
@@ -841,7 +859,7 @@ private:
                 message << "WithdrawItem:" << row.tab << ':' << row.slot << ':' << uint32_t(playerBag) << ':'
                         << uint32_t(playerSlot) << ':' << count;
                 withdrawAttempted = true;
-                guild->_Bank->HandleAddonMessages(message.str(), bot);
+                GetDeliveryBank(guild, bot)->HandleAddonMessages(message.str(), bot);
                 uint32_t after = bot->GetItemCount(order->supplyItemId);
                 if (after <= before)
                     continue;
@@ -901,7 +919,7 @@ private:
         ::PlayerbotAI* ai = ::PlayerbotAIStorage::Instance().GetAI(bot);
         Unit* banker = FindNearbyGuildBanker(bot, ai);
         Guild* guild = sGuildMgr.GetGuildById(order->guildId);
-        if (!banker || !guild || !guild->_Bank)
+        if (!banker || !guild || !GetDeliveryBank(guild, bot))
             return;
         // Repay what the bot holds, capped by what it carries: repairs may
         // have eaten copper after the withdraw, and the rest stays owed
@@ -918,7 +936,7 @@ private:
         uint32_t before = bot->GetMoney();
         std::ostringstream message;
         message << "DepositMoney:" << repay;
-        guild->_Bank->HandleAddonMessages(message.str(), bot);
+        GetDeliveryBank(guild, bot)->HandleAddonMessages(message.str(), bot);
         uint32_t after = bot->GetMoney();
         bot->SetSelectionGuid(oldSelection);
         if (after < before)
@@ -949,7 +967,7 @@ public:
             uint32_t before = m_bot->GetMoney();
             std::ostringstream message;
             message << "DepositMoney:" << gold;
-            m_guild->_Bank->HandleAddonMessages(message.str(), m_bot);
+            GetDeliveryBank(m_guild, m_bot)->HandleAddonMessages(message.str(), m_bot);
             uint32_t after = m_bot->GetMoney();
             if (after < before)
                 moved.gold = before - after;
@@ -998,7 +1016,7 @@ private:
         uint32_t const guildId = bot->GetGuildId();
         Guild* guild = guildId ? sGuildMgr.GetGuildById(guildId) : nullptr;
         Unit* banker = nullptr;
-        if (guild && guild->_Bank && bot->IsAlive() && !bot->IsInCombat())
+        if (guild && GetDeliveryBank(guild, bot) && bot->IsAlive() && !bot->IsInCombat())
             banker = FindNearbyGuildBanker(bot, ::PlayerbotAIStorage::Instance().GetAI(bot));
 
         bool const atBank = banker != nullptr;

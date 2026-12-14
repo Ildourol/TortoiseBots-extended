@@ -585,7 +585,7 @@ bool SelectNewTargetAction::Execute(Event& event)
                 data << petGuid;
                 data << command;
                 data << targetGuid;
-                bot->GetSession()->HandlePetAction(data);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetAction, data);
             }
         }
     }

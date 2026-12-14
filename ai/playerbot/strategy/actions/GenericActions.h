@@ -101,7 +101,7 @@ namespace ai
                 {
                     WorldPacket data(CMSG_GAMEOBJ_USE);
                     data << go->getObjectGuid();
-                    bot->GetSession()->HandleGameObjectUseOpcode(data);
+                    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGameObjectUseOpcode, data);
                     return true;
                 }
                 else

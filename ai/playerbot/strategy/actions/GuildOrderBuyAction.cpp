@@ -267,7 +267,7 @@ uint32_t RelistSurplus(PlayerbotAI* ai, Player* bot, Unit* auctioneer, uint32_t 
         uint16_t const src = stack->GetPos();
         WorldPacket split(CMSG_SPLIT_ITEM, 5);
         split << uint8_t(src >> 8) << uint8_t(src & 0xFF) << dstBag << dstSlot << uint8_t(postCount);
-        bot->GetSession()->HandleSplitItemOpcode(split);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleSplitItemOpcode, split);
         stack = bot->GetItemByPos(dstBag, dstSlot);
         if (!stack || stack->GetEntry() != itemId || stack->GetCount() != postCount)
             return 0;
@@ -288,7 +288,7 @@ uint32_t RelistSurplus(PlayerbotAI* ai, Player* bot, Unit* auctioneer, uint32_t 
     WorldPacket packet(CMSG_AUCTION_SELL_ITEM, 8 + 8 + 4 + 4 + 4);
     packet << auctioneer->getObjectGuid() << itemGuid;
     packet << bid << buyout << kRelistDurationMinutes;
-    bot->GetSession()->HandleAuctionSellItem(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAuctionSellItem, packet);
     if (bot->GetItemByGuid(itemGuid))
         return 0;
 
@@ -476,7 +476,7 @@ bool GuildOrderBuyAction::Execute(Event& event)
 
     WorldPacket packet(CMSG_AUCTION_PLACE_BID, 8 + 4 + 4);
     packet << auctioneer->GetObjectGuid() << best.auctionId << best.buyout;
-    bot->GetSession()->HandleAuctionPlaceBid(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAuctionPlaceBid, packet);
     bool bought = auctionHouse->GetAuction(best.auctionId) == nullptr &&
         sAuctionMgr.GetAItem(best.itemGuid) == nullptr;
     ahLock.unlock();

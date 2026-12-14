@@ -474,7 +474,7 @@ void EquipAction::EquipItem(PlayerbotAI* ai, Player* requester, Item* item, bool
         {
             WorldPacket packet(CMSG_AUTOEQUIP_ITEM, 2);
             packet << bagIndex << slot;
-            bot->GetSession()->HandleAutoEquipItemOpcode(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAutoEquipItemOpcode, packet);
         }
 
         // A hunter swapping bow<->gun keeps the stale ammo id: after the

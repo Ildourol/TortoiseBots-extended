@@ -256,10 +256,18 @@ void HireLifecycle::KeepInstanceAfterPartyMove(Player* bot)
     {
         case PartyMoveInstance::BindParty:
             party->BindToInstance(state, false);
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            bot->m_instanceValid = true;
+#else
             bot->m_InstanceValid = true;
+#endif
             break;
         case PartyMoveInstance::KeepValid:
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            bot->m_instanceValid = true;
+#else
             bot->m_InstanceValid = true;
+#endif
             break;
         case PartyMoveInstance::Nothing:
             break;
@@ -468,7 +476,7 @@ void HireLifecycle::LeaveBattlegroundQueue(Player* bot)
             continue;
         WorldPacket packet(CMSG_BATTLEFIELD_PORT, 8);
         packet << mapId << uint8(0);
-        bot->GetSession()->HandleBattleFieldPortOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleBattleFieldPortOpcode, packet);
     }
 }
 
@@ -723,7 +731,7 @@ void HireLifecycle::Reunite(HiredRecord& record, Player* master)
         auto* previousInvite = bot->GetGroupInvite();
         WorldPacket packet;
         packet << bot->GetName() << uint32(0);
-        master->GetSession()->HandleGroupInviteOpcode(packet);
+        TortoiseBots::HandleBotOpcode(master->GetSession(), &WorldSession::HandleGroupInviteOpcode, packet);
         if (bot->GetGroupInvite() != previousInvite)
         {
             if (PlayerbotAI* ai = PlayerbotAIStorage::Instance().GetAI(bot))

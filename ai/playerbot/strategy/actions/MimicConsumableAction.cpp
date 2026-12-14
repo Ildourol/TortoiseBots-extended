@@ -227,8 +227,11 @@ static bool HasUseSpell(ItemPrototype const* proto)
         uint32_t spellId = proto->Spells[i].SpellId;
         if (!spellId)
             continue;
-        if (proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_USE &&
-            proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE)
+        if (proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+            && proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+            )
             continue;
         if (sSpellTemplate.LookupEntry<SpellEntry>(spellId))
             return true;
@@ -253,8 +256,11 @@ bool MimicConsumableAction::CastMimicItem(uint32_t botItemId, bool withEatEmote)
         uint32_t spellId = proto->Spells[i].SpellId;
         if (!spellId)
             continue;
-        if (proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_USE &&
-            proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE)
+        if (proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+            && proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+            )
             continue;
         SpellEntry const* spellInfo = sSpellTemplate.LookupEntry<SpellEntry>(spellId);
         if (!spellInfo)
@@ -351,7 +357,7 @@ bool MimicConsumableAction::Execute(Event& event)
                     return false;
                 if (!ApplyWeaponImbue(resolution.singleItemId))
                     return false;
-                Feedback(stoneProto->Name1.c_str(), silent);
+                Feedback(BotItemNameCStr(stoneProto), silent);
                 return true;
             }
             // Level 20+: poisons through the existing upkeep actions
@@ -372,12 +378,12 @@ bool MimicConsumableAction::Execute(Event& event)
         {
             if (!CastMimicItem(resolution.singleItemId, false))
                 return false;
-            Feedback(stoneProto->Name1.c_str(), silent);
+            Feedback(BotItemNameCStr(stoneProto), silent);
             return true;
         }
         if (!ApplyWeaponImbue(resolution.singleItemId))
             return false;
-        Feedback(stoneProto->Name1.c_str(), silent);
+        Feedback(BotItemNameCStr(stoneProto), silent);
         return true;
     }
 
@@ -395,6 +401,6 @@ bool MimicConsumableAction::Execute(Event& event)
         return false;
 
     ItemPrototype const* botProto = sObjectMgr.GetItemPrototype(botItemId);
-    Feedback(botProto ? botProto->Name1.c_str() : nullptr, silent);
+    Feedback(botProto ? BotItemNameCStr(botProto) : nullptr, silent);
     return true;
 }

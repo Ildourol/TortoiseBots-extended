@@ -46,7 +46,7 @@ bool TradeAction::Execute(Event& event)
         {
             WorldPacket packet(CMSG_INITIATE_TRADE);
             packet << player->getObjectGuid();
-            bot->GetSession()->HandleInitiateTradeOpcode(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleInitiateTradeOpcode, packet);
             return true;
         }
         else if (player->GetTrader() != bot)
@@ -60,7 +60,7 @@ bool TradeAction::Execute(Event& event)
     {
         WorldPacket packet(CMSG_SET_TRADE_GOLD, 4);
         packet << copper;
-        bot->GetSession()->HandleSetTradeGoldOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleSetTradeGoldOpcode, packet);
     }
 
     size_t pos = text.rfind(" ");
@@ -112,7 +112,7 @@ bool TradeAction::TradeItem(const Item& item, int8 slot)
 
                 WorldPacket packet(CMSG_CLEAR_TRADE_ITEM, 1);
                 packet << (uint8) tradeSlot;
-                bot->GetSession()->HandleClearTradeItemOpcode(packet);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleClearTradeItemOpcode, packet);
                 pTrade->SetItem(TradeSlots(i), NULL);
                 return true;
             }
@@ -132,6 +132,6 @@ bool TradeAction::TradeItem(const Item& item, int8 slot)
     WorldPacket packet(CMSG_SET_TRADE_ITEM, 3);
     packet << (uint8) tradeSlot << (uint8) item.GetBagSlot()
         << (uint8) item.GetSlot();
-    bot->GetSession()->HandleSetTradeItemOpcode(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleSetTradeItemOpcode, packet);
     return true;
 }

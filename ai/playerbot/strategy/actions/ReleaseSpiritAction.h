@@ -46,7 +46,7 @@ namespace ai
 
             WorldPacket packet(CMSG_REPOP_REQUEST);
             packet << uint8(0);
-            bot->GetSession()->HandleRepopRequestOpcode(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleRepopRequestOpcode, packet);
 
             // add waiting for ress aura
             if (bot->InBattleGround() && !ai->HasAura(2584, bot))
@@ -112,7 +112,7 @@ namespace ai
 
             WorldPacket packet(CMSG_REPOP_REQUEST);
             packet << uint8(0);
-            bot->GetSession()->HandleRepopRequestOpcode(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleRepopRequestOpcode, packet);
 
             // add waiting for ress aura
             if (bot->InBattleGround() && !ai->HasAura(2584, bot))
@@ -336,7 +336,7 @@ namespace ai
         bool Execute(Event& event) override
         {
             WorldPacket packet(CMSG_SELF_RES);
-            bot->GetSession()->HandleSelfResOpcode(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleSelfResOpcode, packet);
             return true;
         }
 

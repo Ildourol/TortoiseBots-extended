@@ -108,16 +108,17 @@ static bool FindEntranceTriggerByRules(uint32 corpseMapId, WorldPosition const& 
         if (at->destination.mapId != corpseMapId)
             continue;
 
-        MapEntry const* sourceMap = sMapStorage.LookupEntry<MapEntry>(atEntry->mapid);
-        bool const onGhostMap = atEntry->mapid == rules.ghostMap;
+        uint32 const atMapId = BotAreaTriggerMapId(*atEntry);
+        MapEntry const* sourceMap = sMapStorage.LookupEntry<MapEntry>(atMapId);
+        bool const onGhostMap = atMapId == rules.ghostMap;
         CorpseEntranceCandidate c;
         c.triggerId = i;
-        c.sourceMap = atEntry->mapid;
+        c.sourceMap = atMapId;
         c.sourceInstanceable = !sourceMap || sourceMap->Instanceable(); // unknown map: never a door
         c.destX = at->destination.x;
         c.destY = at->destination.y;
         c.destZ = at->destination.z;
-        c.ghostSqYd = onGhostMap ? botPos.sqDistance2d(WorldPosition(atEntry->mapid, atEntry->x, atEntry->y, atEntry->z)) : -1.0f;
+        c.ghostSqYd = onGhostMap ? botPos.sqDistance2d(WorldPosition(atMapId, atEntry->x, atEntry->y, atEntry->z)) : -1.0f;
         candidates.push_back(c);
         doors.emplace_back(atEntry, at);
     }
@@ -256,7 +257,7 @@ bool ReviveFromCorpseAction::Execute(Event& event)
     ai->StopMoving();
     WorldPacket packet(CMSG_RECLAIM_CORPSE);
     packet << bot->getObjectGuid();
-    bot->GetSession()->HandleReclaimCorpseOpcode(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleReclaimCorpseOpcode, packet);
 
     if (!sServerFacade.IsAlive(bot))
     {
@@ -398,7 +399,7 @@ bool FindCorpseAction::Execute(Event& event)
 
             // 2. Near entrance portal: step into instance
             float triggerRadius = std::max(5.0f, entranceTrigger->radius);
-            WorldPosition portalPos(entranceTrigger->mapid, entranceTrigger->x, entranceTrigger->y, entranceTrigger->z);
+            WorldPosition portalPos(BotAreaTriggerMapId(*entranceTrigger), entranceTrigger->x, entranceTrigger->y, entranceTrigger->z);
             float distToPortal = botPos.fDist(portalPos);
             if (distToPortal <= triggerRadius + 2.0f)
             {

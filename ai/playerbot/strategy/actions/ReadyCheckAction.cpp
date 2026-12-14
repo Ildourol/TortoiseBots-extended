@@ -253,7 +253,7 @@ void ReadyCheckAction::SendReadyConfirm()
 {
     WorldPacket packet(MSG_RAID_READY_CHECK);
     packet << uint8(1);
-    bot->GetSession()->HandleRaidReadyCheckOpcode(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleRaidReadyCheckOpcode, packet);
 }
 
 bool FinishReadyCheckAction::Execute(Event& event)

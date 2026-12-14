@@ -1004,11 +1004,11 @@ bool GuildDisenchantServiceAction::Execute(Event& event)
                         continue;
                     WorldPacket packet(CMSG_AUTOSTORE_LOOT_ITEM, 1);
                     packet << i;
-                    bot->GetSession()->HandleAutostoreLootItemOpcode(packet);
+                    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAutostoreLootItemOpcode, packet);
                 }
                 WorldPacket release(CMSG_LOOT_RELEASE, 8);
                 release << lootGuid;
-                bot->GetSession()->HandleLootReleaseOpcode(release);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLootReleaseOpcode, release);
             }
             // The bot's own loot handling may have emptied the window first:
             // the results are what the bags gained since the cast either way.
@@ -1150,7 +1150,7 @@ bool GuildDisenchantServiceAction::Execute(Event& event)
     cast << uint32(13262);
     cast << uint16(TARGET_FLAG_ITEM);
     cast << item->GetObjectGuid().WriteAsPacked();
-    bot->GetSession()->HandleCastSpellOpcode(cast);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleCastSpellOpcode, cast);
     bool didCast = bot->IsNonMeleeSpellCasted(false);
     // Hold the bot still for the cast: the next action would walk off and
     // interrupt it.

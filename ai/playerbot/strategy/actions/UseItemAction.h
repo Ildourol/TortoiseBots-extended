@@ -141,7 +141,11 @@ namespace ai
                         if (spellData.SpellId)
                         {
                             // wrong triggering type
-                            if (spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_USE && spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE)
+                            if (spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+                                && spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+                                )
                             {
                                 continue;
                             }
@@ -150,7 +154,11 @@ namespace ai
                             if (spellInfo)
                             {
                                 bot->RemoveSpellCooldown(spellInfo->Id, false);
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                                bot->AddCooldown(spellInfo, proto);
+#else
                                 bot->AddSpellAndCategoryCooldowns(spellInfo, proto->ItemId);
+#endif
                                 break;
                             }
                         }
@@ -252,7 +260,11 @@ namespace ai
                         if (spellData.SpellId)
                         {
                             // wrong triggering type
-                            if (spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_USE && spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE)
+                            if (spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+                                && spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+                                )
                             {
                                 continue;
                             }
@@ -261,7 +273,11 @@ namespace ai
                             if (spellInfo)
                             {
                                 bot->RemoveSpellCooldown(spellInfo->Id, false);
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                                bot->AddCooldown(spellInfo, proto);
+#else
                                 bot->AddSpellAndCategoryCooldowns(spellInfo, proto->ItemId);
+#endif
                                 break;
                             }
                         }
@@ -732,7 +748,9 @@ namespace ai
                     return true;
                 }
 
+#ifndef TORTOISEBOTS_VMANGOS_HOST
                 bot->ClearUnitState(UNIT_STAT_CHASE);
+#endif
                 bot->ClearUnitState(UNIT_STAT_FOLLOW);
 
                 if (ai->GetBot()->GetMotionMaster()->GetCurrentMovementGeneratorType() == FOLLOW_MOTION_TYPE)
@@ -835,7 +853,9 @@ namespace ai
                     return true;
                 }
 
+#ifndef TORTOISEBOTS_VMANGOS_HOST
                 bot->ClearUnitState(UNIT_STAT_CHASE);
+#endif
                 bot->ClearUnitState(UNIT_STAT_FOLLOW);
 
                 if (ai->GetBot()->GetMotionMaster()->GetCurrentMovementGeneratorType() == FOLLOW_MOTION_TYPE)

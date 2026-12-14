@@ -39,7 +39,7 @@ namespace ai
         CreatureInfo const* GetCreatureTemplate() const { return IsCreature() ? sObjectMgr.GetCreatureTemplate(GetEntry()) : nullptr; };
 
         GameObjectData const* GetGameObjectData() const { return IsGameObject() ? sObjectMgr.GetGOData(GetCounter()) : nullptr; }
-        GameObjectInfo const* GetGameObjectInfo() const { return IsGameObject() ? sObjectMgr.GetGameObjectInfo(GetEntry()) : nullptr; };
+        GameObjectInfo const* GetGameObjectInfo() const { return IsGameObject() ? TortoiseBots::GetGameObjectTemplate(GetEntry()) : nullptr; };
 
         WorldObject* GetWorldObject(uint32 m_instanceId) const { return getMap(m_instanceId) ? getMap(m_instanceId)->GetWorldObject(*this) : nullptr; }
         Creature* GetCreature(uint32 instanceId) const;

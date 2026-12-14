@@ -2,10 +2,9 @@
 
 #include "playerbot/strategy/Multiplier.h"
 
-class Action;
-
 namespace ai
 {
+    class Action;
     // Garr AoE-off (mod-playerbots parity): while Garr lives, DPS-bot
     // AoE actions are vetoed so Firesworn adds are not splashed.
     class GarrAoeOffMultiplier : public Multiplier

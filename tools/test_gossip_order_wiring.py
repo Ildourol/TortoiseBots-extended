@@ -74,7 +74,7 @@ def squash(text):
 class GossipOrderWiringTest(unittest.TestCase):
     def test_gossip_packets_are_sent_in_one_place(self):
         act = function(COMMANDS, "ActStart BeginGossipAct(")
-        for call in ("HandleGossipHelloOpcode(", "HandleGossipSelectOptionOpcode(", "PlayerTalkClass->ClearMenus("):
+        for call in ("&WorldSession::HandleGossipHelloOpcode", "&WorldSession::HandleGossipSelectOptionOpcode", "PlayerTalkClass->ClearMenus("):
             self.assertEqual(COMMANDS.count(call), 1, call)
             self.assertEqual(act.count(call), 1, call)
         # BeginGossipAct runs only as the act of a gossip task: its definition and one call.
@@ -89,7 +89,7 @@ class GossipOrderWiringTest(unittest.TestCase):
             r"^if \(npc && !BotMayGossipWith\(bot, npc->GetEntry\(\)\)\) return RefuseAct\(task, ActStart::Failed, GossipOrder::kCodeNotAllowed,")
         # The gate is the first statement after the npc is read; the hello comes after it.
         self.assertEqual(squash(act[:start]), "{ Creature* npc = target.creature;")
-        self.assertLess(start, act.index("HandleGossipHelloOpcode("))
+        self.assertLess(start, act.index("&WorldSession::HandleGossipHelloOpcode"))
 
     def test_order_refuses_unlisted_npc_before_search_and_walk(self):
         order = function(COMMANDS, "static bool CommanderGossip(")

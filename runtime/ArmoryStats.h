@@ -65,8 +65,13 @@ inline Stats ReadStats(Player* bot)
     for (int school = SPELL_SCHOOL_HOLY; school < MAX_SPELL_SCHOOL; ++school)
         spellCrit = std::max(spellCrit, bot->GetSpellCritPercent(SpellSchools(school)));
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    stats.meleeHit = float(bot->GetTotalAuraModifier(SPELL_AURA_MOD_HIT_CHANCE));
+    stats.rangedHit = stats.meleeHit;
+#else
     stats.meleeHit = bot->m_modMeleeHitChance;
     stats.rangedHit = bot->m_modRangedHitChance;
+#endif
     stats.spellHit = bot->m_modSpellHitChance;
     stats.defense = bot->GetDefenseSkillValue();
     stats.fireResist = bot->GetResistance(SPELL_SCHOOL_FIRE);

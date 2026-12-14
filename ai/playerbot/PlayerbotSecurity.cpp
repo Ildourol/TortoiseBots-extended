@@ -84,6 +84,7 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
             }
         }
 
+#ifndef TORTOISEBOTS_VMANGOS_HOST
         if (sLFGMgr.IsPlayerInQueue(bot->getObjectGuid()))
         {
             if (!bot->GetGuildId() || bot->GetGuildId() != from->GetGuildId())
@@ -92,6 +93,7 @@ PlayerbotSecurityLevel PlayerbotSecurity::LevelFor(Player* from, DenyReason* rea
                 return PlayerbotSecurityLevel::PLAYERBOT_SECURITY_TALK;
             }
         }
+#endif
 
         /*if (sServerFacade.UnitIsDead(bot))
         {

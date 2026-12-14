@@ -39,18 +39,23 @@ namespace
         if (proto->AllowableClass && (proto->AllowableClass & (1u << (clazz - 1))) == 0)
             return false;
 
-        return proto->Name1.find("(Test)") == std::string::npos &&
-            proto->Name1.find("(TEST)") == std::string::npos &&
-            proto->Name1.find("(test)") == std::string::npos &&
-            proto->Name1.find("Test") == std::string::npos &&
-            proto->Name1.find("TEST") == std::string::npos &&
-            proto->Name1.find("Deprecated") == std::string::npos &&
-            proto->Name1.find("Unused") == std::string::npos &&
-            proto->Name1.find("Monster ") == std::string::npos &&
-            proto->Name1.find("[PH]") == std::string::npos &&
-            proto->Name1.find("(OLD)") == std::string::npos &&
-            proto->Name1.find("zzz") == std::string::npos &&
-            proto->Name1.find("ZZZ") == std::string::npos;
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        std::string_view itemName(proto->Name1 ? proto->Name1 : "");
+#else
+        std::string const& itemName = proto->Name1;
+#endif
+        return itemName.find("(Test)") == std::string::npos &&
+            itemName.find("(TEST)") == std::string::npos &&
+            itemName.find("(test)") == std::string::npos &&
+            itemName.find("Test") == std::string::npos &&
+            itemName.find("TEST") == std::string::npos &&
+            itemName.find("Deprecated") == std::string::npos &&
+            itemName.find("Unused") == std::string::npos &&
+            itemName.find("Monster ") == std::string::npos &&
+            itemName.find("[PH]") == std::string::npos &&
+            itemName.find("(OLD)") == std::string::npos &&
+            itemName.find("zzz") == std::string::npos &&
+            itemName.find("ZZZ") == std::string::npos;
     }
 }
 
@@ -1039,7 +1044,7 @@ void RandomItemMgr::BuildItemInfoCache()
         // wearing a copy scores it 0, so autogear replaces it with the real
         // item. The walk is ascending, so the lowest-id instance (the real
         // item) wins and stays eligible.
-        gearDuplicateItems.Add(proto->ItemId, proto->Name1.c_str());
+        gearDuplicateItems.Add(proto->ItemId, BotItemNameCStr(proto));
         if (gearDuplicateItems.IsDuplicate(proto->ItemId))
             continue;
 
@@ -2750,7 +2755,7 @@ void RandomItemMgr::BuildKnownSourceIndex()
 
     for (uint32 entry = 0; entry < sGOStorage.GetMaxEntry(); ++entry)
     {
-        GameObjectInfo const* goInfo = sObjectMgr.GetGameObjectInfo(entry);
+        GameObjectInfo const* goInfo = TortoiseBots::GetGameObjectTemplate(entry);
         if (!goInfo)
             continue;
         ObjectGuid guid(HIGHGUID_GAMEOBJECT, entry, uint32(1));
@@ -3575,7 +3580,11 @@ bool RandomItemMgr::CanBuyFromVendor(Player *player, uint32 itemId, uint32 creat
                     ReputationRank(pProto->RequiredReputationRank) > player->GetReputationRank(sFactionTemplateStore.LookupEntry(cInfo->faction)->faction))
                     return false;
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                if (crItem->conditionId && !::IsConditionSatisfied(crItem->conditionId, player, player->GetMap(), nullptr, CONDITION_FROM_VENDOR))
+#else
                 if (crItem->conditionId && !sObjectMgr.IsConditionSatisfied(crItem->conditionId, player, player->GetMap(), nullptr, CONDITION_FROM_VENDOR))
+#endif
                     return false;
             }
             return true;

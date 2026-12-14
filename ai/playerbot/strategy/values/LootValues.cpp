@@ -181,7 +181,7 @@ LootTemplateAccess const* DropMapValue::GetLootTemplate(ObjectGuid guid, LootTyp
 	}
 	else if (guid.IsGameObject())
 	{
-		GameObjectInfo const* info = sObjectMgr.GetGameObjectInfo(guid.GetEntry());
+		GameObjectInfo const* info = TortoiseBots::GetGameObjectTemplate(guid.GetEntry());
 
 		if (info && info->GetLootId() != 0)
 		{

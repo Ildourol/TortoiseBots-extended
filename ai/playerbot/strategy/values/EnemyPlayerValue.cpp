@@ -208,12 +208,21 @@ bool HasEnemyPlayersValue::Calculate()
 Unit* EnemyPlayerValue::Calculate()
 {
     // Prioritize the duel opponent
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    if (bot->m_duel && bot->m_duel->opponent) {
+        if (Unit* opp = bot->m_duel->opponent) {
+            if (!sServerFacade.IsFriendlyTo(opp, bot))
+                return opp;
+        }
+    }
+#else
     if (bot->m_duel && !bot->m_duel->opponent.IsEmpty()) {
         if (Unit* opp = ObjectAccessor::GetUnit(*bot, bot->m_duel->opponent)) {
             if (!sServerFacade.IsFriendlyTo(opp, bot))
                 return opp;
         }
     }
+#endif
 
     Unit* bestEnemyPlayer = nullptr;
     std::list<ObjectGuid> enemyPlayers = AI_VALUE(std::list<ObjectGuid>, "enemy player targets");

@@ -12,7 +12,11 @@
 
 class Player;
 class Item;
-class Event;
+
+namespace ai
+{
+    class Event;
+}
 
 class OpenItemAction : public Action
 {

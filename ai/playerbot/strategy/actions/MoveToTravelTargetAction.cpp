@@ -931,7 +931,11 @@ bool MoveToTravelTargetAction::TryMesaLift(WorldPosition const& location, float&
     }
 
     ai->StopMoving();
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    bot->m_movementInfo.SetTransportData(carObject->GetObjectGuid(), 0.0f, 0.0f, 0.0f, bot->GetOrientation());
+#else
     bot->m_movementInfo.SetTransportData(carObject->GetObjectGuid(), 0.0f, 0.0f, 0.0f, bot->GetOrientation(), now);
+#endif
     bot->m_movementInfo.AddMovementFlag(MOVEFLAG_ONTRANSPORT);
     bot->GetMap()->PlayerRelocation(bot, car.x, car.y, car.z + ai::LiftCarOffset(car, now), bot->GetOrientation());
     bot->SendHeartBeat();

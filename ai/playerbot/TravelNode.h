@@ -7,7 +7,9 @@
 #include "Maps/PathFinder.h"
 
 // The Deeprun Tram map: crossed only by riding the train, which bots cannot board.
+#ifndef TORTOISEBOTS_VMANGOS_HOST
 static constexpr uint32 MAP_DEEPRUN_TRAM = 369;
+#endif
 
 class PlayerbotAI;
 // Moves a masterless pool bot stranded on the tram map out through the

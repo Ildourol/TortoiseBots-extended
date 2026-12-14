@@ -18,7 +18,7 @@ namespace ai
             {
                 WorldPacket p(SMSG_GROUP_SET_LEADER, 8);
                 p << passLeaderTo->getObjectGuid();
-                bot->GetSession()->HandleGroupSetLeaderOpcode(p);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGroupSetLeaderOpcode, p);
 
                 if (!message.empty())
                     ai->TellPlayerNoFacing(passLeaderTo, message);

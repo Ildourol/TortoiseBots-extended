@@ -34,7 +34,7 @@ bool ReachAreaTriggerAction::Execute(Event& event)
             TortoiseBots::BotCommands::BoundRunPlanMap(bot)))
         return false; // the bot does not walk to the player's portal
 
-    if (bot->GetMapId() != atEntry->mapid || bot->GetDistance(atEntry->x, atEntry->y, atEntry->z) > sPlayerbotAIConfig.sightDistance)
+    if (bot->GetMapId() != BotAreaTriggerMapId(*atEntry) || bot->GetDistance(atEntry->x, atEntry->y, atEntry->z) > sPlayerbotAIConfig.sightDistance)
     {
         ai->TellError(requester, "I won't follow: too far away");
         return true;
@@ -42,7 +42,7 @@ bool ReachAreaTriggerAction::Execute(Event& event)
 
     // The portal's own walk, checked: with no real navmesh path to it the
     // bot holds instead of cutting through walls (WalkChecked refuses).
-    if (!WalkChecked(WorldPosition(atEntry->mapid, atEntry->x, atEntry->y, atEntry->z)))
+    if (!WalkChecked(WorldPosition(BotAreaTriggerMapId(*atEntry), atEntry->x, atEntry->y, atEntry->z)))
         return false;
     const float distance = bot->GetDistance(atEntry->x, atEntry->y, atEntry->z, SizeFactor::None);
     const float duration = 1000.0f * distance / bot->GetSpeed(MOVE_RUN) + sPlayerbotAIConfig.reactDelay;
@@ -78,7 +78,7 @@ bool AreaTriggerAction::Execute(Event& event)
     WorldPacket p(CMSG_AREATRIGGER);
     p << triggerId;
     p.rpos(0);
-    bot->GetSession()->HandleAreaTriggerOpcode(p);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAreaTriggerOpcode, p);
 
     // A refused teleport (missing item or level) leaves the bot standing in the
     // trigger, and the route planner kept sending it back: the Booty Bay

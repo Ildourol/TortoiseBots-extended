@@ -139,14 +139,14 @@ bool RpgEmoteAction::Execute(Event& event)
         data << type;
         data << 1;
         data << rpg->guidP();
-        bot->GetSession()->HandleTextEmoteOpcode(data);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleTextEmoteOpcode, data);
     }
     else
         type = TalkAction::GetRandomEmote(rpg->guidP().GetUnit(bot->GetInstanceId()));
 
     WorldPacket p1;
     p1 << rpg->guid();
-    bot->GetSession()->HandleGossipHelloOpcode(p1);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGossipHelloOpcode, p1);
 
     bot->HandleEmoteCommand(type);
 
@@ -246,7 +246,11 @@ bool RpgTaxiAction::Execute(Event& event)
     }
     ai::BotInstantFlightFinish(bot, { entry->from, entry->to });
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    sLog.outDetail("Bot #%d <%s> is flying from %s to %s (%zu location available)", bot->GetGUIDLow(), bot->GetName(), nodeFrom->name[LOCALE_enUS].c_str(), nodeTo->name[LOCALE_enUS].c_str(), nodes.size());
+#else
     sLog.outDetail("Bot #%d <%s> is flying from %s to %s (%zu location available)", bot->GetGUIDLow(), bot->GetName(), nodeFrom->name[LOCALE_enUS], nodeTo->name[LOCALE_enUS], nodes.size());
+#endif
     bot->SetMoney(money);
 
     rpg->AfterExecute();
@@ -378,7 +382,7 @@ bool RpgTradeUsefulAction::Execute(Event& event)
     {
         WorldPacket packet(CMSG_INITIATE_TRADE);
         packet << bot->getObjectGuid();
-        player->GetSession()->HandleInitiateTradeOpcode(packet);
+        TortoiseBots::HandleBotOpcode(player->GetSession(), &WorldSession::HandleInitiateTradeOpcode, packet);
     }
 
     if (!IsTradingItem(item->GetEntry()))
@@ -401,7 +405,7 @@ bool RpgTradeUsefulAction::Execute(Event& event)
                 WorldPacket p;
                 uint32 status = TRADE_STATUS_TRADE_ACCEPT;
                 p << status;
-                bot->GetSession()->HandleAcceptTradeOpcode(p);
+                TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAcceptTradeOpcode, p);
             }
         }
         //else
@@ -461,7 +465,7 @@ bool RpgEnchantAction::Execute(Event& event)
             ai->TellDebug(ai->GetMaster(), "open trade window", "debug rpg");
             WorldPacket packet(CMSG_INITIATE_TRADE);
             packet << player->getObjectGuid();
-            bot->GetSession()->HandleInitiateTradeOpcode(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleInitiateTradeOpcode, packet);
         }
 
         if (!player->GetTradeData() || !player->GetTradeData()->HasItem(item->getObjectGuid()))
@@ -492,7 +496,7 @@ bool RpgEnchantAction::Execute(Event& event)
                     WorldPacket p;
                     uint32 status = TRADE_STATUS_TRADE_ACCEPT;
                     p << status;
-                    bot->GetSession()->HandleAcceptTradeOpcode(p);
+                    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAcceptTradeOpcode, p);
                 }
             }
 

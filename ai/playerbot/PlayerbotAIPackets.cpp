@@ -416,7 +416,7 @@ void PlayerbotAI::HandleBotOutgoingPacket(const WorldPacket& packet)
 
         WorldPacket ack(TortoiseBots::SpeedChangeAck::ClientOpcode(move), 8 + 4 + 30 + 4);
         TortoiseBots::SpeedChangeAck::WriteAck(ack, guid.GetRawValue(), counter, bot->m_movementInfo, speed);
-        bot->GetSession()->HandleForceSpeedChangeAckOpcodes(ack);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleForceSpeedChangeAckOpcodes, ack);
 
         if (sPlayerbotAIConfig.raidBossDiagnostics && sPlayerbotAIConfig.hasLog("bot_events.csv"))
         {
@@ -509,11 +509,11 @@ void PlayerbotAI::HandleBotOutgoingPacket(const WorldPacket& packet)
         ack << bot->getObjectGuid();
         ack << uint32(0);
         ack << bot->m_movementInfo;
-        bot->GetSession()->HandleMoveKnockBackAck(ack);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMoveKnockBackAck, ack);
 
         // write jump time
         uint32 curTime = WorldTimer::getMSTime();
-        jumpTime = curTime + sWorld.GetAverageDiff() + (uint32)(timeToLand * static_cast<uint32>(IN_MILLISECONDS)) + 1000;
+        jumpTime = curTime + TortoiseBots::BotWorldUpdateDelay() + (uint32)(timeToLand * static_cast<uint32>(IN_MILLISECONDS)) + 1000;
         SetJumpDestination(dest_calculated);
 
         // set highest jump point to relocate

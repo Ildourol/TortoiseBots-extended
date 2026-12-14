@@ -24,7 +24,11 @@
 #include "runtime/AltBotService.h"
 #include "Guild/GuildMgr.h"
 #include "Mail/Mail.h"
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+#include "Chat/MasterPlayer.h"
+#else
 #include "MapNodes/MasterPlayer.h"
+#endif
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
@@ -139,8 +143,8 @@ inline void TakeMailboxSnapshot(Player* bot, SupplySnapshot& snapshot)
             continue;
         for (MailItemInfoVec::const_iterator itemItr = mail->items.begin(); itemItr != mail->items.end(); ++itemItr)
         {
-            Item* mailItem = master->GetMItem(itemItr->item_guid);
-            snapshot.mail[itemItr->item_template] += mailItem ? mailItem->GetCount() : 1;
+            Item* mailItem = master->GetMItem(BotMailItemGuid(*itemItr));
+            snapshot.mail[BotMailItemTemplate(*itemItr)] += mailItem ? mailItem->GetCount() : 1;
         }
     }
 }
@@ -1237,9 +1241,9 @@ uint32 ai::OrderMailboxItems(Player* bot, uint32 itemId)
         if (!mail->has_items)
             continue;
         for (MailItemInfoVec::const_iterator itemItr = mail->items.begin(); itemItr != mail->items.end(); ++itemItr)
-            if (itemItr->item_template == itemId)
+            if (BotMailItemTemplate(*itemItr) == itemId)
             {
-                Item* mailItem = master->GetMItem(itemItr->item_guid);
+                Item* mailItem = master->GetMItem(BotMailItemGuid(*itemItr));
                 count += mailItem ? mailItem->GetCount() : 1;
             }
     }
@@ -1446,7 +1450,7 @@ bool GuildOrderNeedsFocusValue::Calculate()
         if (!go || !sServerFacade.isSpawned(go))
             continue;
 
-        GameObjectInfo const* info = sObjectMgr.GetGameObjectInfo(go->GetEntry());
+        GameObjectInfo const* info = TortoiseBots::GetGameObjectTemplate(go->GetEntry());
         if (!info || info->type != GAMEOBJECT_TYPE_SPELL_FOCUS ||
             info->spellFocus.focusId != pSpellInfo->RequiresSpellFocus)
             continue;

@@ -71,7 +71,11 @@ bool SkillAction::Execute(Event& event)
             {
                 args["%skillname"] = ChatHelper::formatSkill(id);
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                SkillRaceClassInfoEntry const* skillEntry = sSpellMgr.GetSkillRaceClassInfo(id, bot->GetRace(), bot->GetClass());
+#else
                 SkillRaceClassInfoEntry const* skillEntry = GetSkillRaceClassInfo(id, bot->GetRace(), bot->GetClass());
+#endif
                 if (!skillEntry || !(skillEntry->flags & SKILL_FLAG_CAN_UNLEARN))
                 {
                     ai->TellPlayerNoFacing(requester, BOT_TEXT2("Unable to unlearn %skillname", args));

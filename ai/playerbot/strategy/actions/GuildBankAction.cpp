@@ -38,6 +38,10 @@ namespace
 
     bool HasGuildBankerGossip(Creature* banker)
     {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        (void)banker;
+        return false;
+#else
         if (!banker || !banker->HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP))
             return false;
         GossipMenuItemsMapBounds menuItems =
@@ -52,6 +56,7 @@ namespace
                 return true;
         }
         return false;
+#endif
     }
 
     bool IsGuildBanker(Creature* creature)

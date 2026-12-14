@@ -420,7 +420,11 @@ public:
 
             Creature* creature = target->ToCreature();
             return creature && creature->GetCreatureInfo() &&
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                   creature->GetCreatureInfo()->IsTameable();
+#else
                    creature->GetCreatureInfo()->isTameable();
+#endif
         }
     };
 

@@ -29,6 +29,14 @@ categories:
     description: "Authoritative machine and human reference data."
 
 nodes:
+  - id: vmangos-port
+    path: developers/vmangos-port.md
+    category: developers
+    summary: Maintain and verify TortoiseBots against the custom Turtle VMaNGOS core and its converted world snapshot.
+  - id: vmangos-port-issue
+    path: developers/vmangos-port-issue.md
+    category: developers
+    summary: Feature contract and acceptance checks for the custom Turtle VMaNGOS port.
   # Classes
   - id: classes-overview
     path: classes/overview.md

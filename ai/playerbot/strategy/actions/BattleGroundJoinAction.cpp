@@ -68,7 +68,7 @@ bool BGLeaveAction::Execute(Event& event)
         // until the core's end timer ported it out, some still fighting.
         WorldPacket packet(CMSG_LEAVE_BATTLEFIELD, 4);
         packet << uint32(bot->GetMapId());
-        bot->GetSession()->HandleLeaveBattlefieldOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLeaveBattlefieldOpcode, packet);
 
         // The core refuses a leave in combat while the match is still running. Keep the
         // battleground strategies then: resetting them while still inside only made the
@@ -85,9 +85,9 @@ bool BGLeaveAction::Execute(Event& event)
         WorldPacket packet(CMSG_BATTLEFIELD_PORT, 8);
         packet << mapId << uint8(0);
         if (!event.GetSource().empty())
-            bot->GetSession()->HandleLeaveBattlefieldOpcode(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLeaveBattlefieldOpcode, packet);
         else
-            bot->GetSession()->HandleBattleFieldPortOpcode(packet);
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleBattleFieldPortOpcode, packet);
     }
 
     ReleaseOwnedBot(ai);
@@ -155,7 +155,7 @@ bool BGStatusAction::Execute(Event& event)
     ai->GetAiObjectContext()->GetValue<uint32>("bg type")->Set(queueType);
     WorldPacket port(CMSG_BATTLEFIELD_PORT, 8);
     port << mapId << uint8(1);
-    bot->GetSession()->HandleBattleFieldPortOpcode(port);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleBattleFieldPortOpcode, port);
 
     ai->ResetStrategies(false);
     ai->ChangeStrategy("+pvp", BotState::BOT_STATE_COMBAT);
@@ -170,7 +170,7 @@ bool BGStatusCheckAction::Execute(Event& /*event*/)
         return false;
 
     WorldPacket packet(CMSG_BATTLEFIELD_STATUS);
-    bot->GetSession()->HandleBattlefieldStatusOpcode(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleBattlefieldStatusOpcode, packet);
     return true;
 }
 

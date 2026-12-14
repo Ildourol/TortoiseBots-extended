@@ -330,7 +330,11 @@ bool DebugAction::HandleFSpell(Event& event, Player* requester, const std::strin
 bool DebugAction::HandleSpell(Event& event, Player* requester, const std::string& text)
 {
     uint32 spellEffect = stoi(text.substr(6));
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    bot->SendPlaySpellVisualKit(spellEffect);
+#else
     bot->SendPlaySpellVisual(spellEffect);
+#endif
     return true;
 }
 
@@ -711,7 +715,11 @@ bool DebugAction::HandleMSpellMap(Event& event, Player* requester, const std::st
                 if (!target)
                     target = requester;
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                caster->SendPlaySpellVisualKit(5036);
+#else
                 caster->SendPlaySpellVisual(5036);
+#endif
                 FakeSpell(effect, realCaster, caster, target->getObjectGuid(), hits, miss, WorldPosition(caster), WorldPosition(target));
 
                 std::this_thread::sleep_for(std::chrono::milliseconds(20));

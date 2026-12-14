@@ -44,7 +44,7 @@ Settings you changed in aiplayerbot.conf; number of random bots
 How often it happens (always, sometimes, once)
 
 ### TortoiseBots version (required)
-<!-- The release (Server tab of the dashboard, or the VERSION file), or the commit if you build from source. -->
+<!-- The release (Server tab of the dashboard, or the TORTOISEBOTS_VERSION.txt file), or the commit if you build from source. -->
 
 v1.1.0
 

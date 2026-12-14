@@ -259,8 +259,19 @@ bool AcceptQuestShareAction::Execute(Event& event)
     p >> quest;
     Quest const* qInfo = sObjectMgr.GetQuestTemplate(quest);
 
-    if (!qInfo || !bot->GetDividerGuid())
+    ObjectGuid const sharerGuid = TortoiseBots::QuestSharer(bot);
+    if (!qInfo || !sharerGuid)
         return false;
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    if (bot->GetQuestShareInfo()->QuestId != quest)
+        return false;
+    requester = ObjectAccessor::FindPlayer(sharerGuid);
+    if (!requester || !ai->IsSafe(requester))
+    {
+        TortoiseBots::ClearBotQuestShare(bot);
+        return false;
+    }
+#endif
 
     // Shared from a party member: banned quests are refused even when the
     // share popup fires.
@@ -271,16 +282,16 @@ bool AcceptQuestShareAction::Execute(Event& event)
     if( !bot->CanTakeQuest( qInfo, false ) )
     {
         // can't take quest
-        bot->SetDividerGuid( ObjectGuid() );
+        TortoiseBots::ClearBotQuestShare(bot);
         ai->TellError(requester, BOT_TEXT("quest_cant_take"));
         return false;
     }
 
-    if( !bot->GetDividerGuid().IsEmpty() )
+    if (TortoiseBots::QuestSharer(bot))
     {
         // send msg to quest giving player
         requester->SendPushToPartyResponse( bot, QUEST_PARTY_MSG_ACCEPT_QUEST );
-        bot->SetDividerGuid( ObjectGuid() );
+        TortoiseBots::ClearBotQuestShare(bot);
     }
 
     if( bot->CanAddQuest( qInfo, false ) )

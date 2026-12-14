@@ -638,7 +638,11 @@ bool UseAction::UseItemInternal(Player* requester, uint32 itemId, Unit* unit, Ga
         }
 
         // Wrong triggering type
-        if (spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_USE && spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE)
+        if (spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+            && spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+            )
         {
             continue;
         }
@@ -1180,8 +1184,11 @@ bool UseAction::HasItemCooldown(uint32 itemId) const
         {
             // Same trigger set as isPossible and UseItemInternal: usable
             // spells fire on use or on no-delay use.
-            if (proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_USE &&
-                proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE)
+            if (proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+                && proto->Spells[i].SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+                )
             {
                 continue;
             }
@@ -1294,7 +1301,11 @@ bool UseItemIdAction::isPossible()
             continue;
 
         // wrong triggering type
-        if (spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_USE && spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE)
+        if (spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+            && spellData.SpellTrigger != ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+            )
             continue;
 
         SpellEntry const* spellInfo = sSpellTemplate.LookupEntry<SpellEntry>(spellData.SpellId);

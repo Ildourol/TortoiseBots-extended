@@ -30,7 +30,7 @@ bool GossipHelloAction::Execute(Event& event)
 	Creature *pCreature = bot->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_NONE);
 	if (!pCreature)
 	{
-		DEBUG_LOG("Playerbot: received CMSG_GOSSIP_HELLO for an unavailable target %s.", guid.GetString().c_str());
+		sLog.outDebug("Playerbot: received CMSG_GOSSIP_HELLO for an unavailable target %s.", guid.GetString().c_str());
 		return false;
 	}
 
@@ -58,7 +58,7 @@ bool GossipHelloAction::Execute(Event& event)
 	{
         WorldPacket p1;
         p1 << guid;
-        bot->GetSession()->HandleGossipHelloOpcode(p1);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGossipHelloOpcode, p1);
         sServerFacade.SetFacingTo(bot, pCreature);
 
         std::ostringstream out; out << "--- " << pCreature->GetName() << " ---";
@@ -153,7 +153,7 @@ bool GossipHelloAction::ProcessGossip(Player* requester, ObjectGuid creatureGuid
     p << creatureGuid;
     p << actualMenuToSelect;
     p << code;
-    bot->GetSession()->HandleGossipSelectOptionOpcode(p);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGossipSelectOptionOpcode, p);
 
     if(!noFeedback)
         TellGossipMenus(requester);

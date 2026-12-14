@@ -359,7 +359,7 @@ void RestoreRunLootMethod(uint64 leadRaw, TortoiseBots::DungeonRun::Run& run)
     packet << uint32(method);
     packet << (method == RemoteCommander::kLootMaster ? lead->GetObjectGuid() : ObjectGuid());
     packet << uint32(threshold);
-    lead->GetSession()->HandleLootMethodOpcode(packet);
+    TortoiseBots::HandleBotOpcode(lead->GetSession(), &WorldSession::HandleLootMethodOpcode, packet);
     TB_LOG_DETAIL("TortoiseBots: run leader: the loot method is back to %s",
         RemoteCommander::LootMethodName(static_cast<int>(group->GetLootMethod())));
 }
@@ -741,7 +741,11 @@ void GiveRunItems(DungeonRunSlot& slot, Player* lead, const std::vector<RunGiveO
         // The exact instance: created, bound (the core refuses trade, mail and
         // auction of a soulbound item), written to the ledger, and only then
         // stored in the bot's bags.
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        Item* given = Item::CreateItem(order.item, 1, bot->GetObjectGuid());
+#else
         Item* given = Item::CreateItem(order.item, 1, bot);
+#endif
         if (!given)
             continue;
         given->SetBinding(true);
@@ -1349,12 +1353,12 @@ bool JoinLeadGroup(Player* lead, Player* member)
         member->UninviteFromGroup();
     WorldPacket invite;
     invite << member->GetName() << uint32(0);
-    lead->GetSession()->HandleGroupInviteOpcode(invite);
+    TortoiseBots::HandleBotOpcode(lead->GetSession(), &WorldSession::HandleGroupInviteOpcode, invite);
     if (!member->GetGroupInvite())
         return false;
     WorldPacket accept;
     accept << uint32(0);
-    member->GetSession()->HandleGroupAcceptOpcode(accept);
+    TortoiseBots::HandleBotOpcode(member->GetSession(), &WorldSession::HandleGroupAcceptOpcode, accept);
     return lead->GetGroup() && member->GetGroup() == lead->GetGroup();
 }
 
@@ -1539,8 +1543,13 @@ static char ViewRankOf(Unit* unit)
     Creature* creature = unit ? unit->ToCreature() : nullptr;
     if (!creature)
         return 0;
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    bool const instanceBind = false;
+#else
+    bool const instanceBind = creature->HasExtraFlag(CREATURE_FLAG_EXTRA_INSTANCE_BIND);
+#endif
     return CommanderTelemetry::RankKind(creature->GetCreatureInfo()->rank,
-        creature->HasExtraFlag(CREATURE_FLAG_EXTRA_INSTANCE_BIND),
+        instanceBind,
         ai::GetDungeonPlans().IsBossEntry(creature->GetMapId(), creature->GetEntry()));
 }
 
@@ -2963,7 +2972,7 @@ static Unit* ResolveOrderTarget(ChatHandler* handler, std::string const& intent,
         facts.attackable = order.judge->IsValidAttackTarget(unit);
         // Seen (stealth and invisibility detection, as the bots' own target
         // values check it) by a live bot of the group, and targetable.
-        if (unit->IsTargetable(true, true))
+        if (TortoiseBots::IsTargetableByPlayer(unit, order.judge))
             for (Player* bot : order.bots)
                 if (bot->IsAlive() && bot->IsInWorld() && bot->GetMap() == map &&
                     unit->IsVisibleForOrDetect(bot, bot->GetCamera().GetBody(), true))
@@ -4916,8 +4925,11 @@ uint32 ItemUseSpell(ItemPrototype const* proto)
         return 0;
     for (uint8 i = 0; i < MAX_ITEM_PROTO_SPELLS; ++i)
         if (proto->Spells[i].SpellId &&
-            (proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_USE ||
-             proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_NO_DELAY_USE))
+            (proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_USE
+#ifndef TORTOISEBOTS_VMANGOS_HOST
+             || proto->Spells[i].SpellTrigger == ITEM_SPELLTRIGGER_ON_NO_DELAY_USE
+#endif
+            ))
             return proto->Spells[i].SpellId;
     return 0;
 }
@@ -4961,7 +4973,7 @@ ActStart BeginLootAct(CommanderTask& task, Player* commander, Player* bot, Playe
         // loot rights were checked by the loot object above.
         WorldPacket packet(CMSG_LOOT, 8);
         packet << guid;
-        bot->GetSession()->HandleLootOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLootOpcode, packet);
         return ActStart::Started;
     }
 
@@ -5045,7 +5057,11 @@ ActStart BeginUseAct(CommanderTask& task, Player* commander, Player* bot, Player
 // runs the NPC's scripts, so nothing is sent unless the NPC's entry is in
 // AiPlayerbot.BotGossipNpcs (checked first, here and when the order was given).
 static_assert(GossipOrder::kOptionGossip == static_cast<uint32>(GOSSIP_OPTION_GOSSIP), "GOSSIP_OPTION_GOSSIP");
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+static_assert(GossipOrder::kOptionMax >= static_cast<uint32>(GOSSIP_OPTION_MAX), "GOSSIP_OPTION_MAX");
+#else
 static_assert(GossipOrder::kOptionMax == static_cast<uint32>(GOSSIP_OPTION_MAX), "GOSSIP_OPTION_MAX");
+#endif
 static_assert(GossipOrder::kIconVendor == GOSSIP_ICON_VENDOR && GossipOrder::kIconTaxi == GOSSIP_ICON_TAXI &&
     GossipOrder::kIconTrainer == GOSSIP_ICON_TRAINER && GossipOrder::kIconMoneyBag == GOSSIP_ICON_MONEY_BAG &&
     GossipOrder::kIconTabard == GOSSIP_ICON_TABARD, "GOSSIP_ICON_*");
@@ -5079,7 +5095,7 @@ ActStart BeginGossipAct(CommanderTask& task, Player* bot, TaskTarget const& targ
     bot->PlayerTalkClass->ClearMenus();
     WorldPacket hello(CMSG_GOSSIP_HELLO, 8);
     hello << npc->GetObjectGuid();
-    bot->GetSession()->HandleGossipHelloOpcode(hello);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGossipHelloOpcode, hello);
 
     GossipMenu& menu = bot->PlayerTalkClass->GetGossipMenu();
     std::vector<GossipOrder::Option> options;
@@ -5104,7 +5120,7 @@ ActStart BeginGossipAct(CommanderTask& task, Player* bot, TaskTarget const& targ
     WorldPacket select(CMSG_GOSSIP_SELECT_OPTION, 8 + 4);
     select << npc->GetObjectGuid();
     select << uint32(match.listIndex);
-    bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleGossipSelectOptionOpcode, select);
     return ActStart::Started;
 }
 
@@ -5244,8 +5260,10 @@ RemoteCommander::EntryFacts GatherEntryFacts(Player* bot, uint32 triggerId, Area
 {
     RemoteCommander::EntryFacts facts;
     facts.gm = bot->IsGameMaster();
+#ifndef TORTOISEBOTS_VMANGOS_HOST
     facts.requiredPhase = tele->requiredPhase;
     facts.phaseOpen = tele->requiredPhase <= sWorld.GetContentPhase();
+#endif
     facts.level = bot->GetLevel();
     facts.requiredLevel = tele->requiredLevel;
     facts.ignoreLevel = sWorld.getConfig(CONFIG_BOOL_INSTANCE_IGNORE_LEVEL);
@@ -5254,11 +5272,16 @@ RemoteCommander::EntryFacts GatherEntryFacts(Player* bot, uint32 triggerId, Area
     for (uint32 mapId : kLunaticMaps)
         if (targetMap->id == mapId && bot->HasChallenge(CHALLENGE_LUNATIC))
             facts.lunaticOverride = true;
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    facts.conditionFailed = tele->requiredCondition && bot->GetMap() &&
+        !::IsConditionSatisfied(tele->requiredCondition, bot, bot->GetMap(), bot, CONDITION_FROM_AREATRIGGER);
+#else
     facts.conditionFailed = tele->requiredCondition && bot->GetMap() &&
         !sObjectMgr.IsConditionSatisfied(tele->requiredCondition, bot, bot->GetMap(), bot, CONDITION_FROM_AREATRIGGER);
+#endif
     facts.conditionMessage = tele->message;
     facts.raidMap = targetMap->IsDungeon() && targetMap->IsRaid();
-    bool const unscriptedTrigger = sScriptMgr.GetAreaTriggerScriptId(triggerId) == 0;
+    bool const unscriptedTrigger = !TortoiseBots::HasAreaTriggerScript(triggerId);
     // AiPlayerbot.RaidEntryByCommander: the commander's own condition stands for the bot's when he commands the
     // bot's raid (its member, or the binding's commander, whom a raid binding keeps out of the group) and meets
     // it himself (the amulet Onyxia's lair asks for). A raid's entrance only, and only one with no
@@ -5274,8 +5297,13 @@ RemoteCommander::EntryFacts GatherEntryFacts(Player* bot, uint32 triggerId, Area
         bool const commanderOfRaid = inRaid && (group->IsMember(commander->GetObjectGuid()) ||
             RemoteCommander::BindingCommandsBot(*binding, bot->GetObjectGuid().GetRawValue(), group->GetId()));
         bool const commanderMeets = commanderOfRaid && commander->GetMap() &&
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            ::IsConditionSatisfied(tele->requiredCondition, commander, commander->GetMap(), commander,
+                CONDITION_FROM_AREATRIGGER);
+#else
             sObjectMgr.IsConditionSatisfied(tele->requiredCondition, commander, commander->GetMap(), commander,
                 CONDITION_FROM_AREATRIGGER);
+#endif
         facts.conditionWaived = RemoteCommander::WaiveCondition(sPlayerbotAIConfig.raidEntryByCommander,
             facts.raidMap, unscriptedTrigger, commanderIsRealPlayer, commanderOfRaid, commanderMeets);
     }
@@ -5296,7 +5324,11 @@ AreaTriggerTeleport const* InstanceEntranceOf(AreaTriggerEntry const* trigger, M
         return nullptr;
     AreaTriggerTeleport const* tele = sObjectMgr.GetAreaTriggerTeleport(trigger->id);
     MapEntry const* map = tele ? sMapStorage.LookupEntry<MapEntry>(tele->destination.mapId) : nullptr;
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    if (!RemoteCommander::IsInstanceEntrance(tele != nullptr, map && map->IsDungeon(), trigger->map_id,
+#else
     if (!RemoteCommander::IsInstanceEntrance(tele != nullptr, map && map->IsDungeon(), trigger->mapid,
+#endif
             tele ? tele->destination.mapId : 0))
         return nullptr;
     if (targetMap)
@@ -5320,7 +5352,7 @@ bool SendEnterTrigger(CommanderTask& task, Player* bot, PlayerbotAI* ai, AreaTri
     WorldPacket packet(CMSG_AREATRIGGER);
     packet << task.triggerId;
     packet.rpos(0);
-    bot->GetSession()->HandleAreaTriggerOpcode(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAreaTriggerOpcode, packet);
     if (bot->IsBeingTeleported())
         return false;
     // The core judges the bot's own trigger condition and cannot be told the commander meets it; when
@@ -6304,7 +6336,11 @@ static bool CommanderEnter(ChatHandler* handler, CommanderOrder const& order,
             for (auto const& entry : sObjectMgr.GetAreaTriggersMap())
             {
                 AreaTriggerEntry const& at = entry.second;
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                if (at.map_id != reference->GetMapId() || !InstanceEntranceOf(&at, nullptr))
+#else
                 if (at.mapid != reference->GetMapId() || !InstanceEntranceOf(&at, nullptr))
+#endif
                     continue;
                 RemoteCommander::TriggerCandidate candidate;
                 candidate.id = at.id;
@@ -6338,7 +6374,11 @@ static bool CommanderEnter(ChatHandler* handler, CommanderOrder const& order,
         PlayerbotAI* ai = PlayerbotAIStorage::Instance().GetAI(bot);
         if (!CommanderTaskGuard(handler, intent, bot, ai, true))
             return true;
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        if (!bot->IsInWorld() || bot->GetMapId() != trigger->map_id)
+#else
         if (!bot->IsInWorld() || bot->GetMapId() != trigger->mapid)
+#endif
         {
             SendActionError(handler, intent, RemoteCommander::kCodeTooFar,
                 (name + " is not on the entrance's map. Move the group there first.").c_str());
@@ -6482,7 +6522,7 @@ static bool CommanderLootMethod(ChatHandler* handler, CommanderOrder const& orde
     packet << uint32(method);
     packet << (method == RemoteCommander::kLootMaster ? lead->GetObjectGuid() : ObjectGuid());
     packet << uint32(threshold);
-    lead->GetSession()->HandleLootMethodOpcode(packet);
+    TortoiseBots::HandleBotOpcode(lead->GetSession(), &WorldSession::HandleLootMethodOpcode, packet);
 
     if (static_cast<int>(group->GetLootMethod()) != method)
     {
@@ -8080,7 +8120,7 @@ bool RunOffMapReturn(Player* commander, std::string const& order, std::string& a
         if (bot->IsBeingTeleportedNear())
             bot->ExecuteTeleportNear();
         else if (bot->IsBeingTeleportedFar())
-            bot->GetSession()->HandleMoveWorldportAckOpcode();
+            TortoiseBots::AcknowledgeBotWorldport(bot->GetSession());
     }
     TB_LOG_DETAIL("TortoiseBots: run leader: %s returned to the lead bot from outside the instance", bot->GetName());
     answer = "returned " + std::string(name) + " to " + lead->GetName();
@@ -8169,7 +8209,7 @@ bool RunFetchReturn(Player* commander, std::string const& order, std::string& an
             if (bot->IsBeingTeleportedNear())
                 bot->ExecuteTeleportNear();
             else if (bot->IsBeingTeleportedFar())
-                bot->GetSession()->HandleMoveWorldportAckOpcode();
+                TortoiseBots::AcknowledgeBotWorldport(bot->GetSession());
         }
         Pet* const pet = bot->GetPet();
         if (pet && pet->IsAlive() && pet->IsInWorld())
@@ -8493,7 +8533,7 @@ bool RunInstanceRejoin(Player* commander, std::string const& order, std::string&
         if (bot->IsBeingTeleportedNear())
             bot->ExecuteTeleportNear();
         else if (bot->IsBeingTeleportedFar())
-            bot->GetSession()->HandleMoveWorldportAckOpcode();
+            TortoiseBots::AcknowledgeBotWorldport(bot->GetSession());
     }
     answer = "rejoin of " + std::string(name) + " to " + lead->GetName() + " sent";
     return true;
@@ -11488,8 +11528,13 @@ void ReadPullPacks(Map* map, std::vector<TortoiseBots::DungeonRun::UnitFact>& un
     auto addLinkedSlaves = [&addGroup, &slaveOf](UnitFact& u, Creature* master)
     {
         std::list<Creature*> nearby;
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        MaNGOS::AnyUnitInObjectRangeCheck check(master, kPullPackMasterYd);
+        MaNGOS::CreatureListSearcher<MaNGOS::AnyUnitInObjectRangeCheck> searcher(nearby, check);
+#else
         MaNGOS::AllCreaturesInRange check(master, kPullPackMasterYd);
         MaNGOS::CreatureListSearcher<MaNGOS::AllCreaturesInRange> searcher(nearby, check);
+#endif
         Cell::VisitGridObjects(master, searcher, kPullPackMasterYd);
         for (Creature* slave : nearby)
         {
@@ -12002,7 +12047,11 @@ void ReadRunFacts(DungeonRunSlot const& slot, Player* lead, std::vector<Player*>
         {
             Pet* const pet = bot->GetPet();
             member.succubus = pet && pet->IsAlive() && pet->IsInWorld() && pet->GetCreatureInfo() &&
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+                pet->GetCreatureInfo()->pet_family == CREATURE_FAMILY_SUCCUBUS;
+#else
                 pet->GetCreatureInfo()->beast_family == CREATURE_FAMILY_SUCCUBUS;
+#endif
         }
         member.x = bot->GetPositionX(); // the stand-still watch (DungeonRun::UpdateStill)
         member.y = bot->GetPositionY();
@@ -15903,7 +15952,11 @@ void BuildBossSpawnCache()
             return false;
         CreatureInfo const* info = sObjectMgr.GetCreatureTemplate(entry);
         bool const boss = plans.IsBossEntry(data.position.mapId, entry) ||
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            (info && info->rank == CREATURE_ELITE_WORLDBOSS);
+#else
             (info && (info->rank == CREATURE_ELITE_WORLDBOSS || (info->flags_extra & CREATURE_FLAG_EXTRA_INSTANCE_BIND)));
+#endif
         if (!boss)
             return false;
         uint64 const key = (static_cast<uint64>(data.position.mapId) << 32) | entry;
@@ -16921,8 +16974,12 @@ void NoteFightBoss(uint32 groupId, Player* anchor)
                 CombatMonitorService::Instance().NoteBossForm(groupId, u.entry);
         }
         if (CreatureInfo const* info = sObjectMgr.GetCreatureTemplate(c.entry))
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+            c.boss = info->rank == CREATURE_ELITE_WORLDBOSS;
+#else
             c.boss = info->rank == CREATURE_ELITE_WORLDBOSS ||
                 (info->flags_extra & CREATURE_FLAG_EXTRA_INSTANCE_BIND);
+#endif
         c.boss = c.boss || ai::GetDungeonPlans().IsBossEntry(anchor->GetMapId(), c.entry);
         candidates.push_back(std::move(c));
     }

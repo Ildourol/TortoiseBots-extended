@@ -43,7 +43,7 @@ void OpenItemAction::OpenItem(Item* item, uint8 bag, uint8 slot)
 {
     WorldPacket packet(CMSG_OPEN_ITEM);
     packet << bag << slot;
-    bot->GetSession()->HandleOpenItemOpcode(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleOpenItemOpcode, packet);
 
     // Store the item GUID as the loot target
     LootObject lootObject;

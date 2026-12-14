@@ -68,6 +68,7 @@ namespace
         }
         if (!(info->npc_flags & UNIT_NPC_FLAG_GOSSIP))
             return false;
+#ifndef TORTOISEBOTS_VMANGOS_HOST
         GossipMenuItemsMapBounds menuItems = sObjectMgr.GetGossipMenuItemsMapBounds(info->gossip_menu_id);
         if (menuItems.first == menuItems.second)
             menuItems = sObjectMgr.GetGossipMenuItemsMapBounds(0);
@@ -77,6 +78,7 @@ namespace
             if (item.option_id == GOSSIP_OPTION_GUILD_BANKER && (item.npc_option_npcflag & info->npc_flags))
                 return true;
         }
+#endif
         return false;
     }
 
@@ -89,6 +91,7 @@ namespace
         static std::vector<int32> entries = []()
         {
             std::vector<int32> found = { 62008, 62009, 62010, 62011, 62012, 80917, 80918 };
+#ifndef TORTOISEBOTS_VMANGOS_HOST
             for (uint32 entry = 0; entry < sCreatureStorage.GetMaxEntry(); ++entry)
             {
                 CreatureInfo const* info = sCreatureStorage.LookupEntry<CreatureInfo>(entry);
@@ -109,6 +112,7 @@ namespace
                     }
                 }
             }
+#endif
             return found;
         }();
         return entries;
@@ -3159,7 +3163,7 @@ bool RequestNamedTravelTargetAction::Execute(Event& event)
         std::vector<int32> focusEntries;
         for (uint32 entry = 0; entry < sGOStorage.GetMaxEntry(); ++entry)
         {
-            GameObjectInfo const* goInfo = sObjectMgr.GetGameObjectInfo(entry);
+            GameObjectInfo const* goInfo = TortoiseBots::GetGameObjectTemplate(entry);
             if (goInfo && goInfo->type == GAMEOBJECT_TYPE_SPELL_FOCUS && goInfo->spellFocus.focusId == focusId)
                 focusEntries.push_back(-(int32)entry);
         }

@@ -65,7 +65,7 @@ bool LootAction::Execute(Event& event)
     {
         WorldPacket packet(CMSG_LOOT_RELEASE, 8);
         packet << prevLoot.guid;
-        bot->GetSession()->HandleLootReleaseOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLootReleaseOpcode, packet);
         released = true;
     }
 
@@ -241,7 +241,7 @@ bool OpenLootAction::DoLoot(LootObject& lootObject)
 
         WorldPacket packet(CMSG_LOOT, 8);
         packet << lootObject.guid;
-        bot->GetSession()->HandleLootOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLootOpcode, packet);
         SetDuration(sPlayerbotAIConfig.lootDelay);
 
         if (isRealPlayer_Helper(bot))
@@ -490,7 +490,7 @@ static void DescribeLootSource(PlayerbotAI* ai, ObjectGuid guid, uint32 gatherSk
     if (GameObject* go = ai->GetGameObject(guid))
         goInfo = go->GetGOInfo();
     if (!goInfo)
-        goInfo = sObjectMgr.GetGameObjectInfo(guid.GetEntry());
+        goInfo = TortoiseBots::GetGameObjectTemplate(guid.GetEntry());
 
     if (goInfo && goInfo->type == GAMEOBJECT_TYPE_CHEST)
         type = "chest";
@@ -607,7 +607,7 @@ bool StoreLootAction::Execute(Event& event)
         // crouched forever, and drop it from the loot stack so it isn't retried next tick.
         WorldPacket release(CMSG_LOOT_RELEASE, 8);
         release << guid;
-        bot->GetSession()->HandleLootReleaseOpcode(release);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLootReleaseOpcode, release);
         AI_VALUE(LootObjectStack*, "available loot")->Remove(guid);
         RESET_AI_VALUE(LootObject, "loot target");
         TortoiseBots::RemoteCommander::LootOrders().NoteWindowEnd(bot->GetObjectGuid().GetRawValue(),
@@ -640,7 +640,7 @@ bool StoreLootAction::Execute(Event& event)
     if (gold > 0 && !(commanderOrder && orderedItem))
     {
         WorldPacket packet(CMSG_LOOT_MONEY, 0);
-        bot->GetSession()->HandleLootMoneyOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLootMoneyOpcode, packet);
         if (commanderOrder)
             TortoiseBots::RemoteCommander::LootOrders().NoteCopper(botRaw, guid.GetRawValue(), gold);
 
@@ -768,7 +768,7 @@ bool StoreLootAction::Execute(Event& event)
         WorldPacket packet(CMSG_AUTOSTORE_LOOT_ITEM, 1);
         packet << itemindex;
         uint32 const countBefore = bot->GetItemCount(itemid);
-        bot->GetSession()->HandleAutostoreLootItemOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAutostoreLootItemOpcode, packet);
         uint32 const countAfter = bot->GetItemCount(itemid);
         bool const stored = lootItem->is_looted || countAfter > countBefore;
         if (!stored)
@@ -848,7 +848,7 @@ bool StoreLootAction::Execute(Event& event)
     // release loot
     WorldPacket packet(CMSG_LOOT_RELEASE, 8);
     packet << guid;
-    bot->GetSession()->HandleLootReleaseOpcode(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLootReleaseOpcode, packet);
 
     ai->AccelerateRespawn(guid);
 
@@ -933,7 +933,7 @@ bool ReleaseLootAction::Execute(Event& event)
     {
         WorldPacket packet(CMSG_LOOT_RELEASE, 8);
         packet << *i;
-        bot->GetSession()->HandleLootReleaseOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLootReleaseOpcode, packet);
     }
 
     std::list<ObjectGuid> corpses = context->GetValue<std::list<ObjectGuid> >("nearest corpses")->Get();
@@ -941,7 +941,7 @@ bool ReleaseLootAction::Execute(Event& event)
     {
         WorldPacket packet(CMSG_LOOT_RELEASE, 8);
         packet << *i;
-        bot->GetSession()->HandleLootReleaseOpcode(packet);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleLootReleaseOpcode, packet);
     }
 
     return true;
@@ -1066,7 +1066,11 @@ void ai::ApplyBotLootBonus(PlayerbotAI* ai, Player* bot, ObjectGuid victimGuid)
     if (!loot.m_personal || creature->GetLootRecipient() != bot)
         return;
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    uint32 lootId = creature->GetCreatureInfo() ? creature->GetCreatureInfo()->loot_id : 0;
+#else
     uint32 lootId = creature->GetLootId();
+#endif
     if (!lootId)
         return;
 

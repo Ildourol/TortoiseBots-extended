@@ -169,7 +169,7 @@ bool AhAction::PostItem(Player* requester, Item* item, uint32 price, Unit* aucti
     packet << price; //buyout price?
     packet << time;
 
-    bot->GetSession()->HandleAuctionSellItem(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAuctionSellItem, packet);
 
     if (bot->GetItemByGuid(itemGuid))
         return false;
@@ -389,10 +389,11 @@ bool AhBidAction::ExecuteCommand(Player* requester, std::string text, Unit* auct
         if (!proto)
             continue;
 
-        if(proto->Name1.empty())
+        char const* itemName = BotItemNameCStr(proto);
+        if (!*itemName)
             continue;
 
-        if (!strstri(proto->Name1, text.c_str()))
+        if (!strstri(itemName, text.c_str()))
             continue;
 
         // A clone carries the base item's name, so the search can match one.
@@ -459,7 +460,7 @@ bool AhBidAction::BidItem(Player* requester, AuctionEntry* auction, uint32 price
 
     ItemPrototype const* proto = sObjectMgr.GetItemPrototype(auction->itemTemplate);
 
-    bot->GetSession()->HandleAuctionPlaceBid(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAuctionPlaceBid, packet);
 
     if (bot->GetMoney() < oldMoney)
     {
@@ -518,7 +519,8 @@ bool AhCancelAction::ExecuteCommand(Player* requester, std::string text, Unit* a
         }
 
         ItemPrototype const* proto = sObjectMgr.GetItemPrototype(entry->itemTemplate);
-        if (proto && !proto->Name1.empty() && strstri(proto->Name1, text.c_str()))
+        char const* itemName = BotItemNameCStr(proto);
+        if (proto && *itemName && strstri(itemName, text.c_str()))
         {
             toCancel.push_back(entry);
         }
@@ -553,7 +555,7 @@ bool AhCancelAction::CancelAuctionEntry(Player* requester, AuctionEntry* auction
     packet << auctioneer->getObjectGuid();
     packet << auctionId;
 
-    bot->GetSession()->HandleAuctionRemoveItem(packet);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAuctionRemoveItem, packet);
 
     AuctionHouseEntry const* ahEntry = bot->GetSession()->GetCheckedAuctionHouseForAuctioneer(auctioneer->getObjectGuid());
     AuctionHouseObject* ahObj = ahEntry ? sAuctionMgr.GetAuctionsMap(ahEntry) : nullptr;

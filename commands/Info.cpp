@@ -365,9 +365,19 @@ static std::string RosterClassName(uint32 classId, Player const* requester)
     // ChrClassesEntry::name has 8 locale slots; fall back to English when out of range or empty.
     if (locale >= 8)
         locale = uint8(LOCALE_enUS);
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    ChrClassesEntry const* cls = sChrClassesStore.LookupEntry(static_cast<uint8>(classId));
+    char const* name = cls ? cls->name[locale] : nullptr;
+    if (!name || !*name)
+        name = cls ? cls->name[LOCALE_enUS] : nullptr;
+#else
+#ifdef GetClassName
+#undef GetClassName
+#endif
     char const* name = GetClassName(static_cast<uint8>(classId), locale);
     if (!name || !*name)
         name = GetClassName(static_cast<uint8>(classId), LOCALE_enUS);
+#endif
     if (!name || !*name)
         return "-";
     std::string safe = ProtocolSafe(name);

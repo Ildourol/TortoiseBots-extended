@@ -12,6 +12,10 @@ relates_to:
 # HOST_API — current TortoiseBots host contract
 
 **Target:** Tortoise WoW 1.18.1 core
+
+The custom VMaNGOS host uses the [VMaNGOS port guide](vmangos-port.md) and its
+own source and snapshot preflight. It retains the headless lifetime contract
+and decodes synthesized packets into the target's typed handlers.
 **Purpose:** describe the implemented generic core/module boundary used by TortoiseBots.
 
 This file describes the current contract. Historical Phase 1 discovery and design

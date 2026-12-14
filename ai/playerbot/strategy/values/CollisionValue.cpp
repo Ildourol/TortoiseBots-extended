@@ -27,7 +27,11 @@ bool CollisionValue::Calculate()
         Unit* target = *i;
         if (bot == target) continue;
 
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        if (!target->IsVisibleForInState(bot, bot, false))
+#else
         if (!target->isVisibleFor(bot, bot))
+#endif
             continue;
 
         float dist = sServerFacade.getDistance2d(bot, target->getPositionX(), target->getPositionY());

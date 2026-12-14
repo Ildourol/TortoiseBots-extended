@@ -118,7 +118,7 @@ bool EmoteActionBase::Emote(Unit* target, uint32 type, bool textEmote)
         data << type;
         data << urand(0, GetNumberOfEmoteVariants((TextEmotes)type, bot->GetRace(), bot->GetGender()) - 1);
         data << ((bot->GetSelectionGuid() && urand(0, 1)) ? bot->GetSelectionGuid() : ObjectGuid());
-        bot->GetSession()->HandleTextEmoteOpcode(data);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleTextEmoteOpcode, data);
     }
     else
         bot->HandleEmoteCommand(type);
@@ -582,7 +582,7 @@ bool EmoteActionBase::ReceiveEmote(Player* requester, Player* source, uint32 emo
         data << textEmote;
         data << urand(0, GetNumberOfEmoteVariants((TextEmotes)textEmote, bot->GetRace(), bot->GetGender()) - 1);
         data << ((source && urand(0, 1)) ? source->getObjectGuid() : ObjectGuid());
-        bot->GetSession()->HandleTextEmoteOpcode(data);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleTextEmoteOpcode, data);
     }
     else
     {
@@ -747,7 +747,7 @@ bool EmoteAction::Execute(Event& event)
         data << textEmotes[param];
         data << urand(0, GetNumberOfEmoteVariants((TextEmotes)textEmotes[param], bot->GetRace(), bot->GetGender()) - 1);
         data << ((bot->GetSelectionGuid() && urand(0, 1)) ? bot->GetSelectionGuid() : ObjectGuid());
-        bot->GetSession()->HandleTextEmoteOpcode(data);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleTextEmoteOpcode, data);
 
         if (emotes.find(param) != emotes.end())
             bot->HandleEmoteCommand(emotes[param]);
@@ -818,7 +818,7 @@ bool TalkAction::Execute(Event& event)
         data << emote;
         data << urand(0, GetNumberOfEmoteVariants((TextEmotes)emote, bot->GetRace(), bot->GetGender()) - 1);
         data << ((target && urand(0, 1)) ? target->getObjectGuid() : ObjectGuid());
-        bot->GetSession()->HandleTextEmoteOpcode(data);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleTextEmoteOpcode, data);
         return true;
     }
 
@@ -1356,7 +1356,7 @@ bool MountAnimAction::isUseful()
 bool MountAnimAction::Execute(Event& event)
 {
     WorldPacket p;
-    bot->GetSession()->HandleMountSpecialAnimOpcode(p);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMountSpecialAnimOpcode, p);
 
     return true;
 }

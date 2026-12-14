@@ -42,7 +42,7 @@ class PlayerGhostPingpongWiringTest(unittest.TestCase):
         fire = strip_comments(body(AREA, "bool AreaTriggerAction::Execute(", "\n}\n"))
         self.assertIn("BoundRunRefusesMapChange(", fire)
         self.assertIn("GetAreaTriggerTeleport(", fire)
-        self.assertLess(fire.index("BoundRunRefusesMapChange("), fire.index("HandleAreaTriggerOpcode("))
+        self.assertLess(fire.index("BoundRunRefusesMapChange("), fire.index("&WorldSession::HandleAreaTriggerOpcode"))
 
     def test_bound_run_plan_map_reads_a_running_or_paused_run(self):
         self.assertIn("uint32_t BoundRunPlanMap(Player* bot);", strip_comments(QUERY))

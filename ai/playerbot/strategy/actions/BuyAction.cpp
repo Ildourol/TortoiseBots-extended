@@ -430,7 +430,7 @@ bool BuyBackAction::Execute(Event& event)
         WorldPacket p1(CMSG_BUYBACK_ITEM);
         p1 << vendorguid;
         p1 << slot;
-        bot->GetSession()->HandleBuybackItem(p1);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleBuybackItem, p1);
         if (bot->GetItemFromBuyBackSlot(slot) == nullptr)
             result = true;
     }

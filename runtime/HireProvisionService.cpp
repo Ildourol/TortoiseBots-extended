@@ -914,7 +914,7 @@ bool HireProvisionService::CreateCandidate(HireSelection const& sel, uint32_t re
                     hasHorde = true;
             } while (rows->NextRow());
         }
-        std::vector<PlayerCacheData*> cached;
+        std::vector<PlayerCacheData const*> cached;
         sObjectMgr.GetPlayerDataForAccount(id, cached);
         // The row saved async is also missing from the faction read: a cached character of the other
         // team (core ObjectMgr.h PlayerCacheData::uiRace, same TeamForRace) vetoes too.
@@ -1129,7 +1129,7 @@ bool HireProvisionService::EnsureGrouped(Player* master, Player* bot)
     auto* previousInvite = bot->GetGroupInvite();
     WorldPacket packet;
     packet << bot->GetName() << uint32(0);
-    master->GetSession()->HandleGroupInviteOpcode(packet);
+    TortoiseBots::HandleBotOpcode(master->GetSession(), &WorldSession::HandleGroupInviteOpcode, packet);
     if (bot->GetGroupInvite() == previousInvite)
         return false;
 

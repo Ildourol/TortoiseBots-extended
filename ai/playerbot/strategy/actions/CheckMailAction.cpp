@@ -2,7 +2,11 @@
 #include "playerbot/playerbot.h"
 #include "CheckMailAction.h"
 #include "Mail/Mail.h"
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+#include "Chat/MasterPlayer.h"
+#else
 #include "MapNodes/MasterPlayer.h"
+#endif
 #include "Guild/GuildMgr.h"
 #include "Guild/Guild.h"
 
@@ -15,7 +19,7 @@ using namespace ai;
 bool CheckMailAction::Execute(Event& event)
 {
     WorldPacket p;
-    bot->GetSession()->HandleQueryNextMailTime(p);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleQueryNextMailTime, p);
 
     MasterPlayer* master = bot->GetSession() ? bot->GetSession()->GetMasterPlayer() : nullptr;
     if (!master)
@@ -143,7 +147,7 @@ bool CheckMailAction::CanTakeGuildMail(Mail* mail, MasterPlayer* master)
         return true;
     if (mail->items.empty())
         return false;
-    Item* item = master->GetMItem(mail->items[0].item_guid);
+    Item* item = master->GetMItem(BotMailItemGuid(mail->items[0]));
     ItemPosCountVec dest;
     return item && bot->CanStoreItem(NULL_BAG, NULL_SLOT, dest, item, false) == EQUIP_ERR_OK;
 }
@@ -163,7 +167,7 @@ void CheckMailAction::TakeGuildMail(Mail* mail)
     }
     while (!mail->items.empty())
     {
-        uint32 itemGuid = mail->items[0].item_guid;
+        uint32 itemGuid = BotMailItemGuid(mail->items[0]);
         Item* item = master->GetMItem(itemGuid);
         if (!item)
             break;
@@ -227,7 +231,7 @@ void CheckMailAction::QueueDisenchantMail(Mail* mail)
     {
         if (!TortoiseBots::GuildOrders::DisenchantIntakeHasRoom(freeSlots, waiting))
             break;
-        uint32_t infoGuid = mail->items[0].item_guid;
+        uint32_t infoGuid = BotMailItemGuid(mail->items[0]);
         Item* item = master->GetMItem(infoGuid);
         if (!item)
             break;
@@ -289,7 +293,7 @@ void CheckMailAction::ProcessMail(Mail* mail, Player* owner)
 
     for (MailItemInfoVec::iterator i = mail->items.begin(); i != mail->items.end(); ++i)
     {
-        Item *item = master->GetMItem(i->item_guid);
+        Item *item = master->GetMItem(BotMailItemGuid(*i));
         if (!item)
             continue;
 
@@ -303,7 +307,7 @@ void CheckMailAction::ProcessMail(Mail* mail, Player* owner)
 
         MailDraft draft("Item(s) you've sent me", body.str());
         draft.AddItem(item);
-        master->RemoveMItem(i->item_guid);
+        master->RemoveMItem(BotMailItemGuid(*i));
         draft.SendMailTo(MailReceiver(owner), MailSender(bot));
         return;
     }

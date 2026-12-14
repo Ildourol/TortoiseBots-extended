@@ -47,7 +47,7 @@ namespace ai
         uint32 roles_mask = 0;
         p << player->GetName();
         p << roles_mask;
-        inviter->GetSession()->HandleGroupInviteOpcode(p);
+        TortoiseBots::HandleBotOpcode(inviter->GetSession(), &WorldSession::HandleGroupInviteOpcode, p);
 
         return true;
     }

@@ -319,7 +319,7 @@ bool SellAction::Sell(Player* requester, Item* item, Creature* vendor)
 
     WorldPacket p;
     p << vendorguid << itemguid << count;
-    bot->GetSession()->HandleSellItemOpcode(p);
+    TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleSellItemOpcode, p);
 
     if (ai->HasCheat(BotCheatMask::gold))
     {

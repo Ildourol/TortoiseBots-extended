@@ -1,5 +1,9 @@
 #include "MountValues.h"
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+#include "CollectionMgr.h"
+#else
 #include "MountManager.hpp"
+#endif
 #include "playerbot/ChatHelper.h"
 #include "playerbot/strategy/AiObjectContext.h"
 #include "BudgetValues.h"
@@ -159,8 +163,13 @@ uint32 MountValue::GetMountSpell(uint32 itemId)
     // Tortoise collection mounts use a generic item spell (46499) and keep the
     // actual mount spell in the core-owned collection_mount table. Consult
     // that authoritative mapping before falling back to classic item spells.
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    if (uint32 collectionSpell = sCollectionMgr.GetSpellId(COLLECTION_MOUNT, itemId))
+        return collectionSpell;
+#else
     if (std::optional<uint32> collectionSpell = sMountMgr.GetMountSpellId(itemId))
         return *collectionSpell;
+#endif
 
     const ItemPrototype* proto = sObjectMgr.GetItemPrototype(itemId);
 

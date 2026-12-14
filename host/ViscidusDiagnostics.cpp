@@ -98,7 +98,7 @@ void ViscidusDiagnostics::OnUnitUpdate(Unit* unit, uint32)
         // the subsequent glob summon is independent evidence of shattering.
         if (Aura* aura = unit->GetAura(25937, EFFECT_INDEX_1))
         {
-            uint32 hits = uint32(std::max(0, aura->GetModifier()->m_amount));
+            uint32 hits = uint32(std::max<int32>(0, aura->GetModifier()->m_amount));
             if (hits != cycle.hits)
             {
                 cycle.hits = hits;

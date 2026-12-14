@@ -45,7 +45,7 @@ class BotLfgChatWiringTest(unittest.TestCase):
     def test_post_in_channel_pins(self):
         fn = body(SVC, "void BotLfgService::PostInChannel(", "\n}\n")
         for snippet in ("BotLfgAdvert::PostText(", "BotLfgAdvert::DungeonName(",
-                        "GetOrCreateChannel(BotLfgAdvert::kChannel)", "AsyncSay(", "++group.posts",
+                        "SayInBotChannel(*leader, BotLfgAdvert::kChannel, text)", "++group.posts",
                         "group.lastPostMs = m_nowMs", "m_channelPosted["):
             self.assertIn(snippet, fn)
 
@@ -102,7 +102,8 @@ class BotLfgWhisperWiringTest(unittest.TestCase):
     def test_handle_whisper_pins(self):
         fn = body(SVC, "void BotLfgService::HandleWhisper(", "\n}\n")
         ordered = ("HasNetworkTransport()", "BotManager::Instance().IsBot(", "BotLfgAdvert::IsInviteRequest(",
-                   "BotLfgAdvert::PlayerFitsRole(", "BotLfgAdvert::DecideWhisper(", "HandleGroupInviteOpcode(",
+                   "BotLfgAdvert::PlayerFitsRole(", "BotLfgAdvert::DecideWhisper(",
+                   "HandleBotOpcode(leader->GetSession(), &WorldSession::HandleGroupInviteOpcode,",
                    "GetGroupInvite()")
         for snippet in ordered:
             self.assertIn(snippet, fn)

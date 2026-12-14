@@ -1619,7 +1619,9 @@ bool PlayerbotAI::CastSpell(uint32 spellId, float x, float y, float z, Item* ite
     if (bot->IsFlying() || bot->IsTaxiFlying())
         return false;
 
+#ifndef TORTOISEBOTS_VMANGOS_HOST
     bot->ClearUnitState(UNIT_STAT_CHASE);
+#endif
     bot->ClearUnitState(UNIT_STAT_FOLLOW);
 
     bool failWithDelay = false;
@@ -1793,7 +1795,7 @@ bool PlayerbotAI::CastPetSpell(uint32 spellId, Unit* target)
         data << pet->getObjectGuid();
         data << command;
         data << (target ? target->getObjectGuid() : ObjectGuid());
-        bot->GetSession()->HandlePetAction(data);
+        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandlePetAction, data);
         return true;
     }
 

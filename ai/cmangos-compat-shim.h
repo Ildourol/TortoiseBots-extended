@@ -90,7 +90,9 @@ inline Item* FindItemByEntryCompat(Player* player, uint32 itemEntry)
 // Mature strategy code uses GenericTransport for the core's ordinary
 // Transport type. Keep the alias local to the module; it is not a vehicle API.
 class Transport;
+#ifndef TORTOISEBOTS_VMANGOS_HOST
 typedef Transport GenericTransport;
+#endif
 
 // cmangos's CreatureAI base is named UnitAI; Penqle uses CreatureAI. Same shape.
 class CreatureAI;
@@ -143,6 +145,7 @@ enum DistanceCalculation { DIST_CALC_NONE = 0, DIST_CALC_BOUNDING_RADIUS = 1, DI
 // cmangos has BarGoLink (console progress bar). Penqle has no equivalent.
 // Define as a complete stub class so the bot's BarGoLink pointer dereferences
 // and method calls compile (no-op at runtime).
+#ifndef TORTOISEBOTS_VMANGOS_HOST
 class BarGoLink {
 public:
     BarGoLink() {}
@@ -151,6 +154,7 @@ public:
     void Step() {}
     static void SetOutputState(bool /*state*/) {}
 };
+#endif
 
 // === DBC store aliases ===
 // cmangos accesses spell DBC via `sSpellTemplate.LookupEntry<SpellEntry>(id)`.
@@ -484,10 +488,6 @@ private:
 };
 inline CmangosAreaTriggerStoreProxy sAreaTriggerStore;
 
-// === LfgRoles / LfgRolePriority (cmangos) — bot module's own ClassRoles is similar ===
-typedef ClassRoles LfgRoles;
-typedef RolesPriority LfgRolePriority;
-
 // === Taxi route view (cmangos has Taxi::Map for in-flight spline tracking) ===
 // Penqle exposes the active route through Player::GetTaxi().GetTaxiPath(). Keep
 // the donor-facing view local to the module while reading that live core path.
@@ -700,8 +700,10 @@ inline char const* GetSpellCastResultString(SpellCastResult res)
 // In this core (vMaNGOS lineage) the "opening object/lock" target flag is TARGET_FLAG_UNK1 (0x4000,
 // DBCEnums.h; e.g. spell 11434 has Targets 16384). The cmangos donor's 0x100 is TARGET_FLAG_UNIT_UNK here.
 // UseItemAction.cpp static_asserts the value; tools/test_target_flag_locked.py pins this line.
+#ifndef TORTOISEBOTS_VMANGOS_HOST
 #ifndef TARGET_FLAG_LOCKED
 #define TARGET_FLAG_LOCKED TARGET_FLAG_UNK1
+#endif
 #endif
 #ifndef SPELL_STATE_TARGETING
 #define SPELL_STATE_TARGETING 0
@@ -789,17 +791,100 @@ inline CmangosSkillLineAbilityStoreProxy sSkillLineAbilityStore;
 struct CmangosChatChannelsStoreProxy
 {
     template<typename T = ChatChannelsEntry>
-    T const* LookupEntry(uint32 id) const { return sObjectMgr.GetChannelEntryFor(id); }
+    T const* LookupEntry(uint32 id) const
+    {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        return ::GetChannelEntryFor(id);
+#else
+        return sObjectMgr.GetChannelEntryFor(id);
+#endif
+    }
     uint32 GetNumRows() const { return 0; }
 };
 inline CmangosChatChannelsStoreProxy sChatChannelsStore;
 
-// === sGOStorage (cmangos) → sObjectMgr.GetGameObjectInfo ===
+namespace TortoiseBots
+{
+inline GameObjectInfo const* GetGameObjectTemplate(uint32 entry)
+{
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    return sObjectMgr.GetGameObjectTemplate(entry);
+#else
+    return sObjectMgr.GetGameObjectInfo(entry);
+#endif
+}
+
+inline uint32 BotWorldUpdateDelay()
+{
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    return sWorld.GetCurrentDiff();
+#else
+    return sWorld.GetAverageDiff();
+#endif
+}
+
+inline bool HasAreaTriggerScript(uint32 triggerId)
+{
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    AreaTriggerEntry const* trigger = sObjectMgr.GetAreaTrigger(triggerId);
+    return trigger && (trigger->script_id || trigger->script_name);
+#else
+    return sScriptMgr.GetAreaTriggerScriptId(triggerId) != 0;
+#endif
+}
+
+inline bool IsTargetableByPlayer(Unit const* target, Player const* caster)
+{
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    return target->IsTargetableBy(caster);
+#else
+    return target->IsTargetable(true, true);
+#endif
+}
+
+inline ObjectGuid QuestSharer(Player* player)
+{
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    auto const& share = player->GetQuestShareInfo();
+    return share ? share->PlayerGuid : ObjectGuid();
+#else
+    return player->GetDividerGuid();
+#endif
+}
+
+inline void ClearBotQuestShare(Player* player)
+{
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    player->ClearQuestShareInfo();
+#else
+    player->SetDividerGuid(ObjectGuid());
+#endif
+}
+}
+
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+#define getQuestStatusMap GetQuestStatusMap
+#define getPetType GetPetType
+#define isLogingOut IsLogingOut
+#define PLAYER_FIELD_LIFETIME_HONORABLE_KILLS PLAYER_FIELD_LIFETIME_HONORBALE_KILLS
+#endif
+
+// === sGOStorage (cmangos) ===
 struct CmangosGOStorageProxy
 {
     template<typename T = GameObjectInfo>
-    T const* LookupEntry(uint32 id) const { return sObjectMgr.GetGameObjectInfo(id); }
-    uint32 GetMaxEntry() const { return sObjectMgr.GetMaxGameObjectInfoEntry() + 1; }
+    T const* LookupEntry(uint32 id) const { return TortoiseBots::GetGameObjectTemplate(id); }
+    uint32 GetMaxEntry() const
+    {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+        return m_upperBound.Get(sObjectMgr.GetGameObjectInfoMap());
+#else
+        return sObjectMgr.GetMaxGameObjectInfoEntry() + 1;
+#endif
+    }
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    mutable CmangosMapUpperBoundCache<GameObjectInfoMap> m_upperBound;
+#endif
 };
 inline CmangosGOStorageProxy sGOStorage;
 
@@ -871,11 +956,19 @@ inline uint32 GetSpellCastTime(SpellEntry const* spellInfo, Spell const* spell =
 }
 // 3-arg form: cmangos signature is GetSpellCastTime(SpellEntry, caster, Spell).
 inline uint32 GetSpellCastTime(SpellEntry const* spellInfo, WorldObject* caster, Spell const* spell = nullptr) {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    return spellInfo ? spellInfo->GetCastTime(caster ? caster->ToSpellCaster() : nullptr, const_cast<Spell*>(spell)) : 0;
+#else
     return spellInfo ? spellInfo->GetCastTime(caster, const_cast<Spell*>(spell)) : 0;
+#endif
 }
 // IsNextMeleeSwingSpell: cmangos free function checking SPELL_ATTR_ON_NEXT_SWING_1/_2.
 inline bool IsNextMeleeSwingSpell(SpellEntry const* spellInfo) {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    return spellInfo && spellInfo->IsNextMeleeSwingSpell();
+#else
     return spellInfo && (spellInfo->Attributes & (SPELL_ATTR_ON_NEXT_SWING_1 | SPELL_ATTR_ON_NEXT_SWING_2));
+#endif
 }
 inline uint32 GetSpellRecoveryTime(SpellEntry const* spellInfo) {
     return spellInfo ? spellInfo->GetRecoveryTime() : 0;
@@ -912,10 +1005,12 @@ inline AreaEntry const* GetAreaEntryByMapId(uint32 mapId) {
 inline CmangosSpellTemplateProxy* GetSpellStore() { return &sSpellTemplate; }
 
 // === GetApplicationStartTime (cmangos) — free function returning startup timestamp ===
+#ifndef TORTOISEBOTS_VMANGOS_HOST
 inline std::chrono::system_clock::time_point GetApplicationStartTime() {
     static auto s_start = std::chrono::system_clock::now();
     return s_start;
 }
+#endif
 
 // === GetTeamIndexByTeamId (cmangos) → BattleGround static method ===
 // Provide free-function forwarder. (BattleGround.h has it as a static.)
@@ -947,11 +1042,13 @@ enum LootStatusFlags : uint32 {
 
 // === SPELL_ATTR_ON_NEXT_SWING aliases ===
 // cmangos has SPELL_ATTR_ON_NEXT_SWING / _NO_DAMAGE; Penqle has SPELL_ATTR_ON_NEXT_SWING_1/_2.
+#ifndef TORTOISEBOTS_VMANGOS_HOST
 #ifndef SPELL_ATTR_ON_NEXT_SWING
 #define SPELL_ATTR_ON_NEXT_SWING SPELL_ATTR_ON_NEXT_SWING_1
 #endif
 #ifndef SPELL_ATTR_ON_NEXT_SWING_NO_DAMAGE
 #define SPELL_ATTR_ON_NEXT_SWING_NO_DAMAGE SPELL_ATTR_ON_NEXT_SWING_2
+#endif
 #endif
 
 // === UNIT_FLAG_UNTARGETABLE / UNIT_FLAG_UNINTERACTIBLE (cmangos names) ===
@@ -966,7 +1063,11 @@ enum LootStatusFlags : uint32 {
 // === IsAutoRepeatRangedSpell (cmangos free function) ===
 // Penqle's SpellEntry has IsAutoRepeatRangedSpell as a method. Wrap as free fn.
 inline bool IsAutoRepeatRangedSpell(SpellEntry const* spellInfo) {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    return spellInfo && spellInfo->IsAutoRepeatRangedSpell();
+#else
     return spellInfo && (spellInfo->AttributesEx2 & SPELL_ATTR_EX2_AUTOREPEAT_FLAG);
+#endif
 }
 
 // === Penqle/CMaNGOS spelling compatibility ===
@@ -1011,3 +1112,83 @@ inline bool isRealPlayer_Helper(Player* p) {
 }
 inline bool IsInGroup_Helper(Player* a, Player* b, bool sameGroup=false) { if (!a || !b) return false; Group* g = a->GetGroup(); if (!g) return false; if (sameGroup) { Group* og = b->GetGroup(); return g == og; } return g->IsMember(b->GetObjectGuid()); }
 inline bool IsRealPlayer_Helper(Player* p) { return isRealPlayer_Helper(p); }
+
+inline uint32 BotAreaTriggerMapId(AreaTriggerEntry const& entry) {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    return entry.map_id;
+#else
+    return entry.mapid;
+#endif
+}
+
+inline uint32 BotMailItemGuid(MailItemInfo const& info) {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    return info.itemGuid;
+#else
+    return info.item_guid;
+#endif
+}
+
+inline uint32 BotMailItemTemplate(MailItemInfo const& info) {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    return info.itemId;
+#else
+    return info.item_template;
+#endif
+}
+
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+#ifndef AREA_FLAG_CAPITAL
+#define AREA_FLAG_CAPITAL AREA_FLAG_LINKED_CHAT
+#endif
+#ifndef AREA_FLAG_CITY
+#define AREA_FLAG_CITY AREA_FLAG_ALLOW_TRADE_CHANNEL
+#endif
+#ifndef AREA_FLAG_SLAVE_CAPITAL
+#define AREA_FLAG_SLAVE_CAPITAL AREA_FLAG_LINKED_CHAT_SPECIAL_AREA
+#endif
+#ifndef AREA_FLAG_DUEL
+#define AREA_FLAG_DUEL AREA_FLAG_ALLOW_DUELING
+#endif
+#ifndef UNIT_STAT_NO_FREE_MOVE
+#define UNIT_STAT_NO_FREE_MOVE UNIT_STAT_CAN_NOT_MOVE
+#endif
+#ifndef UNIT_STAT_CAN_NOT_REACT_OR_LOST_CONTROL
+#define UNIT_STAT_CAN_NOT_REACT_OR_LOST_CONTROL (UNIT_STAT_CAN_NOT_REACT | UNIT_STAT_STUNNED | UNIT_STAT_FLEEING | UNIT_STAT_CONFUSED)
+#endif
+#ifndef SPELL_ATTR_TRADESPELL
+#define SPELL_ATTR_TRADESPELL SPELL_ATTR_IS_TRADESKILL
+#endif
+#ifndef AURA_INTERRUPT_FLAG_NOT_SEATED
+#define AURA_INTERRUPT_FLAG_NOT_SEATED AURA_INTERRUPT_STANDING_CANCELS
+#endif
+#ifndef SPELL_ATTR_OUTDOORS_ONLY
+#define SPELL_ATTR_OUTDOORS_ONLY SPELL_ATTR_ONLY_OUTDOORS
+#endif
+#ifndef SPELL_ATTR_CASTABLE_WHILE_MOUNTED
+#define SPELL_ATTR_CASTABLE_WHILE_MOUNTED SPELL_ATTR_ALLOW_WHILE_MOUNTED
+#endif
+#ifndef SPELL_ATTR_RANGED
+#define SPELL_ATTR_RANGED SPELL_ATTR_USES_RANGED_SLOT
+#endif
+#ifndef SPELL_ATTR_EX_DISPEL_AURAS_ON_IMMUNITY
+#define SPELL_ATTR_EX_DISPEL_AURAS_ON_IMMUNITY SPELL_ATTR_EX_IMMUNITY_PURGES_EFFECT
+#endif
+#ifndef SPELL_ATTR_EX2_IGNORE_LOS
+#define SPELL_ATTR_EX2_IGNORE_LOS SPELL_ATTR_EX2_IGNORE_LINE_OF_SIGHT
+#endif
+#ifndef SPELL_ATTR_EX2_TAME_BEAST
+#define SPELL_ATTR_EX2_TAME_BEAST SPELL_ATTR_EX2_SPECIAL_TAMING_FLAG
+#endif
+#ifndef SPELL_INTERRUPT_FLAG_INTERRUPT
+#define SPELL_INTERRUPT_FLAG_INTERRUPT SPELL_INTERRUPT_FLAG_STUN
+#endif
+#endif
+
+inline char const* BotItemNameCStr(ItemPrototype const* proto) {
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    return (proto && proto->Name1) ? proto->Name1 : "";
+#else
+    return proto ? proto->Name1.c_str() : "";
+#endif
+}

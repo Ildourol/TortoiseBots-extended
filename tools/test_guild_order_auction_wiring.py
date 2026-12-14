@@ -155,8 +155,8 @@ class GuildOrderAuctionWiringTest(unittest.TestCase):
         self.assertIn("LowestListingUnitPrice(auctionHouse, itemId)", relist)
         self.assertIn("RelistTotal(unitPrice, postCount)", relist)
         self.assertIn("kRelistDurationMinutes", relist)
-        self.assertIn("HandleSplitItemOpcode(", relist)
-        self.assertIn("HandleAuctionSellItem(", relist)
+        self.assertIn("&WorldSession::HandleSplitItemOpcode", relist)
+        self.assertIn("&WorldSession::HandleAuctionSellItem", relist)
         execute = body(BUY, "bool GuildOrderBuyAction::Execute(", "\nbool GuildOrderTakeMailAction")
         self.assertIn("PendingRelist(botGuidLow, relistItemId, relistCount, relistUnitPrice)",
             execute)
