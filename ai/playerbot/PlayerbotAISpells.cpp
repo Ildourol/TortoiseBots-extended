@@ -25,6 +25,20 @@ using namespace ai;
 
 namespace
 {
+bool IsAreaOrChainSpell(SpellEntry const* spellInfo)
+{
+    if (!spellInfo || spellInfo->IsAreaOfEffectSpell())
+        return true;
+
+    for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        if (spellInfo->Effect[i] && spellInfo->EffectChainTarget[i] > 1)
+            return true;
+    }
+
+    return false;
+}
+
 // Would Spell::prepare() refuse this cast for lack of power?
 //
 // The throwaway Spell the CanCastSpell probes build never runs prepare(), and
@@ -738,6 +752,9 @@ bool PlayerbotAI::CheckCanCastSpell(uint32 spellid, Unit* target, uint8 effectMa
         bool damage = false;
         for (int32 i = EFFECT_INDEX_0; i <= EFFECT_INDEX_2; i++)
         {
+            if (effectMask && !(effectMask & (1u << i)))
+                continue;
+
             // direct damage
             if (spellInfo->Effect[(SpellEffectIndex)i] == SPELL_EFFECT_SCHOOL_DAMAGE)
             {
@@ -757,11 +774,48 @@ bool PlayerbotAI::CheckCanCastSpell(uint32 spellid, Unit* target, uint8 effectMa
 
         if (damage)
         {
-            // Damage spells skip the per-effect check below (mechanic/effect immunities do not stop damage),
-            // but a school or damage immunity (fire elementals, Ice Block) makes the cast do nothing: report it
-            // as not castable so the rotation falls through to the next row (e.g. Frostbolt).
-            if (target->IsImmuneToDamage(spellInfo->GetSpellSchoolMask(), spellInfo) ||
-                target->IsImmuneToSpell(spellInfo, bot == target))
+            // Damage spells skip the general per-effect check below (mechanic/effect immunities do not stop damage),
+            // but a school or damage immunity (fire elementals, Ice Block) or whole-spell immunity makes the cast do
+            // nothing: report it as not castable so the rotation falls through to the next row (e.g. Frostbolt).
+            bool immune = target->IsImmuneToDamage(spellInfo->GetSpellSchoolMask(), spellInfo) ||
+                target->IsImmuneToSpell(spellInfo, bot == target);
+
+            // Narrow gap: if a single-target harmful direct-damage/DoT spell is not caught by the whole-spell
+            // checks above, skip it only when every active non-self effect is immune on the target.
+            // AoE/chain spells can still hit other targets, and partial-effect spells (e.g. Frostbolt damage on
+            // a snare-immune boss) remain castable. Note: Serpent Sting on mechanicals is already covered by
+            // stock core whole-spell poison dispel immunity in Unit::IsImmuneToSpell.
+            if (!immune && target != bot && !IsPositiveSpell(spellInfo) && !IsAreaOrChainSpell(spellInfo))
+            {
+                bool anyTargetEffect = false;
+                bool allTargetEffectsImmune = true;
+                for (int32 i = EFFECT_INDEX_0; i <= EFFECT_INDEX_2; i++)
+                {
+                    if (effectMask && !(effectMask & (1u << i)))
+                        continue;
+
+                    SpellEffectIndex effIdx = (SpellEffectIndex)i;
+                    if (!spellInfo->Effect[effIdx])
+                        continue;
+
+                    uint32 targetA = spellInfo->EffectImplicitTargetA[effIdx];
+                    uint32 targetB = spellInfo->EffectImplicitTargetB[effIdx];
+                    if (targetA == TARGET_UNIT_CASTER && (!targetB || targetB == TARGET_UNIT_CASTER))
+                        continue;
+
+                    anyTargetEffect = true;
+                    if (!target->IsImmuneToSpellEffect(spellInfo, effIdx, false))
+                    {
+                        allTargetEffectsImmune = false;
+                        break;
+                    }
+                }
+
+                if (anyTargetEffect && allTargetEffectsImmune)
+                    immune = true;
+            }
+
+            if (immune)
             {
                 if (checkResult)
                 {
@@ -775,6 +829,9 @@ bool PlayerbotAI::CheckCanCastSpell(uint32 spellid, Unit* target, uint8 effectMa
         {
             for (int32 i = EFFECT_INDEX_0; i <= EFFECT_INDEX_2; i++)
             {
+                if (effectMask && !(effectMask & (1u << i)))
+                    continue;
+
                 bool immune = target->IsImmuneToSpellEffect(spellInfo, (SpellEffectIndex)i, false);
                 if (immune)
                 {
