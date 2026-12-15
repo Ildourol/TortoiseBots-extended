@@ -4,6 +4,12 @@
 
 ---
 
+## 2026-12-15 — Fix Stack Overflow in `RtiTargetValue::CalculateFocus`
+
+- **`ai/playerbot/strategy/values/RtiTargetValue.h`:** Qualified the `Calculate()` call inside `RtiTargetValue::CalculateFocus()` as `RtiTargetValue::Calculate()`. Previously, the unqualified virtual call dispatched back into derived overrides (`DpsTargetValue::Calculate()`, `DpsAoeTargetValue::Calculate()`, and `TankTargetValue::Calculate()`), causing infinite mutual recursion until thread stack overflow (`0xc00000fd`).
+
+---
+
 ## 2026-12-15 — VMaNGOS Character Migration Ledger (`module_migrations`)
 
 - **`tools/prepare_vmangos_migrations.py` & `docs/developers/vmangos-port.md`:** When `--output` is passed, `prepare_vmangos_migrations.py` now emits `register_module_migrations.sql` to record the 35 staged character migrations in core's `characters.module_migrations` (`module = 'TortoiseBots'`, `filename = '<id>_char.sql'`) and remove any legacy rows for those IDs from `characters.migrations`. This eliminates `WARNING! Database 'characters' has the following extra migrations:` from `Database::CheckRequiredMigrations` (`src/shared/migrations_list.h`) without changing any SQL fingerprints in `data/vmangos/baseline.json`.

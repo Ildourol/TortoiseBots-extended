@@ -61,7 +61,7 @@ namespace ai
         Unit* CalculateFocus()
         {
             std::string const own = AI_VALUE(std::string, type);
-            if (Unit* unit = Calculate())
+            if (Unit* unit = RtiTargetValue::Calculate())
                 return unit;
             std::string const fallback = FocusFallbackMark(own, false);
             return fallback.empty() ? nullptr : CalculateMark(fallback);
