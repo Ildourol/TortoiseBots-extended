@@ -1,6 +1,24 @@
+---
+id: changelog-history
+title: Change & Import History
+category: developers
+summary: Chronological history of TortoiseBots-extended changes, fixes, and donor imports.
+tags: [changelog, history, imports]
+---
+
 # TortoiseBots-Extended — Change & Import History
 
 > **Read-Only Reference Flag:** `C:\Users\Admin\AntigravityProfiles\Projects Twow\Turtle wow core\tortoise-wow-original-dev` is strictly read-only. All Turtle WoW custom spells, talents, items, and policies (`PetSpellRankPolicy.h`, `CcMarkHoldPolicy.h`, `Polymorph: Turtle`/`Pig`, etc.) were preserved untouched.
+
+---
+
+## 2026-12-15 — ComfyCraft Audit Fixes (Charge Guard, Immunity Checks, Ranged Weights, Misc-Armor Weapon Filter)
+
+- **Warrior Charge Movement Guard (`ai/playerbot/PlayerbotAI.h`, `ai/playerbot/PlayerbotAI.cpp`, `ai/playerbot/strategy/actions/MovementActions.cpp`; donor `dbba0e7e657e11891a33fcd711b1d7519b9c7bae`):** Added `PlayerbotAI::IsCharging()` checking `!bot->IsStopped()` and active symbolic `CHARGE_MOTION_TYPE` (declared in both VMaNGOS and native Turtle `MotionMaster.h`), kept separate from `CanMove()` so `UpdateAI` does not trigger `StopMoving()`, guarded `MovementAction::MoveTo2()`, `MovementAction::Follow()`, and `MovementAction::ChaseTo()` ahead of any path/spline/stop side effects, and retained the existing `EFFECT_MOTION_TYPE` check at the `ChaseTo()` fallback. The movement wiring test checks that the Charge guard runs before the paths can change movement.
+- **Single-Target Harmful Damage/DoT Per-Effect Immunity (`ai/playerbot/PlayerbotAISpells.cpp`; donor `4ef215be823f93589d5a2b5ac6490891f30e5e22`):** Preserved existing healing/non-damage per-effect checks, whole-spell `IsImmuneToDamage` / `IsImmuneToSpell` checks, and `GenericSpellActions.cpp` unchanged; added `IsAreaOrChainSpell()` (using `IsAreaOfEffectSpell()` and `EffectChainTarget > 1`) and narrowed the new per-effect `IsImmuneToSpellEffect` check to wholly immune single-target harmful direct-damage/DoT spells (skipping purely self-targeted `TARGET_UNIT_CASTER` effects and honoring `effectMask`). Preserves partial-effect spells (e.g., Frostbolt on a snare-immune boss); Serpent Sting on mechanicals is already covered by stock core whole-spell poison dispel immunity in `Unit::IsImmuneToSpell`.
+- **Warrior & Rogue Ranged DPS Weights (`data/sql/world/20261215230000_world.sql`; donor `dbba0e7e657e11891a33fcd711b1d7519b9c7bae`):** Non-destructive, idempotent world migration inserting default `rgddps = 7` (Warrior specs `1, 2, 3`) and `rgddps = 5` (Rogue specs `10, 11, 12`) only when the target `(id, name, class)` row matches in `ai_playerbot_weightscales` and `rgddps` is absent in `ai_playerbot_weightscale_data` (`WHERE NOT EXISTS`; no unique key, preserves custom values). Updated `world` digest in `data/vmangos/baseline.json`. Previously generated ranged candidate pools refresh on the existing regenerable-cache rebuild process (`AiPlayerbot.GenerateItemCaches = 1`); live scoring applies immediately after restart. Apply `data/sql/world/20261215230000_world.sql` standalone via the realm's existing world SQL procedure after confirming matching seeded specs (`prepare_vmangos_migrations.py` handles preflight and character SQL staging only; VMaNGOS native module SQL auto-updater is intentionally absent).
+- **Invalid `ARMOR_MISC` Weapon Slot Filter (`ai/playerbot/RandomItemMgr.cpp`; donor `f96226e`):** Rejected `ITEM_CLASS_ARMOR` + `ITEM_SUBCLASS_ARMOR_MISC` items with weapon `InventoryType` (`INVTYPE_WEAPON`, `INVTYPE_2HWEAPON`, `INVTYPE_WEAPONMAINHAND`, `INVTYPE_WEAPONOFFHAND`, such as item `7009`) in `IsRandomGearCandidate()`, `CanEquipItemNew()`, and persisted `BuildEquipCache()` load (via `sObjectMgr.GetItemPrototype(itemId)`, preserving missing-prototype rows and deliberate `INVTYPE_HOLDABLE`/shields).
+- **Urgent Heal Wand Stop Evaluation:** Verified `WandPolicy.h` (`HealerWandAllowed`, `StopWandAction`, `ShootSleepMs`) and `PriestStrategy` (`"wand blocks cast"` / `"healer wand not allowed"` at `ACTION_CRITICAL_HEAL + 4`) already handle urgent heal wand interruption; no duplicate heuristic added.
 
 ---
 
