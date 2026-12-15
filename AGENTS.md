@@ -85,7 +85,7 @@ Use the smallest check that proves the change, and never report runtime behaviou
 - Runtime: the smallest relevant check (server boots, module loads, bot enters world and acts, clean logout/shutdown, no DB/session errors in the log).
 - Core-seam or build-gating change: module build while iterating, full module ON/OFF matrix before handing over.
 - VMaNGOS pre-apply & contract checks: `python tools/prepare_vmangos_migrations.py --core <core-checkout>` (read-only migration preflight), `python -B -m unittest discover -s tools -p test_vmangos_port.py`, and `tools/verify_penqle_host_contract.sh` (note: `--core` legacy PlayerBots check fails by design when `BUILD_PLAYERBOTS=OFF`).
-- Windows VMaNGOS test builds and migration staging live in `C:\Users\Admin\AntigravityProfiles\Projects Twow\vmangos-test-builds` (`build-tortoisebots` with `-DMODULE_TORTOISEBOTS=static -DBUILD_PLAYERBOTS=OFF`, `build-core-only` with `-DMODULE_TORTOISEBOTS=disabled -DBUILD_PLAYERBOTS=ON`, and staging outputs).
+- **All** Windows VMaNGOS test builds and migration staging MUST go exclusively in `C:\Users\Admin\AntigravityProfiles\Projects Twow\vmangos-test-builds` (`build-tortoisebots` with `-DMODULE_TORTOISEBOTS=static -DBUILD_PLAYERBOTS=OFF`, `build-core-only` with `-DMODULE_TORTOISEBOTS=disabled -DBUILD_PLAYERBOTS=ON`, `build-all-modules`, and `staging-repack-sql`). **Never** create test build folders inside `TortoiseBots-extended`, `core`, `Turtle wow modules`, or any individual module folder.
 
 ## Reporting
 
@@ -93,5 +93,6 @@ End each task with: files changed (core vs module), any new host hook and why, b
 
 ## Changelog & Documentation Scope
 
+- **Unified Master Plan File (`docs/PLANS.md`):** Track all `TortoiseBots-extended` implementation, import, and remediation plans in the single unified master file [`docs/PLANS.md`](docs/PLANS.md) (registered in `docs/manifest.yaml`). **Never** create separate `.md` files for individual plans.
 - Document every commit, fix, or change made in `TortoiseBots-extended` in this repository's own doc location: [`docs/CHANGELOG_HISTORY.md`](docs/CHANGELOG_HISTORY.md) (alongside [`CHANGELOG.md`](CHANGELOG.md) and the `docs/` OKF sync table above).
 - **Do NOT** report or log `TortoiseBots-extended` commits, fixes, or changes in `C:\Users\Admin\AntigravityProfiles\Projects Twow\Twow-Master-Changelog`. `Twow-Master-Changelog` is linked **only** into `C:\Users\Admin\AntigravityProfiles\Projects Twow\Turtle wow server vmangos` to track changes and commits applied to the repack server.
