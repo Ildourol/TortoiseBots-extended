@@ -23,9 +23,16 @@ char * strstri (const char* str1, const char* str2);
 
 namespace
 {
+    bool IsInvalidMiscArmorWeapon(ItemPrototype const* proto)
+    {
+        return proto && proto->Class == ITEM_CLASS_ARMOR && proto->SubClass == ITEM_SUBCLASS_ARMOR_MISC &&
+            (proto->InventoryType == INVTYPE_WEAPON || proto->InventoryType == INVTYPE_2HWEAPON ||
+             proto->InventoryType == INVTYPE_WEAPONMAINHAND || proto->InventoryType == INVTYPE_WEAPONOFFHAND);
+    }
+
     bool IsRandomGearCandidate(ItemPrototype const* proto, uint8 clazz)
     {
-        if (!proto)
+        if (!proto || IsInvalidMiscArmorWeapon(proto))
             return false;
 
         if (proto->Flags & (ITEM_FLAG_CONJURED | ITEM_FLAG_DEPRECATED | ITEM_FLAG_WRAPPER))
@@ -335,7 +342,7 @@ bool RandomItemMgr::CanEquipItemNew(ItemPrototype const* proto)
     if (proto->Bonding == BIND_QUEST_ITEM || proto->Bonding == BIND_WHEN_USE)
         return false;
 
-    if (proto->Class == ITEM_CLASS_CONTAINER)
+    if (proto->Class == ITEM_CLASS_CONTAINER || IsInvalidMiscArmorWeapon(proto))
         return false;
 
     bool properSlot = false;
@@ -3901,6 +3908,12 @@ void RandomItemMgr::BuildEquipCache()
             // Persisted rows predate the duplicate-copy rule; a copy cached
             // before the fix must not re-enter the pools on load.
             if (IsTransmogClone(itemId))
+                continue;
+
+            // Persisted rows may predate the invalid misc-armor weapon filter
+            // (e.g. Survivalist's Skinning Knife, 7009); preserve missing-prototype
+            // rows and deliberate holdables/shields untouched.
+            if (IsInvalidMiscArmorWeapon(sObjectMgr.GetItemPrototype(itemId)))
                 continue;
 
             BotEquipKey key(level, clazz, spec, slot, quality);
