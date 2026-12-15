@@ -78,12 +78,21 @@ python tools/prepare_vmangos_migrations.py --core <core-checkout> --output "C:/U
 ```
 
 Staging copies the selected migrations as `*_characters.sql` without executing
-SQL. It rejects changed inputs and existing migration IDs in the target
-checkout. Review the staged files, register them in filename order through the
-core's character migration workflow, and confirm the ledger and affected
-tables. The legacy Turtle updater cleanup and historical player data repairs
-are excluded. For an existing original-host realm, migrate core-owned
-characters and accounts through a separately verified conversion first.
+SQL, and also writes `register_module_migrations.sql`. It rejects changed
+inputs and existing migration IDs in the target checkout. Review the staged
+files, apply them in filename order, and run `register_module_migrations.sql`
+to record them in `characters.module_migrations` (`module = 'TortoiseBots'`,
+`filename = '<id>_char.sql'`) rather than `characters.migrations`. Recording
+them in `characters.migrations` causes core's `Database::CheckRequiredMigrations`
+to log `WARNING! Database 'characters' has the following extra migrations:`
+because those IDs are not part of core's `migrations_list.h`. On an existing
+realm that already inserted them into `characters.migrations`,
+`register_module_migrations.sql` migrates those ledger rows over to
+`module_migrations` and removes the extra rows from `migrations`. Confirm the
+ledger and affected tables. The legacy Turtle updater cleanup and historical
+player data repairs are excluded. For an existing original-host realm, migrate
+core-owned characters and accounts through a separately verified conversion
+first.
 Transfer module-owned data only after validating that every account and
 character GUID still identifies the same owner. Rebuild regenerable caches.
 

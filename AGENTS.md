@@ -52,14 +52,18 @@ Some files are too big to read whole. Search them first and read only the part y
 
 Full rules and rationale: [`docs/developers/architecture.md`](docs/developers/architecture.md). The ones you will hit:
 
-- The core builds and runs with the module off (`MODULE_TORTOISEBOTS` selects it natively; `BUILD_LEGACY_PLAYERBOTS=OFF`).
-- Core code never knows a `Player` is a bot: no `WorldSession::GetBot()`/`m_bot`/`sPlayerBotMgr`, no `if (IsBot())` in core systems. Bot sessions are generic headless transport (`SessionTransport::Headless`).
+- The core builds and runs with the module off (`MODULE_TORTOISEBOTS` selects it natively; `BUILD_PLAYERBOTS=OFF`).
+- Core code never knows a `Player` is a bot: no `WorldSession::GetBot()`/`m_bot`/`sPlayerBotMgr`, no `if (IsBot())` in core systems. Bot sessions are generic headless transport (`SessionTransport::Headless` via `HeadlessSessionMgr`), never `!GetSocket()`; keep logon-yield/GUID-preemption protections intact.
 - Solve it inside the module first; then an existing `ScriptMgr`/lifecycle hook; a new core seam only as a generic concept, kept in the small host boundary, and proposed upstream.
+- **Strict SQL & typed packet contracts:** Use `runtime/CoreSqlColumns.h` (`TB_COL_*`) for core tables (VMaNGOS `core` `ASSERT`s on unknown SQL columns) and regenerate `VmangosSessionHandlers.h` (`python vmangos-compat/gen_session_handlers.py <core-root>`) whenever `core` packet handler signatures change.
 - Coupling audit on core changes: `rg -n 'GetBot\(\)|SetBot\(|\bm_bot\b|sPlayerBotMgr|PlayerBotEntry' src` must stay explainable.
 
 ## Donors and references
 
-No donor checkouts are kept locally any more; look mod-playerbots code up online. **Harvest behaviour, not architecture**: understand the donor behaviour, reimplement it inside the module, test it, record provenance. Never vendor a donor tree or expand host coupling to ease a port.
+Local reference checkouts (`TortoiseBots-original-dev`, `tortoise-wow-original-dev`, `vmangos-ileboi-playerbots`, and `Archive Projects\Turtle wow`) are strictly **read-only**; look `mod-playerbots` code up online. **Harvest behaviour, not architecture**: understand the donor behaviour, check donor commit history for reverts or temporary hacks before porting, reimplement inside `TortoiseBots-extended` (`host/` adapters and `HeadlessSessionMgr` callbacks), test it, and record provenance. Never vendor a donor tree or expand host coupling to ease a port.
+
+- **Concurrency patterns (`vmangos-ileboi-playerbots`):** When fixing bot thread-safety bugs, queue cross-thread packets/chat under a mutex and drain via `std::queue::swap()` on `UpdateAI`, guard shared static caches with `std::shared_mutex`, and synchronize multi-bot group state via central mutex-guarded state maps rather than mutating another bot's `AiObjectContext`.
+- **Do NOT** port `ScaleBotActivity()` activity throttling (bots stay alive per `DisableActivityPriorities = 0`) or overwrite `data/sql/{world,character}/` migrations with static `PlayerBots/sql/` dumps.
 
 Lookup order: gameplay/class AI/CC/movement → mod-playerbots; sessions/lifecycle → the current core; Turtle spells/talents/items → core data (DBCs in `../tortoise-docker/data/dbc`, world DB).
 
@@ -80,8 +84,14 @@ Use the smallest check that proves the change, and never report runtime behaviou
 - Module C++: one cached build after the batch is coherent — the Docker dev loop in `../tortoise-docker` (`./dev/build-playerbots`, then `./dev/restart-server`; it builds the live `TortoiseBots` checkout). Read that repo's README first; never run destructive Docker/DB commands unless asked.
 - Runtime: the smallest relevant check (server boots, module loads, bot enters world and acts, clean logout/shutdown, no DB/session errors in the log).
 - Core-seam or build-gating change: module build while iterating, full module ON/OFF matrix before handing over.
+- VMaNGOS pre-apply & contract checks: `python tools/prepare_vmangos_migrations.py --core <core-checkout>` (read-only migration preflight), `python -B -m unittest discover -s tools -p test_vmangos_port.py`, and `tools/verify_penqle_host_contract.sh` (note: `--core` legacy PlayerBots check fails by design when `BUILD_PLAYERBOTS=OFF`).
 - Windows VMaNGOS test builds and migration staging live in `C:\Users\Admin\AntigravityProfiles\Projects Twow\vmangos-test-builds` (`build-tortoisebots` with `-DMODULE_TORTOISEBOTS=static -DBUILD_PLAYERBOTS=OFF`, `build-core-only` with `-DMODULE_TORTOISEBOTS=disabled -DBUILD_PLAYERBOTS=ON`, and staging outputs).
 
 ## Reporting
 
 End each task with: files changed (core vs module), any new host hook and why, builds/tests run and what was not run, runtime evidence, open issues and provenance.
+
+## Changelog & Documentation Scope
+
+- Document every commit, fix, or change made in `TortoiseBots-extended` in this repository's own doc location: [`docs/CHANGELOG_HISTORY.md`](docs/CHANGELOG_HISTORY.md) (alongside [`CHANGELOG.md`](CHANGELOG.md) and the `docs/` OKF sync table above).
+- **Do NOT** report or log `TortoiseBots-extended` commits, fixes, or changes in `C:\Users\Admin\AntigravityProfiles\Projects Twow\Twow-Master-Changelog`. `Twow-Master-Changelog` is linked **only** into `C:\Users\Admin\AntigravityProfiles\Projects Twow\Turtle wow server vmangos` to track changes and commits applied to the repack server.

@@ -4,7 +4,35 @@
 
 ---
 
+## 2026-12-15 — VMaNGOS Character Migration Ledger (`module_migrations`)
+
+- **`tools/prepare_vmangos_migrations.py` & `docs/developers/vmangos-port.md`:** When `--output` is passed, `prepare_vmangos_migrations.py` now emits `register_module_migrations.sql` to record the 35 staged character migrations in core's `characters.module_migrations` (`module = 'TortoiseBots'`, `filename = '<id>_char.sql'`) and remove any legacy rows for those IDs from `characters.migrations`. This eliminates `WARNING! Database 'characters' has the following extra migrations:` from `Database::CheckRequiredMigrations` (`src/shared/migrations_list.h`) without changing any SQL fingerprints in `data/vmangos/baseline.json`.
+
+---
+
+## 2026-12-15 — ScriptMgr Bot Lifecycle Hooks
+
+- **`57020af60` (2026-12-15 00:21:50 +0100) — `feat: emit OnBotLogin and OnBotLogout ScriptMgr hooks for module integration`:** Included `ScriptMgr.h` in `runtime/BotManager.cpp`, emitted `sScriptMgr.OnBotLogin(player)` at the end of `BotManager::OnPlayerLogin`, and emitted `sScriptMgr.OnBotLogout(player)` in `BotManager::OnPlayerLogout` when `record.enteredWorld` is true.
+
+---
+
+## 2026-12-14 — Follow-Up SQL Alignment, BG Path Namespacing & WorkerPool Config
+
+- **`43792cce6` (2026-12-14 21:38:07 +0100) — `fix(vmangos-port): align remaining SQL columns and namespace BG paths`:**
+  - Added `runtime/CoreSqlColumns.h` defining `TORTOISEBOTS_VMANGOS_HOST` vs. TortoiseWoW SQL column macros (`TB_COL_CHAR_DELETED`, `TB_COL_GUILD_ID`, `TB_COL_GUILD_LEADER`, `TB_COL_PETITION_PLAYER`, `TB_COL_PETITION_GUID`, `TB_COL_PET_OWNER`, `TB_COL_INV_ITEM`, `TB_COL_INV_ITEM_ENTRY`, `TB_COL_MAIL_RECEIVER`, `TB_COL_MAIL_ITEM_TEXT`, `TB_COL_AUCTION_BUYER`, `TB_COL_AUCTION_BID`) and content-phase patch mapping macros (`TB_SQL_PHASE_OF_PATCH`, `TB_SQL_TELEPORT_PHASE`, `TB_SQL_EVENT_PHASE`).
+  - Migrated non-VMaNGOS fallback SQL branches to those macros in `ai/playerbot/strategy/actions/GuildCreateActions.cpp`, `ai/playerbot/strategy/values/GuildValues.cpp`, `commands/OrderPreview.cpp`, `runtime/AhBotItemPool.cpp`, and `runtime/AhBotService.cpp`.
+  - Wrapped battleground waypoint globals (`vPaths_*` / `vPath_*`) in `namespace TortoiseBotsBgPaths` with `using namespace TortoiseBotsBgPaths;` in `ai/playerbot/strategy/actions/BattleGroundTactics.h` and `ai/playerbot/strategy/actions/BattleGroundTactics.cpp` to avoid symbol collisions with VMaNGOS core battle bots.
+- **`9f72b2d28` (2026-12-14 21:28:09 +0100) — `Add WorkerPool/TravelWorkers conf options and thread-safety locks`:**
+  - Added config options and defaults in `ai/playerbot/PlayerbotAIConfig.h`, `ai/playerbot/PlayerbotAIConfig.cpp`, and `ai/playerbot/aiplayerbot.conf.dist.in`: `AiPlayerbot.AsyncTravelPartitions` (default flipped `false` → `true`), `AiPlayerbot.WorkerPool.Enabled` (`true`), `AiPlayerbot.WorkerPool.Threads` (`0`), `AiPlayerbot.WorkerPool.MaxAutoThreads` (`8`), `AiPlayerbot.WorkerPool.MinBatchSize` (`4`), `AiPlayerbot.WorkerPool.PrewarmCap` (`256`), `AiPlayerbot.WorkerPool.PrewarmCombatValues` (`true`), and `AiPlayerbot.TravelWorkers` (`5`).
+  - Wired `workerPoolEnabled`, `workerPoolMinBatchSize`, `workerPoolPrewarmCap`, and `workerPoolPrewarmCombatValues` (pre-warming `possible attack targets` and `nearest friendly players`) into `runtime/BotManager.cpp`, and added `m_botsMutex` (`std::shared_mutex`) in `runtime/BotManager.h` / `runtime/BotManager.cpp` guarding `IsBot` and `IsRandomBot`.
+  - Replaced hardcoded travel worker limit with `sPlayerbotAIConfig.travelWorkers` and guarded `unreachableNoted` / `unreachableRefused` with `unreachableMutex` in `ai/playerbot/TravelMgr.h`, `ai/playerbot/TravelMgr.cpp`, `ai/playerbot/TravelNode.cpp`, and `ai/playerbot/strategy/values/FreeMoveValues.cpp`.
+  - Guarded `m_pendingEvents` in `runtime/ObservabilityEmitter.h` / `runtime/ObservabilityEmitter.cpp` with `m_pendingEventsMutex`, swapping the batch out before formatting/sending datagrams.
+
+---
+
 ## 2026-12-14 — Multi-Account Audit, Bugfix Imports & Performance/Multithreading Overhaul
+
+> **Commit:** `e4cc50a8e` (2026-12-14 20:34:31 +0100) — `Port PlayerbotAI features, runtime optimizations, and changelog history` (67 files changed, +1312 / -495).
 
 ### 1. Critical Crash, Freeze & Gameplay Fixes (from `vmangos-ileboi-playerbots`)
 - **`a154fc5c6` — Equipment Sorting Crash Fix:** Filtered null `ItemPrototype` entries before sorting and computed stat-weight comparisons in `uint64` in `ai/playerbot/PlayerbotFactory.cpp`.
@@ -51,3 +79,24 @@
   - `AiObjectContext.h` & `NamedObjectContext.h` (`std::to_chars` replacing `std::ostringstream`, `std::unordered_map` for `created`, `std::vector` + flat `lookupCache` for `NamedObjectContextList`).
   - `ValueMacros.h` (`AI_VALUE_REF`/`AI_VALUE2_REF`/`PAI_VALUE_REF`/`PAI_VALUE2_REF`) migrated in `AttackerCountValues.cpp`, `PlayerbotAI.cpp`, `MovementActions.cpp`, `MaintenanceValues.h`, and `ItemCountValue.cpp`.
   - `PlayerbotAIPackets.cpp` (lock-free `handlers.find(opcode)` before `m_botPacketMutex`), `TravelValues.cpp` (`static const` `gatheringSkills`), and `TravelValues.h`/`MaintenanceValues.h`/`NearestUnitsValue.h` interval tuning.
+
+---
+
+## 2026-12-14 — Initial Turtle VMaNGOS Port & Schema/Default Adjustments
+
+- **`6c8dcba19` (2026-12-14 16:36:38 +0100) — `Fix VMaNGOS SQL column names in runtime and playerbot queries`:**
+  - Added `#ifdef TORTOISEBOTS_VMANGOS_HOST` SQL column mappings across 8 files (49 insertions):
+    - `character_inventory` (`item_guid` / `item_id` vs. `item` / `item_template`) and `item_template.quality` in `ai/playerbot/PlayerbotFactory.cpp`.
+    - `character_pet` (`owner_guid` vs. `owner`) in `ai/playerbot/strategy/actions/GenericActions.cpp`, `runtime/BotManager.cpp`, and `runtime/CharacterCleanup.cpp`.
+    - `petition_sign` (`player_guid` / `petition_guid` vs. `playerguid` / `petitionguid`) in `ai/playerbot/strategy/actions/GuildCreateActions.cpp` and `ai/playerbot/strategy/values/GuildValues.cpp`.
+    - `mail` (`item_text_id` / `receiver_guid` vs. `itemTextId` / `receiver`) in `runtime/AhBotSellerAccount.cpp`.
+    - `auction` (`buyer_guid` / `last_bid` vs. `buyguid` / `lastbid`) in `runtime/AhBotService.cpp`.
+- **`399834bc1` (2026-12-14 16:17:26 +0100) — `Update TortoiseBots for VMaNGOS core and enable playerbots by default`:**
+  - Added `#include <optional>` in `ai/playerbot/GuidPosition.h` and documented Windows VMaNGOS test build paths in `AGENTS.md` and `docs/developers/vmangos-port.md`.
+  - Updated default settings in `ai/playerbot/PlayerbotAIConfig.cpp` and `ai/playerbot/aiplayerbot.conf.dist.in`: `BotCheats`/`RndBotCheats` (`taxi,item,breath,repair`), `EnableGreet` (`false`/`0`), `ForceActiveWhenNearPlayer` (`true`/`1`), `minEnchantingBotLevel` (`60`), `SyncQuestWithPlayer` (`true`/`1`), `AutoLearnDroppedSpells` (`true`/`1`), and uncommented `botActiveAlone = 10` and `UseWanderAsDefaultFollowStrategy = 1` in the conf template.
+  - Added `#ifdef TORTOISEBOTS_VMANGOS_HOST` SQL schema adaptations (`deleted_time`, `guild_id`, `leader_guid`, etc.) in `commands/OrderPreview.cpp`, `commands/Pool.cpp`, `runtime/AhBotSellerAccount.cpp`, `runtime/BotManager.cpp`, `runtime/GuildOrderAccess.cpp`, `runtime/GuildOrderStore.cpp`, `runtime/HireProvisionService.cpp`, `runtime/RandomBotAccountRegistry.cpp`, and `runtime/RandomBotPoolReset.cpp`.
+  - Downgraded auto-create character-limit logging in `runtime/RandomBotService.cpp` from `sLog.outError` to `sLog.outDetail`.
+- **`c2dcae73a` (2026-12-14 13:37:56 +0100) — `feat(vmangos-port): port TortoiseBots Extended to Turtle VMaNGOS core`:**
+  - Initial port from base commit `1fa226756` to the Turtle VMaNGOS host (164 files changed, +1538 / -388).
+  - Introduced the VMaNGOS host compatibility boundary (`host/BotChannel.h`, `host/BotOpcode.h`, `host/BotPacketAdapter.cpp`, `host/ModuleVersion.h`, `host/ViscidusDiagnostics.cpp`) and adapted `ai/playerbot/`, `behavior/`, `commands/`, and `runtime/` call sites for VMaNGOS APIs and typed packets.
+  - Added port documentation, baseline metadata, migration preflight, and verification tooling: `data/vmangos/baseline.json`, `docs/developers/vmangos-port.md`, `docs/developers/vmangos-port-issue.md`, `docs/manifest.yaml`, `docs/README.md`, `docs/developers/host-api.md`, `docs/server/install.md`, `tools/prepare_vmangos_migrations.py`, `tools/test_vmangos_port.py`, `tools/fixtures/vmangos_opcode/`, and updates to `tools/verify_all.sh` / `tools/verify_tortoise_surface.sh` and wiring tests.

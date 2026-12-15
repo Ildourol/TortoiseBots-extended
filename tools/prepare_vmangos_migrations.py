@@ -102,6 +102,34 @@ def main(argv=None):
             output.mkdir()
             for name, source in staged.items():
                 (output / name).write_bytes(source.read_bytes())
+            # Record TortoiseBots character migrations in module_migrations rather than
+            # characters.migrations so core CheckRequiredMigrations does not warn about
+            # extra migration IDs outside src/shared/migrations_list.h.
+            ledger_lines = [
+                "-- Register staged TortoiseBots character migrations in core's `module_migrations`",
+                "-- and remove them from core's `migrations` table if previously inserted there.",
+                "CREATE TABLE IF NOT EXISTS `module_migrations` (",
+                "  `module` varchar(128) NOT NULL,",
+                "  `filename` varchar(255) NOT NULL,",
+                "  `applied_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,",
+                "  PRIMARY KEY (`module`, `filename`)",
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+                "",
+                "INSERT IGNORE INTO `module_migrations` (`module`, `filename`) VALUES",
+            ]
+            sources = list(staged.values())
+            for idx, source in enumerate(sources):
+                sep = ";" if idx == len(sources) - 1 else ","
+                ledger_lines.append(f"  ('TortoiseBots', '{source.name}'){sep}")
+            ids = ", ".join(f"'{name[:14]}'" for name in staged)
+            ledger_lines.extend([
+                "",
+                f"DELETE FROM `migrations` WHERE `id` IN ({ids});",
+                "",
+            ])
+            (output / "register_module_migrations.sql").write_text(
+                "\n".join(ledger_lines), encoding="utf-8"
+            )
     except (OSError, ValueError) as error:
         print(f"VMaNGOS preflight failed: {error}", file=sys.stderr)
         return 1
@@ -110,8 +138,9 @@ def main(argv=None):
     for file, reason in profile["skip_character_migrations"].items():
         print(f"Skip {file}: {reason}")
     print("World migrations: use the converted snapshot and pending core migrations.")
+    print("Ledger: register staged character migrations in `characters`.`module_migrations` (not `characters`.`migrations`).")
     if args.output:
-        print(f"Staged SQL for review in {output}.")
+        print(f"Staged SQL and register_module_migrations.sql for review in {output}.")
     return 0
 
 
