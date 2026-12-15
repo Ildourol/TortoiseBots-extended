@@ -19,6 +19,7 @@ tags: [plans, roadmap, performance, bugfixes]
 | :--- | :--- | :--- | :--- |
 | **Stage B** — TortoiseBots Crash, BG & Gameplay Fixes | **DONE** | `TortoiseBots-extended` (Items 7–13) | Applied, built, and deployed (`c17d7661f`) |
 | **Stage C** — TortoiseBots Performance & Zero-Alloc | **DONE** | `TortoiseBots-extended` (Items 14–20) | Applied, built, and deployed (`c17d7661f`) |
+| **Stage D** — TortoiseBots Build Isolation & CMake Hygiene | **IN PROGRESS** | `TortoiseBots-extended` (`C1` DONE; `M8` PENDING) | `C1` fixed, built & verified live (`2026-12-15`) |
 
 ---
 
@@ -43,3 +44,13 @@ tags: [plans, roadmap, performance, bugfixes]
 18. **`ValueMacros.h` + hot callers:** Add `AI_VALUE_REF` / `AI_VALUE2_REF` / `PAI_VALUE_REF` / `PAI_VALUE2_REF` and migrate hot read-only callers (`PlayerbotAI.cpp`, `AttackerCountValues.cpp`, `MovementActions.cpp`).
 19. **`PlayerbotAIPackets.cpp` & `Engine.cpp`:** Lock-free `handlers.find(opcode)` fast-reject before `m_botPacketMutex` in `AddPacket()`, and `Engine::LogAction()` early-out before `vsnprintf`.
 20. **`TravelValues.cpp/.h`, `MaintenanceValues.h`, `NearestUnitsValue.h`, `ItemCountValue.cpp`:** `static const` `gatheringSkills`, interval tuning (`CanSell`/`CanAHSell`/`NeedTravel`/`NearestUnits`), and `ItemCountValue` sharing `AI_VALUE2_REF(..., "inventory items", ...)`.
+
+
+---
+
+## Stage D — TortoiseBots Build Isolation & CMake Hygiene (`IN PROGRESS`)
+
+> **Status:** `C1` fixed, built, and verified (`2026-12-15`). `M8` remains `PENDING`.
+
+21. **`C1` (`DONE`) — Isolate `TortoiseBots` from the shared `modules` CMake target (`TortoiseBots.cmake:401-438`):** Stop applying `cxx_std_17`, `MANGOSBOT_ZERO=1`/`CMANGOS=1`, and `target_precompile_headers(... botpch.h)` (which force-includes `cmangos-compat-shim.h`) to the shared `modules` library target. Give `TortoiseBots` its own isolated `STATIC` library target linked into `modules` / `mangosd` so `mod-twow-*` modules are not polluted.
+22. **`M8` — Remove duplicate & stale paths in `TortoiseBots.cmake` (`TortoiseBots.cmake:282-283,475-476`):** Remove duplicate `commands/BotCommandContext.cpp` entry and non-existent `${CMAKE_SOURCE_DIR}/src/game/MapNodes` and `${CMAKE_SOURCE_DIR}/src/game/Protocol` include directories.
