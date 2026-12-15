@@ -1878,6 +1878,12 @@ MovementAction::SwimHandoffResult MovementAction::SwimHandoff(const WorldPositio
     lastMove.moveFailReason = MOVE_FAIL_NONE;
     lastMove.movePathType = 0;
 
+    if (ai->IsCharging())
+    {
+        lastMove.moveFailReason = MOVE_FAIL_CANT_MOVE;
+        return false;
+    }
+
     if (!endPos.isValid())
     {
         lastMove.moveFailReason = MOVE_FAIL_INVALID_DEST;
@@ -2619,6 +2625,9 @@ void MovementAction::UpdateMovementState()
 
 bool MovementAction::Follow(Unit* target, float distance, float angle)
 {
+    if (ai->IsCharging())
+        return false;
+
     if (!ai->IsSafe(target))
         return MoveTo2(target, false, false, false, false, nullptr, "move_follow");
 
@@ -3434,6 +3443,10 @@ bool MovementAction::ChaseTo(WorldObject* obj, float distance, float angle)
         return false;
     }
 
+    // Mid-charge, early keep-out/hazard splines or MoveChase would interrupt the active Charge spline.
+    if (ai->IsCharging())
+        return false;
+
     if (!ai->IsSafe(obj))
     {
         sLog.outDetail("[BOT CHASE] %s: IsSafe() blocked", bot->GetName());
@@ -3641,7 +3654,7 @@ bool MovementAction::ChaseTo(WorldObject* obj, float distance, float angle)
         }
     }
 
-    // charge
+    // Legacy effect motion fallback: avoid interrupting active EFFECT_MOTION_TYPE in MoveChase.
     if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType() == EFFECT_MOTION_TYPE && !bot->IsStopped())
     {
         return false;

@@ -50,12 +50,25 @@ class MoveFailNoteWiringTest(unittest.TestCase):
         self.assertIn("                        action->BeforeExecute();\n                        actionExecuted = ListenAndExecute(action, event);", ENGINE)
         self.assertIn("failNoteMark = AI_VALUE(LastMovement&, \"last movement\").moveTries;", body(MOVES, "void MovementAction::BeforeExecute()", "\n}\n"))
         move = body(MOVES, "bool MovementAction::MoveTo2(", "\n}\n")
-        self.assertIn("    ++lastMove.moveTries;\n    lastMove.moveFailReason = MOVE_FAIL_NONE;\n    lastMove.movePathType = 0;\n\n    if (!endPos.isValid())", move)
+        reset = "    ++lastMove.moveTries;\n    lastMove.moveFailReason = MOVE_FAIL_NONE;\n    lastMove.movePathType = 0;"
+        self.assertLess(move.index(reset), move.index("if (ai->IsCharging())"))
+        self.assertLess(move.index(reset), move.index("if (!endPos.isValid())"))
         unit = body(MOVES, "bool MovementAction::MoveTo(Unit* target, float distance, const char* castCancelSite)", "\n}\n")
         self.assertIn("    ++unitMove.moveTries;\n    unitMove.moveFailReason = MOVE_FAIL_NONE;", unit)
         self.assertIn("moveTries = other.moveTries;", LASTMOVE)
         self.assertNotIn("moveTries = 0;\n", body(LASTMOVE, "void clear()", "\n        }\n"))
         self.assertIn("virtual void BeforeExecute() {}", ACTION)
+
+    def test_automatic_moves_guard_charge_before_they_change_movement(self):
+        for signature, first_movement_work in (
+            ("bool MovementAction::MoveTo2(", "BoundRunRefusesMapChange("),
+            ("bool MovementAction::Follow(Unit* target, float distance, float angle)", "FollowOnTransport("),
+            ("bool MovementAction::ChaseTo(", "HoldChaseOutsideKeepout("),
+        ):
+            with self.subTest(signature=signature):
+                function = body(MOVES, signature, "\n}\n")
+                self.assertLess(function.index("if (ai->IsCharging())"),
+                                function.index(first_movement_work))
 
     def test_path_type_is_recorded_around_the_route(self):
         step = body(WORLDPOS, "std::vector<WorldPosition> WorldPosition::getPathStepFrom(const WorldPosition& startPos, std::unique_ptr<PathFinder>& pathfinder", "\n}\n")

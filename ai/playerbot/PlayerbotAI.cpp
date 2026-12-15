@@ -6075,6 +6075,18 @@ bool PlayerbotAI::ReturnHeld()
         WorldTimer::getMSTime());
 }
 
+bool PlayerbotAI::IsCharging() const
+{
+    if (!bot || bot->IsStopped())
+        return false;
+
+    MotionMaster* mm = bot->GetMotionMaster();
+    if (!mm || mm->empty())
+        return false;
+
+    return mm->GetCurrentMovementGeneratorType() == CHARGE_MOTION_TYPE;
+}
+
 bool PlayerbotAI::CanMove(bool ignoreReturnHold)
 {
     // No follow, walk, chase or pull while the run brings the bot back: it fights from where it stands. The mark is
