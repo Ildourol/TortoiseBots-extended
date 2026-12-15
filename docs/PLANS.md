@@ -1,0 +1,45 @@
+---
+id: plans
+title: Master Implementation & Remediation Plans
+category: developers
+summary: Single unified master file tracking all implementation, import, and remediation plans for TortoiseBots-extended.
+tags: [plans, roadmap, performance, bugfixes]
+---
+
+# TortoiseBots-Extended — Master Implementation & Remediation Plans
+
+> **Plan Policy:** All implementation, import, and remediation plans for `TortoiseBots-extended` are maintained in this single unified master file. **Never** create separate `.md` files for individual plans.
+> **Read-Only Reference Flag:** `C:\Users\Admin\AntigravityProfiles\Projects Twow\Turtle wow core\tortoise-wow-original-dev` is strictly read-only — zero Turtle WoW custom spells, talents, items, or policies are altered.
+
+---
+
+## Plan Status Overview
+
+| Plan / Stage | Status | Scope | Notes |
+| :--- | :--- | :--- | :--- |
+| **Stage B** — TortoiseBots Crash, BG & Gameplay Fixes | **DONE** | `TortoiseBots-extended` (Items 7–13) | Applied, built, and deployed (`c17d7661f`) |
+| **Stage C** — TortoiseBots Performance & Zero-Alloc | **DONE** | `TortoiseBots-extended` (Items 14–20) | Applied, built, and deployed (`c17d7661f`) |
+
+---
+
+## Stage B — TortoiseBots Crash, BG & Gameplay Fixes (`DONE`)
+
+7. **`CheckMountStateAction.cpp` (`85f03fed4`):** Null-check `AllianceflagStand` / `HordeflagStand` before `IsWithinDistInMap` in `CanMountInBg()`.
+8. **`DruidTriggers.h` & `RogueTriggers.h` (`697c48d30`, `edc0c0223`):** Guard `target->IsInWorld() && target->GetMapId() == bot->GetMapId()` before dereferencing stealth targets.
+9. **`BattleGroundTactics.cpp` (`de4923aca`, `f86c51434`):** AV `captainDead` objective reset in `check objective` + `startNewPathFree` reverse direction based on distance to objective.
+10. **`BattleGroundTacticsAV.cpp` & `BattlegroundStrategy.cpp` (`c37c7481f`, `ab9ea2373`):** `getDefendersCount(..., 30.0f, true)` + skip own-faction AV banners & single-bot ninja-cap election + `"bg check flag"` in `AlteracStrategy::InitCombatTriggers`.
+11. **`MovementActions.cpp` & `Stances.cpp` (`3ee50db95`, `98b2651c9`, `9ade32e10`):** Remove redundant `+ obj->getOrientation()` in `ChaseTo`, symmetric `[angle - PI/4, angle + PI/4]` melee spread, and `TurnBackStance` centroid `atan2`.
+12. **`UseConsumableAction.cpp` (`21a264cc2`):** Check `knownFlaskAuras` before `ITEM_SUBCLASS_FLASK` so Vanilla/Turtle flasks with `SubClass == 0` are classified properly.
+13. **`UseItemAction.cpp` (`6012fa7e7`), `GenericSpellActions.h/.cpp` & `CureTriggers.h` (`e52e28a45`):** `GetDistance3dToCenter(go)` + direct `gameObject->Use(bot)` for portals/objects; `CurePartyMemberAction::GetTarget()` validation/reset & `PartyMemberNeedCureTrigger` `checkInterval = 1`.
+
+---
+
+## Stage C — TortoiseBots Performance & Zero-Alloc Optimizations (`DONE`)
+
+14. **`Engine.cpp` & `Action.h`:** Zero-alloc `PushAgain` (reuse `ActionNode*`), zero-alloc `MultiplyAndPush(std::vector<NextAction> const&)`, remove dead `actionName`, and return `const std::string&` from `ActionNode::getName()`.
+15. **`Engine.h` & `Engine.cpp`:** Cache `manual bool`/`manual int` `Value` pointers for `force rebuff` and cache `defaultActionsCache` in `Engine::Init()`.
+16. **`AiObjectContext.h` & `NamedObjectContext.h`:** Replace `std::ostringstream` / `std::stringstream` with stack-buffered `std::to_chars`.
+17. **`NamedObjectContext.h`:** Switch `NamedObjectContext::created` to `std::unordered_map`, `NamedObjectContextList::contexts` to `std::vector`, and add flat `lookupCache`.
+18. **`ValueMacros.h` + hot callers:** Add `AI_VALUE_REF` / `AI_VALUE2_REF` / `PAI_VALUE_REF` / `PAI_VALUE2_REF` and migrate hot read-only callers (`PlayerbotAI.cpp`, `AttackerCountValues.cpp`, `MovementActions.cpp`).
+19. **`PlayerbotAIPackets.cpp` & `Engine.cpp`:** Lock-free `handlers.find(opcode)` fast-reject before `m_botPacketMutex` in `AddPacket()`, and `Engine::LogAction()` early-out before `vsnprintf`.
+20. **`TravelValues.cpp/.h`, `MaintenanceValues.h`, `NearestUnitsValue.h`, `ItemCountValue.cpp`:** `static const` `gatheringSkills`, interval tuning (`CanSell`/`CanAHSell`/`NeedTravel`/`NearestUnits`), and `ItemCountValue` sharing `AI_VALUE2_REF(..., "inventory items", ...)`.

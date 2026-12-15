@@ -37,6 +37,10 @@ nodes:
     path: developers/vmangos-port-issue.md
     category: developers
     summary: Feature contract and acceptance checks for the custom Turtle VMaNGOS port.
+  - id: plans
+    path: PLANS.md
+    category: developers
+    summary: Single unified master file tracking all implementation, import, and remediation plans for TortoiseBots-extended.
   # Classes
   - id: classes-overview
     path: classes/overview.md
