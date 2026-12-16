@@ -4,6 +4,8 @@
 
 # TortoiseBots
 
+> **About this fork (`Ildourol/TortoiseBots-extended`):** An extended VMaNGOS-compatible fork of Sagiroth's `TortoiseBots` module, tuned for 1,000+ autonomous bots, zero-allocation AI passes, and isolated static linking alongside `mod-twow-*` modules.
+
 An independent, native PlayerBots module for **Tortoise WoW 1.18.1** ([`tortoise-wow`](https://github.com/tortoise-wow/tortoise-wow), `main` branch). Bot AI, combat strategies, and lifecycle management live entirely inside this module as decoupled C++ headless sessions with no game client; the core compiles and runs cleanly without it.
 
 > [!TIP]
@@ -58,3 +60,9 @@ Keep the in-game attribution line (`by Sagiroth`, source URL, licence) visible i
 Dual-licensed under **AGPL-3.0-or-later** ([`LICENSE`](LICENSE)) or **GPL-2.0-or-later** ([`LICENSE-GPL-2.0`](LICENSE-GPL-2.0)); a few donor-derived files stay AGPL-only. See [`NOTICE.md`](NOTICE.md) and [`docs/developers/licensing-audit.md`](docs/developers/licensing-audit.md).
 
 Non-commercial community project made for educational purposes. Donations only support development and buy no access or service. Not affiliated with Turtle WoW or Blizzard Entertainment.
+
+---
+
+## Current Continuation & Active Work
+
+This fork (`Ildourol/TortoiseBots-extended`, `vmangos-bots` branch) continues VMaNGOS integration and reliability work on top of `TortoiseBots`. Current efforts focus on serializing bot database cleanup (`PlayerbotFactory`), tuning default startup bot pacing (`1,000–1,200` bots at 10 logins/sec), stabilizing combat/movement/BG tactics, and maintaining clean isolated static builds; active plans and history are tracked in [`docs/PLANS.md`](docs/PLANS.md) and [`docs/CHANGELOG_HISTORY.md`](docs/CHANGELOG_HISTORY.md).
