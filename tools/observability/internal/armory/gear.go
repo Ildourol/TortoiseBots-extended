@@ -27,14 +27,14 @@ func (s *Service) GearRollup() (map[uint32]model.BotGear, error) {
 	query := fmt.Sprintf(`
 		SELECT ci.guid, it.quality, it.item_level
 		FROM character_inventory ci
-		JOIN %s.item_template it ON it.entry = ci.item_template
+		JOIN %s.item_template it ON it.entry = ci.item_id
 		WHERE ci.bag = 0 AND ci.slot >= 0 AND ci.slot < %d
 		  AND ci.slot NOT IN (%d, %d)
 		  AND (EXISTS (SELECT 1 FROM characters c
 		               JOIN tortoise_bots_pool_account p ON p.account_id = c.account
-		               WHERE c.guid = ci.guid AND c.deleteDate IS NULL)
+		               WHERE c.guid = ci.guid AND c.deleted_time IS NULL)
 		       OR EXISTS (SELECT 1 FROM characters c2
-		                  WHERE c2.guid = ci.guid AND c2.deleteDate IS NULL AND c2.online <> 0))
+		                  WHERE c2.guid = ci.guid AND c2.deleted_time IS NULL AND c2.online <> 0))
 	`, s.cfg.WorldDB, EquipmentSlotEnd, slotShirt, slotTabard)
 
 	rows, err := s.db.Query(query)
@@ -93,7 +93,7 @@ func (s *Service) GearRollup() (map[uint32]model.BotGear, error) {
 // ExistingCharacters returns the guid of every character that still exists,
 // so the activity rollup can forget the ones a pool reset deleted.
 func (s *Service) ExistingCharacters() (map[uint32]struct{}, error) {
-	rows, err := s.db.Query(`SELECT guid FROM characters WHERE deleteDate IS NULL`)
+	rows, err := s.db.Query(`SELECT guid FROM characters WHERE deleted_time IS NULL`)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +116,7 @@ func (s *Service) CompletedQuestsRollup() (map[uint32]uint64, error) {
 		FROM character_queststatus qs
 		JOIN characters c ON c.guid = qs.guid
 		JOIN tortoise_bots_pool_account p ON p.account_id = c.account
-		WHERE c.deleteDate IS NULL AND qs.status = 1
+		WHERE c.deleted_time IS NULL AND qs.status = 1
 		GROUP BY c.guid`
 
 	rows, err := s.db.Query(query)
@@ -144,7 +144,7 @@ func (s *Service) SpellsLearnedRollup() (map[uint32]uint64, error) {
 		FROM character_spell cs
 		JOIN characters c ON c.guid = cs.guid
 		JOIN tortoise_bots_pool_account p ON p.account_id = c.account
-		WHERE c.deleteDate IS NULL AND cs.active = 1
+		WHERE c.deleted_time IS NULL AND cs.active = 1
 		GROUP BY c.guid`
 
 	rows, err := s.db.Query(query)
@@ -172,7 +172,7 @@ func (s *Service) OpenQuestsRollup() (map[uint32][]uint32, error) {
 		FROM character_queststatus qs
 		JOIN characters c ON c.guid = qs.guid
 		JOIN tortoise_bots_pool_account p ON p.account_id = c.account
-		WHERE c.deleteDate IS NULL AND qs.status IN (0, 3)`
+		WHERE c.deleted_time IS NULL AND qs.status IN (0, 3)`
 
 	rows, err := s.db.Query(query)
 	if err != nil {

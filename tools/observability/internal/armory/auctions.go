@@ -636,7 +636,7 @@ func (s *Service) loadAhBotData() (ahBotData, error) {
 	// Primary-key lookup on characters (MyISAM) for the small seller list.
 	guidPlaceholders := "?" + strings.Repeat(",?", len(guidArgs)-1)
 	crows, err := s.db.Query(
-		"SELECT guid, name, account, deleteDate FROM characters WHERE guid IN ("+guidPlaceholders+")",
+		"SELECT guid, name, account, deleted_time FROM characters WHERE guid IN ("+guidPlaceholders+")",
 		guidArgs...,
 	)
 	if err != nil {
@@ -662,7 +662,10 @@ func (s *Service) loadAhBotData() (ahBotData, error) {
 		out.AccountCheck = true
 		accPlaceholders := "?" + strings.Repeat(",?", len(accArgs)-1)
 		arows, err := s.db.Query(
-			fmt.Sprintf("SELECT id, username, banned, locked FROM %s.account WHERE id IN (%s)", s.cfg.LogonDB, accPlaceholders),
+			fmt.Sprintf(`SELECT a.id, a.username, EXISTS (
+                SELECT 1 FROM %s.account_banned b WHERE b.id = a.id AND b.active = 1
+                AND (b.unbandate = b.bandate OR b.unbandate > UNIX_TIMESTAMP())
+            ), a.locked FROM %s.account a WHERE a.id IN (%s)`, s.cfg.LogonDB, s.cfg.LogonDB, accPlaceholders),
 			accArgs...,
 		)
 		if err != nil {
@@ -699,9 +702,8 @@ func (s *Service) loadAhBotData() (ahBotData, error) {
 			COALESCE(SUM(CASE WHEN deliver_time >= ? AND subject LIKE '%:0:1' THEN 1 ELSE 0 END), 0),
 			COUNT(*)
 		FROM mail
-		WHERE receiver IN (`+guidPlaceholders+`)
-			AND messageType = 2
-			AND (isDeleted IS NULL OR isDeleted = 0)`,
+		WHERE receiver_guid IN (`+guidPlaceholders+`)
+			AND message_type = 2`,
 		mailArgs...,
 	).Scan(&out.Sold1h, &out.Bought1h, &out.TotalMail); err != nil {
 		return out, err
@@ -714,10 +716,10 @@ func (s *Service) loadAhBotData() (ahBotData, error) {
 // statements (~5 ms and ~20 ms on a 7k-auction, 1k-character realm).
 func (s *Service) loadAuctions(ahbotSellers map[uint32]bool) ([]AuctionRow, error) {
 	rows, err := s.db.Query(fmt.Sprintf(`
-		SELECT a.id, a.houseid, a.itemguid, a.item_template, a.itemowner, a.buyguid, a.startbid, a.lastbid, a.buyoutprice, a.time,
+		SELECT a.id, a.house_id, a.item_guid, a.item_id, a.seller_guid, a.buyer_guid, a.start_bid, a.last_bid, a.buyout_price, a.expire_time,
 		       it.name, it.quality, it.class, it.required_level, it.item_level, it.display_id
 		FROM auction a
-		JOIN %s.item_template it ON it.entry = a.item_template
+		JOIN %s.item_template it ON it.entry = a.item_id
 	`, s.cfg.WorldDB))
 	if err != nil {
 		return nil, err
@@ -752,7 +754,7 @@ func (s *Service) loadAuctions(ahbotSellers map[uint32]bool) ([]AuctionRow, erro
 		SELECT c.guid, c.name, c.class, p.account_id IS NOT NULL
 		FROM characters c
 		LEFT JOIN tortoise_bots_pool_account p ON p.account_id = c.account
-		WHERE c.guid IN (SELECT DISTINCT itemowner FROM auction)
+		WHERE c.guid IN (SELECT DISTINCT seller_guid FROM auction)
 	`)
 	if err != nil {
 		return nil, err

@@ -436,7 +436,7 @@ func (s *Service) guildNames(ids []uint32) (map[uint32]string, error) {
 		return out, nil
 	}
 	ph, args := inList(ids)
-	rows, err := s.db.Query("SELECT guildid, name FROM guild WHERE guildid IN ("+ph+")", args...)
+	rows, err := s.db.Query("SELECT guild_id, name FROM guild WHERE guild_id IN ("+ph+")", args...)
 	if err != nil {
 		return out, err
 	}

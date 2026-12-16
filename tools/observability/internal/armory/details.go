@@ -443,10 +443,9 @@ func (s *Service) spellInfos(ids []uint32) map[uint32]SpellInfo {
 	if len(marks) == 0 {
 		return out
 	}
-	q := fmt.Sprintf(`SELECT st.entry, COALESCE(st.name, ''), COALESCE(si.Name, ''), COALESCE(st.description, ''), COALESCE(st.spellIconId, 0)
+	q := fmt.Sprintf(`SELECT st.entry, COALESCE(st.name, ''), '', COALESCE(st.description, ''), COALESCE(st.spellIconId, 0)
 		FROM %s.spell_template st
-		LEFT JOIN %s.spellicon si ON si.ID = st.spellIconId
-		WHERE st.entry IN (%s)`, s.cfg.WorldDB, s.cfg.WorldDB, strings.Join(marks, ","))
+		WHERE st.entry IN (%s)`, s.cfg.WorldDB, strings.Join(marks, ","))
 	rows, err := s.db.Query(q, args...)
 	if err != nil {
 		return out

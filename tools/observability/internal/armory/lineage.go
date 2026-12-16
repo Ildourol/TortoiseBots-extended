@@ -64,7 +64,7 @@ func (s *Service) lineage(guid uint32) *LineageInfo {
 		ids[i] = m.GUID
 	}
 	ph, args := inList(ids)
-	crows, err := s.db.Query("SELECT guid, name, race, class, level, online, logout_time FROM characters WHERE guid IN ("+ph+") AND deleteDate IS NULL", args...)
+	crows, err := s.db.Query("SELECT guid, name, race, class, level, online, logout_time FROM characters WHERE guid IN ("+ph+") AND deleted_time IS NULL", args...)
 	if err != nil {
 		log.Printf("[Armory] lineage members guid=%d: %v", guid, err)
 		return nil

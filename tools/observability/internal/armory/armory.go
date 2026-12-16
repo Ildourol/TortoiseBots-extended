@@ -73,7 +73,7 @@ func (s *Service) ListBots(query string) ([]BotSummary, error) {
 	// separates them; the owned/personal half excludes the hire ledger so a
 	// hired character on a personal account never reads as a player.
 	sqlQuery := `
-		SELECT c.guid, c.name, c.race, c.class, c.gender, c.level, c.money, c.totaltime, c.online,
+		SELECT c.guid, c.name, c.race, c.class, c.gender, c.level, c.money, c.played_time_total, c.online,
 			CASE WHEN h.character_guid IS NOT NULL THEN 'hired'
 			     WHEN cl.bot_guid IS NOT NULL THEN 'claimed'
 			     ELSE 'pool' END
@@ -81,7 +81,7 @@ func (s *Service) ListBots(query string) ([]BotSummary, error) {
 		JOIN tortoise_bots_pool_account p ON p.account_id = c.account
 		LEFT JOIN tortoise_bots_hire h ON h.character_guid = c.guid
 		LEFT JOIN tortoise_bots_claimed cl ON cl.bot_guid = c.guid
-		WHERE c.deleteDate IS NULL
+		WHERE c.deleted_time IS NULL
 	`
 
 	var args []interface{}
@@ -113,11 +113,11 @@ func (s *Service) ListBots(query string) ([]BotSummary, error) {
 	// Player characters: personal accounts outside the pool registry and
 	// outside the hire ledger. No item joins, one small query.
 	playerQuery := `
-		SELECT c.guid, c.name, c.race, c.class, c.gender, c.level, c.money, c.totaltime, c.online
+		SELECT c.guid, c.name, c.race, c.class, c.gender, c.level, c.money, c.played_time_total, c.online
 		FROM characters c
 		LEFT JOIN tortoise_bots_pool_account p ON p.account_id = c.account
 		LEFT JOIN tortoise_bots_hire h ON h.character_guid = c.guid
-		WHERE c.deleteDate IS NULL AND p.account_id IS NULL AND h.character_guid IS NULL
+		WHERE c.deleted_time IS NULL AND p.account_id IS NULL AND h.character_guid IS NULL
 	`
 	var pargs []interface{}
 	if query != "" {
@@ -181,7 +181,7 @@ func (s *Service) resolveBotProfessions(bots []BotSummary) {
 // guild_member only holds guilded characters: one short read, no join to
 // characters.
 func (s *Service) resolveBotGuilds(bots []BotSummary) {
-	rows, err := s.db.Query("SELECT gm.guid, g.name FROM guild_member gm JOIN guild g ON g.guildid = gm.guildid")
+	rows, err := s.db.Query("SELECT gm.guid, g.name FROM guild_member gm JOIN guild g ON g.guild_id = gm.guild_id")
 	if err != nil {
 		return
 	}
@@ -207,7 +207,7 @@ func (s *Service) GetBotProfile(guid uint32) (*BotProfile, error) {
 	// other undeleted character that is not a hire (Issue #872: the same
 	// profile view for players and alts, only the identity filter differs).
 	summaryQuery := `
-		SELECT c.guid, c.name, c.race, c.class, c.gender, c.level, c.money, c.totaltime, c.online,
+		SELECT c.guid, c.name, c.race, c.class, c.gender, c.level, c.money, c.played_time_total, c.online,
 			CASE WHEN p.account_id IS NOT NULL THEN
 				CASE WHEN h.character_guid IS NOT NULL THEN 'hired'
 				     WHEN cl.bot_guid IS NOT NULL THEN 'claimed'
@@ -217,7 +217,7 @@ func (s *Service) GetBotProfile(guid uint32) (*BotProfile, error) {
 		LEFT JOIN tortoise_bots_pool_account p ON p.account_id = c.account
 		LEFT JOIN tortoise_bots_hire h ON h.character_guid = c.guid
 		LEFT JOIN tortoise_bots_claimed cl ON cl.bot_guid = c.guid
-		WHERE c.guid = ? AND c.deleteDate IS NULL AND (p.account_id IS NOT NULL OR h.character_guid IS NULL)
+		WHERE c.guid = ? AND c.deleted_time IS NULL AND (p.account_id IS NOT NULL OR h.character_guid IS NULL)
 	`
 	err := s.db.QueryRow(summaryQuery, guid).Scan(
 		&profile.Summary.GUID, &profile.Summary.Name, &profile.Summary.Race,
@@ -236,15 +236,15 @@ func (s *Service) GetBotProfile(guid uint32) (*BotProfile, error) {
 	// item_instance; that JOIN is the same one the core login query uses.
 	// detailSelect appends the tooltip columns consumed by scanDetailTail.
 	eqQuery := fmt.Sprintf(`
-		SELECT ci.slot, ci.item, ci.item_template, COALESCE(ii.`+"`count`"+`, 1),
+		SELECT ci.slot, ci.item_guid, ci.item_id, COALESCE(ii.`+"`count`"+`, 1),
 		       it.name, it.quality, it.item_level, it.inventory_type, it.display_id,
 		       COALESCE(idi.icon, '') AS icon,
 		       COALESCE(ii.enchantments, '') AS enchantments,
-		       COALESCE(ii.randomPropertyId, 0) AS random_property_id, %s
+		       COALESCE(ii.random_property_id, 0) AS random_property_id, %s
 		FROM character_inventory ci
-		JOIN %s.item_template it ON ci.item_template = it.entry
+		JOIN %s.item_template it ON ci.item_id = it.entry
 		LEFT JOIN %s.item_display_info idi ON it.display_id = idi.ID
-		LEFT JOIN item_instance ii ON ii.guid = ci.item
+		LEFT JOIN item_instance ii ON ii.guid = ci.item_guid
 		WHERE ci.guid = ? AND ci.bag = 0 AND ci.slot >= 0 AND ci.slot < %d
 		ORDER BY ci.slot
 	`, detailSelect, s.cfg.WorldDB, s.cfg.WorldDB, EquipmentSlotEnd)
@@ -253,14 +253,14 @@ func (s *Service) GetBotProfile(guid uint32) (*BotProfile, error) {
 		return nil, err
 	}
 	bagQuery := fmt.Sprintf(`
-		SELECT ci.slot, ci.item, ci.item_template, COALESCE(ii.`+"`count`"+`, 1),
+		SELECT ci.slot, ci.item_guid, ci.item_id, COALESCE(ii.`+"`count`"+`, 1),
 		       it.name, it.quality, it.container_slots, it.display_id,
 		       COALESCE(idi.icon, '') AS icon,
-		       COALESCE(ii.randomPropertyId, 0) AS random_property_id, %s
+		       COALESCE(ii.random_property_id, 0) AS random_property_id, %s
 		FROM character_inventory ci
-		JOIN %s.item_template it ON ci.item_template = it.entry
+		JOIN %s.item_template it ON ci.item_id = it.entry
 		LEFT JOIN %s.item_display_info idi ON it.display_id = idi.ID
-		LEFT JOIN item_instance ii ON ii.guid = ci.item
+		LEFT JOIN item_instance ii ON ii.guid = ci.item_guid
 		WHERE ci.guid = ? AND ci.bag = 0 AND ci.slot >= %d AND ci.slot < %d
 	`, detailSelect, s.cfg.WorldDB, s.cfg.WorldDB, BagSlotStart, BagSlotEnd)
 
@@ -275,20 +275,20 @@ func (s *Service) GetBotProfile(guid uint32) (*BotProfile, error) {
 	// instance GUID for each equipped bag.
 	for i := range profile.Bags {
 		contentQuery := fmt.Sprintf(`
-			SELECT ci.slot, ci.item_template, COALESCE(ii.`+"`count`"+`, 1),
+			SELECT ci.slot, ci.item_id, COALESCE(ii.`+"`count`"+`, 1),
 			       it.name, it.quality, it.display_id,
 			       COALESCE(idi.icon, '') AS icon,
 			       COALESCE(ii.enchantments, '') AS enchantments,
-			       COALESCE(ii.randomPropertyId, 0) AS random_property_id, %s
+			       COALESCE(ii.random_property_id, 0) AS random_property_id, %s
 			FROM character_inventory ci
 			JOIN character_inventory container
 			  ON container.guid = ci.guid
 			 AND container.bag = 0
 			 AND container.slot = ?
-			 AND container.item = ci.bag
-			JOIN %s.item_template it ON ci.item_template = it.entry
+			 AND container.item_guid = ci.bag
+			JOIN %s.item_template it ON ci.item_id = it.entry
 			LEFT JOIN %s.item_display_info idi ON it.display_id = idi.ID
-			LEFT JOIN item_instance ii ON ii.guid = ci.item
+			LEFT JOIN item_instance ii ON ii.guid = ci.item_guid
 			WHERE ci.guid = ? AND ci.bag != 0
 			ORDER BY ci.slot
 		`, detailSelect, s.cfg.WorldDB, s.cfg.WorldDB)
@@ -324,15 +324,15 @@ func (s *Service) GetBotProfile(guid uint32) (*BotProfile, error) {
 	}
 
 	bpQuery := fmt.Sprintf(`
-		SELECT ci.slot, ci.item_template, COALESCE(ii.`+"`count`"+`, 1),
+		SELECT ci.slot, ci.item_id, COALESCE(ii.`+"`count`"+`, 1),
 		       it.name, it.quality, it.display_id,
 		       COALESCE(idi.icon, '') AS icon,
 		       COALESCE(ii.enchantments, '') AS enchantments,
-		       COALESCE(ii.randomPropertyId, 0) AS random_property_id, %s
+		       COALESCE(ii.random_property_id, 0) AS random_property_id, %s
 		FROM character_inventory ci
-		JOIN %s.item_template it ON ci.item_template = it.entry
+		JOIN %s.item_template it ON ci.item_id = it.entry
 		LEFT JOIN %s.item_display_info idi ON it.display_id = idi.ID
-		LEFT JOIN item_instance ii ON ii.guid = ci.item
+		LEFT JOIN item_instance ii ON ii.guid = ci.item_guid
 		WHERE ci.guid = ? AND ci.bag = 0 AND ci.slot >= %d AND ci.slot < %d
 		ORDER BY ci.slot
 	`, detailSelect, s.cfg.WorldDB, s.cfg.WorldDB, BackpackStart, BackpackEnd)
@@ -343,15 +343,15 @@ func (s *Service) GetBotProfile(guid uint32) (*BotProfile, error) {
 
 	// 4b. Buyback: vendor-sold items still recoverable (slots 69-80).
 	bbQuery := fmt.Sprintf(`
-		SELECT ci.slot, ci.item_template, COALESCE(ii.`+"`count`"+`, 1),
+		SELECT ci.slot, ci.item_id, COALESCE(ii.`+"`count`"+`, 1),
 		       it.name, it.quality, it.display_id,
 		       COALESCE(idi.icon, '') AS icon,
 		       COALESCE(ii.enchantments, '') AS enchantments,
-		       COALESCE(ii.randomPropertyId, 0) AS random_property_id, %s
+		       COALESCE(ii.random_property_id, 0) AS random_property_id, %s
 		FROM character_inventory ci
-		JOIN %s.item_template it ON ci.item_template = it.entry
+		JOIN %s.item_template it ON ci.item_id = it.entry
 		LEFT JOIN %s.item_display_info idi ON it.display_id = idi.ID
-		LEFT JOIN item_instance ii ON ii.guid = ci.item
+		LEFT JOIN item_instance ii ON ii.guid = ci.item_guid
 		WHERE ci.guid = ? AND ci.bag = 0 AND ci.slot >= %d AND ci.slot < %d
 		ORDER BY ci.slot
 	`, detailSelect, s.cfg.WorldDB, s.cfg.WorldDB, BuybackStart, BuybackEnd)
@@ -395,12 +395,12 @@ func (s *Service) GetBotProfile(guid uint32) (*BotProfile, error) {
 			}
 			profile.Stats.Source = "armory_stats"
 		} else {
-			fallbackQuery := `SELECT maxhealth, maxpower1, maxpower2, maxpower3, maxpower4,
-				strength, agility, stamina, intellect, spirit, armor,
-				resHoly, resFire, resNature, resFrost, resShadow, resArcane,
-				blockPct, dodgePct, parryPct, critPct, rangedCritPct,
-				attackPower, rangedAttackPower
-				FROM character_stats WHERE guid = ?`
+			fallbackQuery := `SELECT max_health, max_power1, max_power2, max_power3, max_power4,
+                strength, agility, stamina, intellect, spirit, armor,
+                holy_res, fire_res, nature_res, frost_res, shadow_res, arcane_res,
+                block_chance, dodge_chance, parry_chance, crit_chance, ranged_crit_chance,
+                attack_power, ranged_attack_power
+                FROM character_stats WHERE guid = ?`
 			if ferr := s.db.QueryRow(fallbackQuery, guid).Scan(
 				&profile.Stats.MaxHealth, &profile.Stats.MaxPower1, &profile.Stats.MaxPower2,
 				&profile.Stats.MaxPower3, &profile.Stats.MaxPower4,
@@ -440,7 +440,7 @@ func (s *Service) GetBotProfile(guid uint32) (*BotProfile, error) {
 		       COALESCE(st.castingTimeIndex, 0) AS casting_time_index,
 		       COALESCE(st.school, 0) AS school,
 		       COALESCE(st.spellIconId, 0) AS spell_icon_id,
-		       COALESCE(si.Name, '') AS icon,
+		       '' AS icon,
 		       (COALESCE(st.attributes, 0) & %d) <> 0 AS is_passive`, spellAttrPassive)
 
 	classSpells := s.classSpellsFor(profile.Summary.Class)
@@ -454,9 +454,8 @@ func (s *Service) GetBotProfile(guid uint32) (*BotProfile, error) {
 			SELECT cs.spell AS spell, cs.active AS active, cs.disabled AS disabled, 0 AS is_starting, %s
 			FROM character_spell cs
 			LEFT JOIN %s.spell_template st ON st.entry = cs.spell
-			LEFT JOIN %s.spellicon si ON si.ID = st.spellIconId
 			WHERE cs.guid = ?
-	`, spellMeta, s.cfg.WorldDB, s.cfg.WorldDB)
+	`, spellMeta, s.cfg.WorldDB)
 	args := []interface{}{guid}
 	if len(startIds) > 0 {
 		marks := strings.Repeat(", ?", len(startIds)-1)
@@ -464,10 +463,9 @@ func (s *Service) GetBotProfile(guid uint32) (*BotProfile, error) {
 			UNION ALL
 			SELECT st.entry, 1, 0, 1, %s
 			FROM %s.spell_template st
-			LEFT JOIN %s.spellicon si ON si.ID = st.spellIconId
 			WHERE st.entry IN (?%s)
 			  AND NOT EXISTS (SELECT 1 FROM character_spell known WHERE known.guid = ? AND known.spell = st.entry)
-		`, spellMeta, s.cfg.WorldDB, s.cfg.WorldDB, marks)
+		`, spellMeta, s.cfg.WorldDB, marks)
 		for _, id := range startIds {
 			args = append(args, id)
 		}
@@ -563,11 +561,11 @@ func (s *Service) loadPet(guid uint32) (*PetInfo, error) {
 	var id uint32
 	var petType uint32
 	err := s.db.QueryRow(fmt.Sprintf(`
-		SELECT p.id, p.entry, p.name, p.PetType, p.level, p.loyalty, p.trainpoint, p.curhealth, p.curhappiness,
-		       COALESCE(ct.beast_family, 0)
+		SELECT p.id, p.entry, p.name, p.pet_type, p.level, p.loyalty, p.training_points, p.current_health, p.current_happiness,
+		       COALESCE(ct.pet_family, 0)
 		FROM character_pet p
 		LEFT JOIN %s.creature_template ct ON ct.entry = p.entry
-		WHERE p.owner = ? AND (p.slot = 0 OR p.slot > 4)
+		WHERE p.owner_guid = ? AND (p.slot = 0 OR p.slot > 4)
 		ORDER BY p.slot
 		LIMIT 1`, s.cfg.WorldDB), guid).Scan(&id, &pet.Entry, &pet.Name, &petType, &pet.Level, &pet.Loyalty,
 		&pet.TrainPoints, &pet.Health, &pet.Happiness, &pet.Family)
@@ -796,7 +794,7 @@ func (s *Service) loadLiveStats(guid uint32, st *CharacterStats) {
 		it.delay, it.dmg_min1, it.dmg_max1, it.subclass, it.inventory_type,
 		it.spellid_1, it.spellid_2, it.spellid_3, it.spellid_4, it.spellid_5
 		FROM character_inventory ci
-		JOIN %s.item_template it ON it.entry = ci.item_template
+		JOIN %s.item_template it ON it.entry = ci.item_id
 		WHERE ci.guid = ? AND ci.bag = 0 AND ci.slot >= 0 AND ci.slot < %d`,
 		s.cfg.WorldDB, EquipmentSlotEnd)
 
@@ -819,7 +817,12 @@ func (s *Service) loadLiveStats(guid uint32, st *CharacterStats) {
 				&sp1, &sp2, &sp3, &sp4, &sp5); err == nil {
 
 				totalArmor += armor
-				resHoly += rHoly; resFire += rFire; resNature += rNat; resFrost += rFrst; resShadow += rShad; resArcane += rArc
+				resHoly += rHoly
+				resFire += rFire
+				resNature += rNat
+				resFrost += rFrst
+				resShadow += rShad
+				resArcane += rArc
 				if slot == 14 && (subClass == 6 || invType == 14) {
 					hasShield = true
 				}
@@ -839,11 +842,16 @@ func (s *Service) loadLiveStats(guid uint32, st *CharacterStats) {
 						continue
 					}
 					switch pair[0] {
-					case 3: bonusAgi += uint32(pair[1])
-					case 4: bonusStr += uint32(pair[1])
-					case 5: bonusInt += uint32(pair[1])
-					case 6: bonusSpi += uint32(pair[1])
-					case 7: bonusSta += uint32(pair[1])
+					case 3:
+						bonusAgi += uint32(pair[1])
+					case 4:
+						bonusStr += uint32(pair[1])
+					case 5:
+						bonusInt += uint32(pair[1])
+					case 6:
+						bonusSpi += uint32(pair[1])
+					case 7:
+						bonusSta += uint32(pair[1])
 					}
 				}
 				for _, sp := range []uint32{sp1, sp2, sp3, sp4, sp5} {
@@ -861,7 +869,12 @@ func (s *Service) loadLiveStats(guid uint32, st *CharacterStats) {
 	st.Intellect += float64(bonusInt)
 	st.Spirit += float64(bonusSpi)
 	st.Armor = totalArmor + uint32(st.Agility*2.0)
-	st.ResHoly = resHoly; st.ResFire = resFire; st.ResNature = resNature; st.ResFrost = resFrost; st.ResShadow = resShadow; st.ResArcane = resArcane
+	st.ResHoly = resHoly
+	st.ResFire = resFire
+	st.ResNature = resNature
+	st.ResFrost = resFrost
+	st.ResShadow = resShadow
+	st.ResArcane = resArcane
 
 	var bonusSpellCrit, bonusSpellHit, bonusHit, bonusCrit, bonusAP, bonusRAP float64
 	if len(itemSpells) > 0 {
@@ -889,12 +902,24 @@ func (s *Service) loadLiveStats(guid uint32, st *CharacterStats) {
 							if mask == 0 || (mask&126) == 126 || mask == 126 {
 								st.SpellDamage += pts
 							} else {
-								if mask&2 != 0 { st.SpellDmgHoly += pts }
-								if mask&4 != 0 { st.SpellDmgFire += pts }
-								if mask&8 != 0 { st.SpellDmgNature += pts }
-								if mask&16 != 0 { st.SpellDmgFrost += pts }
-								if mask&32 != 0 { st.SpellDmgShadow += pts }
-								if mask&64 != 0 { st.SpellDmgArcane += pts }
+								if mask&2 != 0 {
+									st.SpellDmgHoly += pts
+								}
+								if mask&4 != 0 {
+									st.SpellDmgFire += pts
+								}
+								if mask&8 != 0 {
+									st.SpellDmgNature += pts
+								}
+								if mask&16 != 0 {
+									st.SpellDmgFrost += pts
+								}
+								if mask&32 != 0 {
+									st.SpellDmgShadow += pts
+								}
+								if mask&64 != 0 {
+									st.SpellDmgArcane += pts
+								}
 							}
 						case 135: // SPELL_AURA_MOD_HEALING_DONE
 							st.HealingPower += pts
@@ -950,17 +975,31 @@ func (s *Service) loadLiveStats(guid uint32, st *CharacterStats) {
 
 	switch class {
 	case 1, 2:
-		if lvl*3.0+str*2.0 > 20.0 { ap = lvl*3.0 + str*2.0 - 20.0 }
+		if lvl*3.0+str*2.0 > 20.0 {
+			ap = lvl*3.0 + str*2.0 - 20.0
+		}
 	case 3:
-		if lvl*2.0+agi*2.0 > 20.0 { ap = lvl*2.0 + agi*2.0 - 20.0 }
-		if lvl*2.0+agi*2.0 > 10.0 { rap = lvl*2.0 + agi*2.0 - 10.0 }
+		if lvl*2.0+agi*2.0 > 20.0 {
+			ap = lvl*2.0 + agi*2.0 - 20.0
+		}
+		if lvl*2.0+agi*2.0 > 10.0 {
+			rap = lvl*2.0 + agi*2.0 - 10.0
+		}
 	case 4:
-		if lvl*2.0+str+agi*2.0 > 20.0 { ap = lvl*2.0 + str + agi*2.0 - 20.0 }
-		if lvl*2.0+agi*2.0 > 20.0 { rap = lvl*2.0 + agi*2.0 - 20.0 }
+		if lvl*2.0+str+agi*2.0 > 20.0 {
+			ap = lvl*2.0 + str + agi*2.0 - 20.0
+		}
+		if lvl*2.0+agi*2.0 > 20.0 {
+			rap = lvl*2.0 + agi*2.0 - 20.0
+		}
 	case 7:
-		if lvl*2.0+str*2.0 > 20.0 { ap = lvl*2.0 + str*2.0 - 20.0 }
+		if lvl*2.0+str*2.0 > 20.0 {
+			ap = lvl*2.0 + str*2.0 - 20.0
+		}
 	default:
-		if str*2.0 > 20.0 { ap = str*2.0 - 20.0 }
+		if str*2.0 > 20.0 {
+			ap = str*2.0 - 20.0
+		}
 	}
 
 	st.AttackPower = ap + bonusAP
