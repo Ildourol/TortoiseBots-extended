@@ -68,7 +68,7 @@ void PossibleTargetsValue::FindPossibleTargets(Player* player, std::list<Unit*>&
 {
     MaNGOS::AnyUnfriendlyUnitInObjectRangeCheck u_check(player, player, range);
     MaNGOS::UnitListSearcher<MaNGOS::AnyUnfriendlyUnitInObjectRangeCheck> searcher(targets, u_check);
-    Cell::VisitAllObjects(player, searcher, range);
+    Cell::VisitAllObjects(player, searcher, range, true);
 }
 
 bool PossibleTargetsValue::IsFriendly(Unit* target, Player* player)
@@ -153,7 +153,7 @@ void PossibleTriggersValue::FindUnits(std::list<Unit*> &targets)
 {
     MaNGOS::AnyUnfriendlyUnitInObjectRangeCheck u_check(bot, bot, range);
     MaNGOS::UnitListSearcher<MaNGOS::AnyUnfriendlyUnitInObjectRangeCheck> searcher(targets, u_check);
-    Cell::VisitAllObjects(bot, searcher, range);
+    Cell::VisitAllObjects(bot, searcher, range, true);
 }
 
 bool PossibleTriggersValue::AcceptUnit(Unit* unit)

@@ -159,6 +159,7 @@ void CheckMailAction::TakeGuildMail(Mail* mail)
         return;
     uint32_t senderLow = mail ? mail->sender : 0;
     bool taken = false;
+    std::vector<uint32> takenItemGuids;
     if (mail->money)
     {
         bot->ModifyMoney(int32(mail->money));
@@ -181,6 +182,7 @@ void CheckMailAction::TakeGuildMail(Mail* mail)
         master->RemoveMItem(itemGuid);
         item->SetState(ITEM_UNCHANGED);
         bot->MoveItemToInventory(dest, item, true);
+        takenItemGuids.push_back(itemGuid);
         taken = true;
         if (senderLow)
         {
@@ -199,6 +201,8 @@ void CheckMailAction::TakeGuildMail(Mail* mail)
     mail->state = MAIL_STATE_CHANGED;
     master->MarkMailsUpdated();
     CharacterDatabase.BeginTransaction(bot->GetGUIDLow());
+    for (uint32 takenItemGuid : takenItemGuids)
+        CharacterDatabase.PExecute("DELETE FROM `character_inventory` WHERE `item_guid` = '%u'", takenItemGuid);
     bot->SaveInventoryAndGoldToDB();
     master->SaveMails();
     CharacterDatabase.CommitTransaction();
@@ -214,6 +218,7 @@ void CheckMailAction::QueueDisenchantMail(Mail* mail)
     if (!master || !CanTakeGuildMail(mail, master))
         return;
     bool moved = false;
+    std::vector<uint32> takenItemGuids;
     uint32_t freeSlots = 0;
     for (uint8_t slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
         if (!bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
@@ -246,6 +251,7 @@ void CheckMailAction::QueueDisenchantMail(Mail* mail)
         master->RemoveMItem(infoGuid);
         item->SetState(ITEM_UNCHANGED);
         bot->MoveItemToInventory(dest, item, true);
+        takenItemGuids.push_back(itemGuidLow);
         TortoiseBots::GuildOrders::DisenchantQueueEntry entry;
         entry.botGuidLow = bot->GetGUIDLow();
         entry.senderGuidLow = senderLow;
@@ -260,18 +266,21 @@ void CheckMailAction::QueueDisenchantMail(Mail* mail)
     if (!moved)
         return;
     Mail* current = master->GetMail(mail->messageID);
-    if (!current)
-        return;
-    if (current->items.empty() && current->money == 0)
+    if (current)
     {
-        CharacterDatabase.PExecute("DELETE FROM mail WHERE id = '%u'", mail->messageID);
-        CharacterDatabase.PExecute("DELETE FROM mail_items WHERE mail_id = '%u'", mail->messageID);
-        master->RemoveMail(mail->messageID);
+        if (current->items.empty() && current->money == 0)
+        {
+            CharacterDatabase.PExecute("DELETE FROM mail WHERE id = '%u'", mail->messageID);
+            CharacterDatabase.PExecute("DELETE FROM mail_items WHERE mail_id = '%u'", mail->messageID);
+            master->RemoveMail(mail->messageID);
+        }
+        else
+            current->state = MAIL_STATE_CHANGED;
     }
-    else
-        current->state = MAIL_STATE_CHANGED;
     master->MarkMailsUpdated();
     CharacterDatabase.BeginTransaction(bot->GetGUIDLow());
+    for (uint32 takenItemGuid : takenItemGuids)
+        CharacterDatabase.PExecute("DELETE FROM `character_inventory` WHERE `item_guid` = '%u'", takenItemGuid);
     bot->SaveInventoryAndGoldToDB();
     master->SaveMails();
     CharacterDatabase.CommitTransaction();

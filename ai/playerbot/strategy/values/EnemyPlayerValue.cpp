@@ -17,7 +17,14 @@ std::list<ObjectGuid> EnemyPlayersValue::Calculate()
             bool getOne = false;
             if (!qualifier.empty())
             {
-                getOne = std::stoi(qualifier);
+                try
+                {
+                    getOne = std::stoi(qualifier) != 0;
+                }
+                catch (...)
+                {
+                    getOne = false;
+                }
             }
 
             if (getOne)

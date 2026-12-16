@@ -284,7 +284,13 @@ std::set<uint32> ChatHelper::ExtractAllQuestIds(const std::string& text)
     for (std::sregex_iterator i = begin; i != end; ++i)
     {
         std::smatch match = *i;
-        ids.insert(std::stoi(match.str().erase(0, 7)));
+        try
+        {
+            ids.insert(std::stoi(match.str().erase(0, 7)));
+        }
+        catch (...)
+        {
+        }
     }
 
     return ids;
@@ -300,7 +306,13 @@ std::set<uint32> ChatHelper::ExtractAllItemIds(const std::string& text)
     for (std::sregex_iterator i = begin; i != end; ++i)
     {
         std::smatch match = *i;
-        ids.insert(std::stoi(match.str().erase(0, 6)));
+        try
+        {
+            ids.insert(std::stoi(match.str().erase(0, 6)));
+        }
+        catch (...)
+        {
+        }
     }
 
     return ids;
@@ -316,7 +328,13 @@ std::set<uint32> ChatHelper::ExtractAllSkillIds(const std::string& text)
     for (std::sregex_iterator i = begin; i != end; ++i)
     {
         std::smatch match = *i;
-        ids.insert(std::stoi(match.str().erase(0, 7)));
+        try
+        {
+            ids.insert(std::stoi(match.str().erase(0, 7)));
+        }
+        catch (...)
+        {
+        }
     }
 
     return ids;
@@ -332,7 +350,13 @@ std::set<uint32> ChatHelper::ExtractAllFactionIds(const std::string& text)
     for (std::sregex_iterator i = begin; i != end; ++i)
     {
         std::smatch match = *i;
-        ids.insert(std::stoi(match.str().erase(0, 9)));
+        try
+        {
+            ids.insert(std::stoi(match.str().erase(0, 9)));
+        }
+        catch (...)
+        {
+        }
     }
 
     return ids;
@@ -388,10 +412,16 @@ std::vector<uint32> ChatHelper::parseItemsUnordered(const std::string& text, boo
 
         if (isNumeric(itemStr))
         {
-            const uint32 itemID = std::stoi(itemStr);
-            if (!validate || sObjectMgr.GetItemPrototype(itemID) != nullptr)
+            try
             {
-                itemIds.push_back(std::stoi(itemStr));
+                const uint32 itemID = std::stoi(itemStr);
+                if (!validate || sObjectMgr.GetItemPrototype(itemID) != nullptr)
+                {
+                    itemIds.push_back(itemID);
+                }
+            }
+            catch (...)
+            {
             }
         }
     }
@@ -988,9 +1018,15 @@ uint32 ChatHelper::parseGender(const std::string& text)
         return GENDER_FEMALE;
     else if (Qualified::isValidNumberString(text))
     {
-        uint8 gender = static_cast<uint32>(stoi(text));
-        if (gender == GENDER_MALE || gender == GENDER_FEMALE)
-            return gender;
+        try
+        {
+            uint8 gender = static_cast<uint32>(std::stoi(text));
+            if (gender == GENDER_MALE || gender == GENDER_FEMALE)
+                return gender;
+        }
+        catch (...)
+        {
+        }
     }
 
     return GENDER_NONE;
@@ -1014,9 +1050,15 @@ Team ChatHelper::parseTeam(const std::string& text)
         return HORDE;
     else if (Qualified::isValidNumberString(text))
     {
-        uint8 team = static_cast<uint32>(stoi(text));
-        if (team == ALLIANCE || team == HORDE)
-            return (Team)team;
+        try
+        {
+            uint8 team = static_cast<uint32>(std::stoi(text));
+            if (team == ALLIANCE || team == HORDE)
+                return (Team)team;
+        }
+        catch (...)
+        {
+        }
     }
 
     return TEAM_BOTH_ALLOWED;
@@ -1040,9 +1082,15 @@ uint32 ChatHelper::parseClass(const std::string& text)
 
     if (Qualified::isValidNumberString(text))
     {
-        uint32 id = static_cast<uint32>(stoi(text));
-        if (classes.count(id))
-            return id;
+        try
+        {
+            uint32 id = static_cast<uint32>(std::stoi(text));
+            if (classes.count(id))
+                return id;
+        }
+        catch (...)
+        {
+        }
     }
 
     return 0;
@@ -1061,9 +1109,15 @@ uint32 ChatHelper::parseRace(const std::string& text)
 
     if (Qualified::isValidNumberString(text))
     {
-        uint32 id = static_cast<uint32>(stoi(text));
-        if (races.count(id))
-            return id;
+        try
+        {
+            uint32 id = static_cast<uint32>(std::stoi(text));
+            if (races.count(id))
+                return id;
+        }
+        catch (...)
+        {
+        }
     }
 
     return 0;

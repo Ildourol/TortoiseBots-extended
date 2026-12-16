@@ -25,6 +25,18 @@ MasterPlayer* GetMailOwner(Player* bot)
     return bot && bot->GetSession() ? bot->GetSession()->GetMasterPlayer() : nullptr;
 }
 
+void DeleteStaleInventoryRowBeforeMailTake(Player* bot, Item* item, uint32_t itemGuid, uint32_t cod)
+{
+    if (!bot || !item || !itemGuid || bot->GetMoney() < cod)
+        return;
+    ItemPosCountVec dest;
+    if (bot->CanStoreItem(NULL_BAG, NULL_SLOT, dest, item, false) != EQUIP_ERR_OK)
+        return;
+    CharacterDatabase.BeginTransaction(bot->GetGUIDLow());
+    CharacterDatabase.PExecute("DELETE FROM `character_inventory` WHERE `item_guid` = '%u'", itemGuid);
+    CharacterDatabase.CommitTransaction();
+}
+
 // The core's auction notification subject is "<item>:<random>:<state>"
 // (Mail.h AuctionMailState). Anything else is not an auction notification.
 bool ParseAuctionSubject(std::string const& subject, uint32_t& itemId, uint32_t& state)
@@ -244,6 +256,7 @@ public:
                     }
                 }
 
+                DeleteStaleInventoryRowBeforeMailTake(bot, item, *i, mail->COD);
                 TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMailTakeItem, packet);
             }
         }
@@ -369,6 +382,7 @@ uint32_t ai::TakeOrderMail(PlayerbotAI* ai, uint32_t itemId)
         WorldPacket packet;
         packet << mailbox;
         packet << mail->messageID;
+        DeleteStaleInventoryRowBeforeMailTake(bot, item, wantedGuid, mail->COD);
         TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMailTakeItem, packet);
         taken += count;
         if (senderLow)
@@ -419,6 +433,9 @@ bool TakeRelistValue(PlayerbotAI* ai, Player* bot, ObjectGuid mailbox, Mail* mai
     }
     if (!itemGuid)
         return false;
+    MasterPlayer* owner = bot->GetSession() ? bot->GetSession()->GetMasterPlayer() : nullptr;
+    Item* item = owner ? owner->GetMItem(itemGuid) : nullptr;
+    DeleteStaleInventoryRowBeforeMailTake(bot, item, itemGuid, mail->COD);
     uint32_t before = ai->GetInventoryItemsCountWithId(itemId);
     WorldPacket packet;
     packet << mailbox;

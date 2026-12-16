@@ -95,10 +95,10 @@ namespace ai
 		void SetOrderMode(uint32 itemId, uint32 zoneId) { orderItemId = itemId; orderZoneId = zoneId; }
 		void ClearOrderMode() { orderItemId = 0; orderZoneId = 0; }
 
-		bool GetBoolValue(const std::string& valueName) const {return boolValues.at(valueName);};
-		bool GetBoolValue2(const std::string& valueName, const std::string& qualifier) const { return boolValues.at(valueName + "::" + qualifier); };
-		uint8 GetUint8Value(const std::string& valueName) const { return uint8Values.at(valueName);};
-		uint8 GetUint32Value(const std::string& valueName) const { return uint32Values.at(valueName); };
+		bool GetBoolValue(const std::string& valueName) const { auto it = boolValues.find(valueName); return it != boolValues.end() ? it->second : false; };
+		bool GetBoolValue2(const std::string& valueName, const std::string& qualifier) const { auto it = boolValues.find(valueName + "::" + qualifier); return it != boolValues.end() ? it->second : false; };
+		uint8 GetUint8Value(const std::string& valueName) const { auto it = uint8Values.find(valueName); return it != uint8Values.end() ? it->second : 0; };
+		uint8 GetUint32Value(const std::string& valueName) const { auto it = uint32Values.find(valueName); return it != uint32Values.end() ? it->second : 0; };
 
 	private:
 		WorldPosition position;
@@ -506,7 +506,7 @@ namespace ai
 		// holds no spot on that map.
 		bool FishZoneNearestSpot(uint32 zoneId, WorldPosition const& from, WorldPosition& spot, float& distanceSq) const;
 
-		EntryDestinationMap GetExploreLocs() const { return destinationMap.at(TravelDestinationPurpose::Explore); };
+		EntryDestinationMap GetExploreLocs() const { auto it = destinationMap.find(TravelDestinationPurpose::Explore); return it != destinationMap.end() ? it->second : EntryDestinationMap{}; };
 		DestinationList GetDestinations(const PlayerTravelInfo& info, uint32 purposeFlag = (uint32)TravelDestinationPurpose::None, const std::vector<int32>& entries = {}, bool onlyPossible = true, float maxDistance = 10000.0f) const;
 		void GetPartitionsLock(bool getLock = true);
 		static bool IsLocationLevelValid(const WorldPosition& position, const PlayerTravelInfo& info, uint32 purposeFlag = (uint32)TravelDestinationPurpose::None, int32 grindZoneFloor = 0, uint32 excludeZoneId = 0);

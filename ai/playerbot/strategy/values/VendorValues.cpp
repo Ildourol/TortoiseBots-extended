@@ -48,7 +48,15 @@ VendorMap* VendorMapValue::Calculate()
 //What items does this entry have in its loot list?
 std::list<int32> ItemVendorListValue::Calculate()
 {
-    uint32 itemId = stoi(getQualifier());
+    uint32 itemId = 0;
+    try
+    {
+        itemId = std::stoi(getQualifier());
+    }
+    catch (...)
+    {
+        return {};
+    }
 
     VendorMap* vendorMap = GAI_VALUE(VendorMap*, "vendor map");
 
@@ -64,7 +72,15 @@ std::list<int32> ItemVendorListValue::Calculate()
 
 bool VendorHasUsefulItemValue::Calculate()
 {
-    uint32 entry = std::stoi(this->GetQualifier());
+    uint32 entry = 0;
+    try
+    {
+        entry = std::stoi(this->GetQualifier());
+    }
+    catch (...)
+    {
+        return false;
+    }
     CreatureInfo const* cInfo = sObjectMgr.GetCreatureTemplate(entry);
 
     if (!cInfo)

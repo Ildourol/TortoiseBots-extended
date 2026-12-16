@@ -321,6 +321,7 @@ private:
     // Penqle WorldPacket is move-only; stack of values fails copy-assign.
     // Use unique_ptr to keep the stack copyable-by-value-of-element.
     std::stack<std::unique_ptr<WorldPacket>> queue;
+    std::unordered_map<WorldPacket const*, uint16> delayedRetries;
     std::mutex m_botPacketMutex;
 };
 

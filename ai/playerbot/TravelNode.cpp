@@ -2196,16 +2196,16 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
         if (AI_VALUE2(bool, "action useful", "hearthstone"))
         {
             startPath.clear();
-            TravelNode* botNode = new TravelNode(startPos, "Bot Pos", false);
+            std::unique_ptr<TravelNode> botNode(new TravelNode(startPos, "Bot Pos", false));
             botNode->setPoint(startPos);
 
             for (auto& endNode : endNodes)
             {
-                TravelNodeRoute route = getRoute(botNode, endNode, bot);
-                route.addTempNodes({botNode});
+                TravelNodeRoute route = getRoute(botNode.get(), endNode, bot);
 
                 if (!route.isEmpty())
                 {
+                    route.addTempNodes({botNode.release()});
                     std::vector<WorldPosition> routePoints;
                     for (auto& p : route.GetNodes())
                         routePoints.push_back(*p->getPosition());

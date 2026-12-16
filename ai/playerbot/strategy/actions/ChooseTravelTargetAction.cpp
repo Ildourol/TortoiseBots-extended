@@ -278,8 +278,18 @@ static bool HasGuildOrderBankSupply(uint32_t botGuidLow)
 
 inline std::string GetTravelPurposeName(std::string purpose)
 {
-    if (Qualified::isValidNumberString(purpose) && TravelDestinationPurposeName.find(TravelDestinationPurpose(stoi(purpose))) != TravelDestinationPurposeName.end())
-        return TravelDestinationPurposeName.at(TravelDestinationPurpose(stoi(purpose)));
+    if (Qualified::isValidNumberString(purpose))
+    {
+        try
+        {
+            auto it = TravelDestinationPurposeName.find(TravelDestinationPurpose(std::stoi(purpose)));
+            if (it != TravelDestinationPurposeName.end())
+                return it->second;
+        }
+        catch (...)
+        {
+        }
+    }
 
     if (purpose.empty())
         return "quest";
@@ -460,7 +470,18 @@ namespace
         bool const questRequest = qualifier.empty() || qualifier == "quest";
         if (!questRequest && !Qualified::isValidNumberString(qualifier))
             return true;
-        unsigned long const purposeId = questRequest ? 0 : (unsigned long)std::stoul(qualifier);
+        unsigned long purposeId = 0;
+        if (!questRequest)
+        {
+            try
+            {
+                purposeId = (unsigned long)std::stoul(qualifier);
+            }
+            catch (...)
+            {
+                return true;
+            }
+        }
         if (!questRequest &&
             purposeId != (unsigned long)TravelDestinationPurpose::Grind &&
             purposeId != (unsigned long)TravelDestinationPurpose::GenericRpg &&
@@ -2218,11 +2239,21 @@ bool ResetTargetAction::isUseful()
 
 bool RequestTravelTargetAction::Execute(Event& event)
 {
-    TravelDestinationPurpose actionPurpose = TravelDestinationPurpose(stoi(getQualifier()));
+    int purposeVal = 0;
+    try
+    {
+        purposeVal = std::stoi(getQualifier());
+    }
+    catch (...)
+    {
+        return false;
+    }
+    TravelDestinationPurpose actionPurpose = TravelDestinationPurpose(purposeVal);
 
     WorldPosition center = event.GetOwner() ? event.GetOwner() : (GetMaster() ? GetMaster() : bot);
 
-    ai->TellDebug(ai->GetMaster(), "Getting new destination ranges for " + TravelDestinationPurposeName.at(actionPurpose), "debug travel");
+    auto purposeIt = TravelDestinationPurposeName.find(actionPurpose);
+    ai->TellDebug(ai->GetMaster(), "Getting new destination ranges for " + (purposeIt != TravelDestinationPurposeName.end() ? purposeIt->second : getQualifier()), "debug travel");
 
     // Leave-rule Grind must land in a zone that fits the BOT: destination
     // area level + 5 >= bot level (same shape as the leave rule itself),
@@ -2416,7 +2447,16 @@ bool RequestTravelTargetAction::isUseful() {
 
 bool RequestTravelTargetAction::isAllowed() const
 {
-    TravelDestinationPurpose actionPurpose = TravelDestinationPurpose(stoi(getQualifier()));
+    int purposeVal = 0;
+    try
+    {
+        purposeVal = std::stoi(getQualifier());
+    }
+    catch (...)
+    {
+        return false;
+    }
+    TravelDestinationPurpose actionPurpose = TravelDestinationPurpose(purposeVal);
 
     switch (actionPurpose)
     {
@@ -3722,14 +3762,30 @@ bool FocusTravelTargetAction::Execute(Event& event)
     if (questIds.empty() && !text.empty())
     {
         if (Qualified::isValidNumberString(text))
-            questIds.insert(stoi(text));
+        {
+            try
+            {
+                questIds.insert(std::stoi(text));
+            }
+            catch (...)
+            {
+            }
+        }
         else
         {
             std::vector<std::string> qualifiers = Qualified::getMultiQualifiers(text, ",");
 
             for (auto& qualifier : qualifiers)
                 if (Qualified::isValidNumberString(qualifier))
-                    questIds.insert(stoi(text));
+                {
+                    try
+                    {
+                        questIds.insert(std::stoi(qualifier));
+                    }
+                    catch (...)
+                    {
+                    }
+                }
         }
     }
 

@@ -68,7 +68,14 @@ namespace ai
         for (char c : purpose)
             if (c < '0' || c > '9')
                 return false;
-        return (std::stoul(purpose) & SERVICE_TRIP_PURPOSE_BITS) != 0;
+        try
+        {
+            return (std::stoul(purpose) & SERVICE_TRIP_PURPOSE_BITS) != 0;
+        }
+        catch (...)
+        {
+            return false;
+        }
     }
 
     // Arrival radius for a service NPC by its npc_flags (UNIT_NPC_FLAG_*).

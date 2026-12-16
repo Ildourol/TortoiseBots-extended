@@ -412,7 +412,15 @@ namespace ai
             token = token.substr(first, last - first + 1);
             if (token.size() > 9 || token.find_first_not_of("0123456789") != std::string::npos)
                 return false;
-            std::uint32_t value = static_cast<std::uint32_t>(std::stoul(token));
+            std::uint32_t value = 0;
+            try
+            {
+                value = static_cast<std::uint32_t>(std::stoul(token));
+            }
+            catch (...)
+            {
+                return false;
+            }
             if (value == 0 || out.size() >= kPlanMaxEntries)
                 return false;
             out.push_back(value);

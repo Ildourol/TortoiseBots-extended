@@ -1791,7 +1791,18 @@ void BotManager::BotWorkerPool::EnsureStarted()
                     m_tasks.pop_front();
                     ++m_active;
                 }
-                task();
+                try
+                {
+                    task();
+                }
+                catch (std::exception const& e)
+                {
+                    sLog.outError("TortoiseBots: BotWorkerPool task exception: %s", e.what());
+                }
+                catch (...)
+                {
+                    sLog.outError("TortoiseBots: BotWorkerPool unknown task exception");
+                }
                 {
                     std::lock_guard<std::mutex> lock(m_mutex);
                     --m_active;
@@ -1879,13 +1890,18 @@ void BotManager::PrewarmSpatialCaches(std::vector<uint32_t> const& guids, size_t
             {
                 if (AiObjectContext* ctx = ai->GetAiObjectContext())
                 {
-                    ctx->GetValue<std::list<ObjectGuid>>("possible targets")->GetRef();
-                    ctx->GetValue<std::list<ObjectGuid>>("possible triggers")->GetRef();
-                    ctx->GetValue<std::list<ObjectGuid>>("nearest npcs")->GetRef();
+                    if (auto* val = ctx->GetValue<std::list<ObjectGuid>>("possible targets"))
+                        val->GetRef();
+                    if (auto* val = ctx->GetValue<std::list<ObjectGuid>>("possible triggers"))
+                        val->GetRef();
+                    if (auto* val = ctx->GetValue<std::list<ObjectGuid>>("nearest npcs"))
+                        val->GetRef();
                     if (prewarmCombat)
                     {
-                        ctx->GetValue<std::list<ObjectGuid>>("possible attack targets")->GetRef();
-                        ctx->GetValue<std::list<ObjectGuid>>("nearest friendly players")->GetRef();
+                        if (auto* val = ctx->GetValue<std::list<ObjectGuid>>("possible attack targets"))
+                            val->GetRef();
+                        if (auto* val = ctx->GetValue<std::list<ObjectGuid>>("nearest friendly players"))
+                            val->GetRef();
                     }
                 }
             }

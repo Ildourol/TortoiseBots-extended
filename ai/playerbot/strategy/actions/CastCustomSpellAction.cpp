@@ -885,11 +885,13 @@ bool MailServiceStackBack(Player* bot, uint32_t senderLow, Item* item, std::stri
         body << "I could not disenchant this (" << item->GetProto()->Name1 << "): " << reason << ".\n\n";
     body << bot->GetName() << '\n';
     bot->MoveItemFromInventory(item->GetBagSlot(), item->GetSlot(), true);
+    CharacterDatabase.BeginTransaction(bot->GetGUIDLow());
     item->DeleteFromInventoryDB();
     item->SetOwnerGuid(receiverGuid);
     if (item->GetState() != ITEM_NEW)
         item->FSetState(ITEM_CHANGED);
     item->SaveToDB();
+    CharacterDatabase.CommitTransaction();
     MailDraft draft(subject, body.str());
     draft.AddItem(item);
     draft.SendMailTo(MailReceiver(sender, receiverGuid), MailSender(bot));

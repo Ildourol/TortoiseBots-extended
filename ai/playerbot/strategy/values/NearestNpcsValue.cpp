@@ -14,7 +14,7 @@ void NearestNpcsValue::FindUnits(std::list<Unit*> &targets)
 {
     AnyUnitInObjectRangeCheck u_check(bot, range);
     UnitListSearcher<AnyUnitInObjectRangeCheck> searcher(targets, u_check);
-    Cell::VisitAllObjects(bot, searcher, range);
+    Cell::VisitAllObjects(bot, searcher, range, true);
 }
 
 bool NearestNpcsValue::AcceptUnit(Unit* unit)

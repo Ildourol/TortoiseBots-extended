@@ -907,7 +907,8 @@ bool PlayerbotAI::CheckCanCastSpell(uint32 spellid, Unit* target, uint8 effectMa
 
 	ObjectGuid oldSel = bot->GetSelectionGuid();
 	//bot->SetSelectionGuid(target->getObjectGuid());
-	Spell *spell = new Spell(bot, spellInfo, false);
+	std::unique_ptr<Spell> spellGuard(new Spell(bot, spellInfo, false));
+	Spell *spell = spellGuard.get();
 
     spell->m_targets.setUnitTarget(target);
     spell->SetCastItem(castItem);
@@ -915,7 +916,7 @@ bool PlayerbotAI::CheckCanCastSpell(uint32 spellid, Unit* target, uint8 effectMa
     spell->m_targets.setItemTarget(spellItemTarget);
 
     SpellCastResult result = spell->CheckCast(true);
-    delete spell;
+    spellGuard.reset();
 	//if (oldSel)
 	//	bot->SetSelectionGuid(oldSel);
 
@@ -1045,14 +1046,15 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, GameObject* goTarget, uint8 effec
 
     //ObjectGuid oldSel = bot->GetSelectionGuid();
     bot->SetSelectionGuid(goTarget->getObjectGuid());
-    Spell* spell = new Spell(bot, spellInfo, false);
+    std::unique_ptr<Spell> spellGuard(new Spell(bot, spellInfo, false));
+    Spell* spell = spellGuard.get();
 
     spell->m_targets.setGOTarget(goTarget);
     spell->SetCastItem(aiObjectContext->GetValue<Item*>("item for spell", spellid)->Get());
     spell->m_targets.setItemTarget(spell->m_targets.getItemTarget());
 
     SpellCastResult result = spell->CheckCast(true);
-    delete spell;
+    spellGuard.reset();
     //if (oldSel)
     //    bot->SetSelectionGuid(oldSel);
 
@@ -1162,14 +1164,15 @@ bool PlayerbotAI::CanCastSpell(uint32 spellid, float x, float y, float z, uint8 
         }
     }
 
-    Spell* spell = new Spell(bot, spellInfo, false);
+    std::unique_ptr<Spell> spellGuard(new Spell(bot, spellInfo, false));
+    Spell* spell = spellGuard.get();
 
     spell->m_targets.setDestination(x, y, z);
     spell->SetCastItem(itemTarget ? itemTarget : aiObjectContext->GetValue<Item*>("item for spell", spellid)->Get());
     spell->m_targets.setItemTarget(spell->m_targets.getItemTarget());
 
     SpellCastResult result = spell->CheckCast(true);
-    delete spell;
+    spellGuard.reset();
 
     if (checkResult)
     {
@@ -1348,7 +1351,8 @@ bool PlayerbotAI::CastSpell(uint32 spellId, Unit* target, Item* itemTarget, bool
     }
 
     const SpellEntry* pSpellInfo = sServerFacade.LookupSpellInfo(spellId);
-    Spell *spell = new Spell(bot, pSpellInfo, false);
+    std::unique_ptr<Spell> spellGuard(new Spell(bot, pSpellInfo, false));
+    Spell *spell = spellGuard.get();
 
     SpellCastTargets targets;
     if ((pSpellInfo->Targets & TARGET_FLAG_ITEM) || spellId == 1804)
@@ -1377,7 +1381,6 @@ bool PlayerbotAI::CastSpell(uint32 spellId, Unit* target, Item* itemTarget, bool
         if (bot->GetTradeData())
         {
             bot->GetTradeData()->SetSpell(spellId);
-			delete spell;
             return true;
         }
     }
@@ -1502,6 +1505,7 @@ bool PlayerbotAI::CastSpell(uint32 spellId, Unit* target, Item* itemTarget, bool
     // completion signal exists yet (see M1 findings in docs/migration).
     botdiag::BotActionLog::LogCastStart(this, spellId, target->getObjectGuid(), (uint32)GetSpellCastTime(pSpellInfo, bot, spell));
     SpellCastResult spellSuccess = spell->prepare(targets);
+    spellGuard.release();
     botdiag::BotActionLog::LogCastResult(this, spellId, spellSuccess, "PREPARE");
 
     if (pSpellInfo->Effect[0] == SPELL_EFFECT_OPEN_LOCK ||
@@ -1607,7 +1611,8 @@ bool PlayerbotAI::CastSpell(uint32 spellId, GameObject* goTarget, Item* itemTarg
     }
 
     const SpellEntry* pSpellInfo = sServerFacade.LookupSpellInfo(spellId);
-    Spell* spell = new Spell(bot, pSpellInfo, false);
+    std::unique_ptr<Spell> spellGuard(new Spell(bot, pSpellInfo, false));
+    Spell* spell = spellGuard.get();
 
     SpellCastTargets targets;
     if (pSpellInfo->Targets & TARGET_FLAG_DEST_LOCATION)
@@ -1675,6 +1680,7 @@ bool PlayerbotAI::CastSpell(uint32 spellId, GameObject* goTarget, Item* itemTarg
 
     botdiag::BotActionLog::LogCastStart(this, spellId, goTarget->getObjectGuid(), (uint32)GetSpellCastTime(pSpellInfo, bot, spell));
     SpellCastResult spellSuccess = spell->prepare(targets);
+    spellGuard.release();
     botdiag::BotActionLog::LogCastResult(this, spellId, spellSuccess, "PREPARE-go");
     if (spellSuccess != SPELL_CAST_OK)
         return false;
@@ -1761,7 +1767,8 @@ bool PlayerbotAI::CastSpell(uint32 spellId, float x, float y, float z, Item* ite
     }
 
     const SpellEntry* pSpellInfo = sServerFacade.LookupSpellInfo(spellId);
-    Spell* spell = new Spell(bot, pSpellInfo, false);
+    std::unique_ptr<Spell> spellGuard(new Spell(bot, pSpellInfo, false));
+    Spell* spell = spellGuard.get();
 
     SpellCastTargets targets;
     if ((pSpellInfo->Targets & TARGET_FLAG_ITEM) || spellId == 1804)
@@ -1772,7 +1779,6 @@ bool PlayerbotAI::CastSpell(uint32 spellId, float x, float y, float z, Item* ite
         if (bot->GetTradeData())
         {
             bot->GetTradeData()->SetSpell(spellId);
-            delete spell;
             return true;
         }
     }
@@ -1825,6 +1831,7 @@ bool PlayerbotAI::CastSpell(uint32 spellId, float x, float y, float z, Item* ite
     // their fallbacks instead of announcing a phantom cast.
     botdiag::BotActionLog::LogCastStart(this, spellId, bot->getObjectGuid(), (uint32)GetSpellCastTime(pSpellInfo, bot, spell));
     SpellCastResult coordPrep = spell->prepare(targets);
+    spellGuard.release();
     botdiag::BotActionLog::LogCastResult(this, spellId, coordPrep, "PREPARE-coord");
     if (coordPrep != SPELL_CAST_OK)
         return false;

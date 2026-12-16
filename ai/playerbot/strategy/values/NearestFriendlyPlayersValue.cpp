@@ -13,7 +13,7 @@ void NearestFriendlyPlayersValue::FindUnits(std::list<Unit*> &targets)
 {
     AnyFriendlyUnitInObjectRangeCheck u_check(bot, range);
     UnitListSearcher<AnyFriendlyUnitInObjectRangeCheck> searcher(targets, u_check);
-    Cell::VisitAllObjects(bot, searcher, range);
+    Cell::VisitAllObjects(bot, searcher, range, true);
 }
 
 bool NearestFriendlyPlayersValue::AcceptUnit(Unit* unit)

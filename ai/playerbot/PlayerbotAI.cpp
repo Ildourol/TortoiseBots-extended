@@ -152,20 +152,37 @@ void PacketHandlingHelper::Handle(ExternalEventHelper &helper)
     if (!m_botPacketMutex.try_lock()) //Packets do not have to be handled now. Handle them later.
         return;
 
+    std::lock_guard<std::mutex> lock(m_botPacketMutex, std::adopt_lock);
+
+    static constexpr size_t kMaxDelayedPackets = 64;
+    static constexpr uint16 kMaxDelayedRetries = 50;
+
     // queue holds unique_ptr<WorldPacket> due to Penqle's move-only WorldPacket.
     std::stack<std::unique_ptr<WorldPacket>> delayed;
 
     while (!queue.empty())
     {
-        if (!helper.HandlePacket(handlers, *queue.top()))
-            if (delay[queue.top()->getOpcode()])
+        WorldPacket const* pktPtr = queue.top().get();
+        bool keepDelayed = false;
+        if (!helper.HandlePacket(handlers, *queue.top()) && delay[queue.top()->getOpcode()])
+        {
+            uint16& retries = delayedRetries[pktPtr];
+            ++retries;
+            if (retries <= kMaxDelayedRetries && delayed.size() < kMaxDelayedPackets)
+            {
                 delayed.push(std::move(queue.top()));
+                keepDelayed = true;
+            }
+        }
+        if (!keepDelayed)
+            delayedRetries.erase(pktPtr);
         queue.pop();
     }
 
-    queue = std::move(delayed);
+    if (delayed.empty())
+        delayedRetries.clear();
 
-    m_botPacketMutex.unlock();
+    queue = std::move(delayed);
 }
 
 bool PlayerbotAI::HandlesBotOutgoingOpcode(uint16 opcode)

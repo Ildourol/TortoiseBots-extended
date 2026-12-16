@@ -78,7 +78,14 @@ Unit* FriendlyUnitWithoutAuraValue::Calculate()
     if (paramPos != std::string::npos)
     {
         auras = qualifier.substr(0, paramPos);
-        ignoreTank = std::stoi(qualifier.substr(paramPos + 1));
+        try
+        {
+            ignoreTank = std::stoi(qualifier.substr(paramPos + 1)) != 0;
+        }
+        catch (...)
+        {
+            ignoreTank = false;
+        }
     }
 
     PlayerWithoutAuraPredicate predicate(ai, auras);
@@ -94,7 +101,14 @@ Unit* PartyMemberWithoutAuraValue::Calculate()
     if (paramPos != std::string::npos)
     {
         auras = qualifier.substr(0, paramPos);
-        ignoreTank = std::stoi(qualifier.substr(paramPos + 1));
+        try
+        {
+            ignoreTank = std::stoi(qualifier.substr(paramPos + 1)) != 0;
+        }
+        catch (...)
+        {
+            ignoreTank = false;
+        }
     }
 
 	PlayerWithoutAuraPredicate predicate(ai, auras);
@@ -139,7 +153,14 @@ Unit* PartyMemberWithoutMyAuraValue::Calculate()
     if (paramPos != std::string::npos)
     {
         auras = qualifier.substr(0, paramPos);
-        ignoreTank = std::stoi(qualifier.substr(paramPos + 1));
+        try
+        {
+            ignoreTank = std::stoi(qualifier.substr(paramPos + 1)) != 0;
+        }
+        catch (...)
+        {
+            ignoreTank = false;
+        }
     }
 
     PlayerWithoutMyAuraPredicate predicate(ai, auras);

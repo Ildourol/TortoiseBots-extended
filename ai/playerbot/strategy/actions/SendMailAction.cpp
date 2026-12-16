@@ -108,9 +108,13 @@ bool SendMailAction::Execute(Event& event)
 
             ItemPrototype const *proto = item->GetProto();
             bot->MoveItemFromInventory(item->GetBagSlot(), item->GetSlot(), true);
+            CharacterDatabase.BeginTransaction(bot->GetGUIDLow());
             item->DeleteFromInventoryDB();
             item->SetOwnerGuid(receiver->getObjectGuid());
+            if (item->GetState() != ITEM_NEW)
+                item->FSetState(ITEM_CHANGED);
             item->SaveToDB();
+            CharacterDatabase.CommitTransaction();
             draft.AddItem(item);
             if (randomBot)
             {

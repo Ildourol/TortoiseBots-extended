@@ -170,7 +170,18 @@ bool CastAutoShotAction::isUseful()
         return false;
     if (!HunterHasRangedAmmo(ai))
         return false;
-    return AI_VALUE(uint32, "active spell") != AI_VALUE2(uint32, "spell id", getName());
+    uint32 const spellId = AI_VALUE2(uint32, "spell id", getName());
+    if (!spellId)
+        return false;
+    // ActiveSpellValue only checks CURRENT_MELEE_SPELL..CURRENT_CHANNELED_SPELL,
+    // so CURRENT_AUTOREPEAT_SPELL (Auto Shot) is never reported there. Also
+    // skip when Spell 75 still has an unexpired cooldown to avoid core
+    // AddCooldown() duplicate-cooldown errors.
+    if (bot->GetCurrentSpell(CURRENT_AUTOREPEAT_SPELL))
+        return false;
+    if (bot->HasSpellCooldown(spellId))
+        return false;
+    return AI_VALUE(uint32, "active spell") != spellId;
 }
 
 bool HunterEquipAmmoAction::Execute(Event& event)

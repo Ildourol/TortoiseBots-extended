@@ -251,7 +251,11 @@ bool CastSpellAction::Execute(Event& event)
         if (GetTargetName() == "current target" && (!bot->GetCurrentSpell(CURRENT_MELEE_SPELL) && !bot->GetCurrentSpell(CURRENT_AUTOREPEAT_SPELL)))
         {
             if (bot->GetClass() == CLASS_HUNTER && spellName != "auto shot" && sServerFacade.getDistance2d(bot, target) > 5.0f)
-                ai->CastSpell("auto shot", target);
+            {
+                uint32 const autoShotId = AI_VALUE2(uint32, "spell id", "auto shot");
+                if (autoShotId && !bot->HasSpellCooldown(autoShotId))
+                    ai->CastSpell("auto shot", target);
+            }
         }
 
         // An explicit rank override (SetSpellId) casts that id: re-resolving

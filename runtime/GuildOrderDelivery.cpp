@@ -302,6 +302,7 @@ uint32_t MailStacks(Player* bot, uint32_t itemId, ObjectGuid receiverGuid,
         MailDraft draft("Guild order delivery", body.str());
         uint32_t count = stack->GetCount();
         bot->MoveItemFromInventory(stack->GetBagSlot(), stack->GetSlot(), true);
+        CharacterDatabase.BeginTransaction(bot->GetGUIDLow());
         stack->DeleteFromInventoryDB();
         stack->SetOwnerGuid(receiverGuid);
         // The owner change alone leaves the item UNCHANGED, in which case
@@ -311,6 +312,7 @@ uint32_t MailStacks(Player* bot, uint32_t itemId, ObjectGuid receiverGuid,
         if (stack->GetState() != ITEM_NEW)
             stack->FSetState(ITEM_CHANGED);
         stack->SaveToDB();
+        CharacterDatabase.CommitTransaction();
         draft.AddItem(stack);
         draft.SendMailTo(MailReceiver(receiver, receiverGuid), MailSender(bot));
         mailed += count;
@@ -374,11 +376,13 @@ uint32_t MailGiverSurplus(Player* bot, uint32_t itemId, uint32_t quota, ObjectGu
         MailDraft draft("Your leftover materials", body.str());
         uint32_t count = stack->GetCount();
         bot->MoveItemFromInventory(stack->GetBagSlot(), stack->GetSlot(), true);
+        CharacterDatabase.BeginTransaction(bot->GetGUIDLow());
         stack->DeleteFromInventoryDB();
         stack->SetOwnerGuid(giverGuid);
         if (stack->GetState() != ITEM_NEW)
             stack->FSetState(ITEM_CHANGED);
         stack->SaveToDB();
+        CharacterDatabase.CommitTransaction();
         draft.AddItem(stack);
         draft.SendMailTo(MailReceiver(giver, giverGuid), MailSender(bot));
         mailed += count;
