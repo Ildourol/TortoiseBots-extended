@@ -2207,13 +2207,13 @@ MovementAction::SwimHandoffResult MovementAction::SwimHandoff(const WorldPositio
         {
             bool isFromLastPath = (!lastMove.lastPath.empty() && lastMove.lastPath.GetPointPath().size() == movePath.GetPointPath().size());
 
-            sLog.outError("[BOT PATH BUG] %s near IF AH - abnormal upward path detected!", bot->GetName());
-            sLog.outError("[BOT PATH BUG] Bot pos: %.1f,%.1f,%.1f (map %d). Target: %.1f,%.1f,%.1f",
+            sLog.outDebug("[BOT PATH BUG] %s near IF AH - abnormal upward path detected!", bot->GetName());
+            sLog.outDebug("[BOT PATH BUG] Bot pos: %.1f,%.1f,%.1f (map %d). Target: %.1f,%.1f,%.1f",
                 bot->getPositionX(), bot->getPositionY(), bot->getPositionZ(), bot->GetMapId(),
                 movePath.GetBack().x, movePath.GetBack().y, movePath.GetBack().z);
-            sLog.outError("[BOT PATH BUG] Path stats: %u points, XY=%.1f, Z_total=%.1f, maxZ_delta=%.1f, ratio=%.2f",
+            sLog.outDebug("[BOT PATH BUG] Path stats: %u points, XY=%.1f, Z_total=%.1f, maxZ_delta=%.1f, ratio=%.2f",
                 (uint32)movePath.GetPointPath().size(), totalXY, totalZ, maxZDelta, totalXY > 0 ? totalZ/totalXY : 0);
-            sLog.outError("[BOT PATH BUG] Route type: %s (lastPath empty: %s, detailedMove: %s)",
+            sLog.outDebug("[BOT PATH BUG] Route type: %s (lastPath empty: %s, detailedMove: %s)",
                 isFromLastPath ? "REUSED from lastPath" : "FRESH route",
                 lastMove.lastPath.empty() ? "yes" : "no",
                 detailedMove ? "yes" : "no");
@@ -2229,7 +2229,7 @@ MovementAction::SwimHandoffResult MovementAction::SwimHandoff(const WorldPositio
                 snprintf(pointBuf, sizeof(pointBuf), "[#%d: %.1f,%.1f,%.1f] ", i, p.x, p.y, p.z);
                 strncat(pathBuf, pointBuf, sizeof(pathBuf) - strlen(pathBuf) - 1);
             }
-            sLog.outError("%s", pathBuf);
+            sLog.outDebug("%s", pathBuf);
         }
     }
     // END DEBUG
@@ -4668,7 +4668,7 @@ bool AvoidAoeAction::Execute(Event& event)
 void AvoidAoeAction::RecallPetFromHazard(float radius, const WorldPosition& center)
 {
     Pet* pet = bot->GetPet();
-    if (!pet || !pet->IsInWorld() || !sServerFacade.IsAlive(pet))
+    if (!PlayerbotAI::CanControlPet(bot, pet) || !pet->IsInWorld())
         return;
     // Only when the pet itself stands inside the hazard: no packet spam
     // when it already waits outside with the bot.

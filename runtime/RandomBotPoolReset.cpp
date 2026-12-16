@@ -1,6 +1,7 @@
 #include "RandomBotPoolReset.h"
 
 #include "AhBotSellerAccount.h"
+#include "runtime/CoreSqlColumns.h"
 #include "RandomBotAccountRegistry.h"
 #include "BotManager.h"
 #include "BotActivityLease.h"
@@ -140,11 +141,7 @@ bool RandomBotPoolReset::SnapshotTargets(std::string& error)
     std::string accounts = RandomBotAccountRegistry::Instance().AccountIdList();
     std::unique_ptr<QueryResult> rows(CharacterDatabase.PQuery(
         "SELECT `guid`, `account`, `name` FROM `characters` "
-#ifdef TORTOISEBOTS_VMANGOS_HOST
-        "WHERE `deleted_time` IS NULL AND `account` IN (%s) "
-#else
-        "WHERE `deleteDate` IS NULL AND `account` IN (%s) "
-#endif
+        "WHERE `" TB_COL_CHAR_DELETED "` IS NULL AND `account` IN (%s) "
         "AND `guid` NOT IN (SELECT `bot_guid` FROM `tortoise_bots_claimed`) "
         "AND `guid` NOT IN (SELECT s.`friend` FROM `character_social` s "
         "JOIN `characters` o ON o.`guid` = s.`guid` WHERE (s.`flags` & 1) AND o.`account` NOT IN (%s)) "

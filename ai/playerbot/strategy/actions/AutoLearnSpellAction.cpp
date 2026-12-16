@@ -475,15 +475,16 @@ bool AutoLearnSpellAction::LearnSpellFromSpell(uint32 spellId, std::ostringstrea
                 // spell's own level decides (shared rule in
                 // ai/playerbot/SpellRankPolicy.h).
                 SpellEntry const* taughtInfo = sServerFacade.LookupSpellInfo(learnedSpell);
-                if (taughtInfo && !ai::SpellRankTeachableNow(bot->GetLevel(), taughtInfo->spellLevel,
+                if (!taughtInfo)
+                    continue;
+                if (!ai::SpellRankTeachableNow(bot->GetLevel(), taughtInfo->spellLevel,
                         taughtInfo->spellLevel != 0, true))
                     continue;
 
                 if (!bot->HasSpell(learnedSpell))
                 {
                     bot->LearnSpell(learnedSpell, false);
-                    SpellEntry const* spellInfo = sServerFacade.LookupSpellInfo(learnedSpell);
-                    *out << formatSpell(spellInfo) << ", ";
+                    *out << formatSpell(taughtInfo) << ", ";
                     learned = true;
                 }
             }

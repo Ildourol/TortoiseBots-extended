@@ -480,35 +480,7 @@ std::string MountListValue::Format()
 
 uint32 MountSkillTypeValue::Calculate()
 {
-    switch (bot->GetRace())
-    {
-    case RACE_HUMAN:
-        return SKILL_RIDING_HORSE;
-    case RACE_ORC:
-        return SKILL_RIDING_WOLF;
-        break;
-    case RACE_NIGHTELF:
-        return SKILL_RIDING_TIGER;
-        break;
-    case RACE_DWARF:
-        return SKILL_RIDING_RAM;
-        break;
-    case RACE_TROLL:
-        return SKILL_RIDING_RAPTOR;
-        break;
-    case RACE_GNOME:
-        return SKILL_RIDING_MECHANOSTRIDER;
-        break;
-    case RACE_UNDEAD:
-        return SKILL_RIDING_UNDEAD_HORSE;
-        break;
-    case RACE_TAUREN:
-        return SKILL_RIDING_KODO;
-        break;
-    default:
-        return SKILL_RIDING;
-        break;
-    }
+    return SKILL_RIDING;
 }
 
 std::vector<int32> AvailableMountVendors::Calculate()

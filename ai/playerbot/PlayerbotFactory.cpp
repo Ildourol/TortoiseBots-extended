@@ -2828,8 +2828,11 @@ void PlayerbotFactory::EnsurePrimaryProfessions()
             {
                 if (proto->Effect[j] == SPELL_EFFECT_LEARN_SPELL && proto->EffectTriggerSpell[j])
                 {
-                    bot->LearnSpell(proto->EffectTriggerSpell[j], false);
-                    learned = true;
+                    if (sSpellMgr.GetSpellEntry(proto->EffectTriggerSpell[j]))
+                    {
+                        bot->LearnSpell(proto->EffectTriggerSpell[j], false);
+                        learned = true;
+                    }
                 }
             }
             if (!learned)

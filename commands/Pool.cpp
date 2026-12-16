@@ -2,6 +2,7 @@
 #include "BotCommandHandlers.h"
 #include "CommandShared.h"
 #include "BotCommandContext.h"
+#include "runtime/CoreSqlColumns.h"
 // pi-lens-ignore: clang:pp_file_not_found
 #include "../runtime/BotManager.h"
 #include "../runtime/BotActivityLease.h"
@@ -241,11 +242,7 @@ static bool HandlePoolAccounts(ChatHandler* handler)
     {
         uint32 characters = 0;
         std::unique_ptr<QueryResult> count(CharacterDatabase.PQuery(
-#ifdef TORTOISEBOTS_VMANGOS_HOST
-            "SELECT COUNT(*) FROM `characters` WHERE `deleted_time` IS NULL AND `account` = '%u'",
-#else
-            "SELECT COUNT(*) FROM `characters` WHERE `deleteDate` IS NULL AND `account` = '%u'",
-#endif
+            "SELECT COUNT(*) FROM `characters` WHERE `" TB_COL_CHAR_DELETED "` IS NULL AND `account` = '%u'",
             account.accountId));
         if (count)
             characters = count->Fetch()[0].GetUInt32();

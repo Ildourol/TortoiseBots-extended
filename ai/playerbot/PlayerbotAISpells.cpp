@@ -1878,13 +1878,20 @@ bool PlayerbotAI::CastSpell(uint32 spellId, float x, float y, float z, Item* ite
     return true;
 }
 
+bool PlayerbotAI::CanControlPet(Player* bot, Pet* pet)
+{
+    return bot && pet && !bot->IsCharmed() && pet->IsAlive() &&
+           pet->GetCharmerOrOwnerGuid() == bot->GetObjectGuid() &&
+           pet->GetCharmInfo() && pet->GetCharmInfo()->IsEnabled();
+}
+
 bool PlayerbotAI::CastPetSpell(uint32 spellId, Unit* target)
 {
     if (ViscidusBlocksSpell(this, spellId, target) || FankrissBlocksAoe(this, spellId) || PatchwerkOpeningBlocksSpell(this, spellId, target))
         return false;
 
     Pet* pet = bot->GetPet();
-    if (pet && spellId && pet->HasSpell(spellId))
+    if (CanControlPet(bot, pet) && spellId && pet->HasSpell(spellId))
     {
         auto IsAutocastActive = [&pet, &spellId]() -> bool
         {

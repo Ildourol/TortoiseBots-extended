@@ -2759,7 +2759,7 @@ void PlayerbotAI::HandleTeleportAck()
 
     StopMoving();
 
-	if (bot->IsBeingTeleportedNear())
+	if (bot->IsBeingTeleportedNear() && !bot->IsHasDelayedTeleport())
 	{
         if (!bot->GetMotionMaster()->empty())
             if (MovementGenerator* movgen = bot->GetMotionMaster()->top())
@@ -2768,11 +2768,19 @@ void PlayerbotAI::HandleTeleportAck()
        /* WorldLocation dest = bot->GetTeleportDest();
         bot->Relocate(dest.x, dest.y, dest.z, dest.orientation);*/
 
-		WorldPacket p = WorldPacket(MSG_MOVE_TELEPORT_ACK, 8 + 4 + 4);
-        p << bot->getObjectGuid();
-		p << bot->GetLastCounterForMovementChangeType(TELEPORT); // movement counter the core is waiting to ACK
-		p << (uint32) time(0); // time - not currently used
-        TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMoveTeleportAckOpcode, p);
+        if (bot->HasPendingMovementChange(TELEPORT))
+        {
+            WorldPacket p = WorldPacket(MSG_MOVE_TELEPORT_ACK, 8 + 4 + 4);
+            p << bot->getObjectGuid();
+            p << bot->GetLastCounterForMovementChangeType(TELEPORT); // movement counter the core is waiting to ACK
+            p << (uint32) time(0); // time - not currently used
+            TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleMoveTeleportAckOpcode, p);
+        }
+        else
+        {
+            bot->ExecuteTeleportNear();
+            bot->SetSplineDonePending(false);
+        }
 
         // Every acknowledged near teleport drops a fall or knockback still in flight, with the landing key off too:
         // its pending destination would Relocate the bot back to where it fell before the teleport when its time

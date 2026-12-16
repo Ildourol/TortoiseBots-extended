@@ -3356,7 +3356,7 @@ PartitionedTravelList TravelMgr::GetPartitions(const WorldPosition& center, cons
     }
 
     if (pointMap.empty() && probeTotal && (purposeFlag & (uint32)TravelDestinationPurpose::QuestTaker))
-        sLog.outBasic("PARTPROBE: level %u, %u taker destinations, none survived - %u had no partition, %u no usable point; points rejected: %u by level, %u by distance (max allowed %.0f, farthest seen %u)",
+        sLog.outDebug("PARTPROBE: level %u, %u taker destinations, none survived - %u had no partition, %u no usable point; points rejected: %u by level, %u by distance (max allowed %.0f, farthest seen %u)",
             info.GetLevel(), probeTotal, probeNoPartition, probeNoPoint,
             probeRejectLevel, probeRejectDistance, maxDistance, probeFarthest);
 

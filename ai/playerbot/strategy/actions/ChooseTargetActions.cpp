@@ -569,7 +569,7 @@ bool SelectNewTargetAction::Execute(Event& event)
     {
         // Stop pet attacking
         Pet* pet = bot->GetPet();
-        if (pet)
+        if (PlayerbotAI::CanControlPet(bot, pet))
         {
             UnitAI* creatureAI = ((Creature*)pet)->AI();
             if (creatureAI)

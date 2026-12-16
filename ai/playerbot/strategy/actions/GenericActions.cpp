@@ -280,7 +280,7 @@ bool SetPetAction::Execute(Event& event)
     }
 
     Pet* pet = bot->GetPet();
-    if (pet)
+    if (PlayerbotAI::CanControlPet(bot, pet))
     {
         if (command == "autocast")
         {
@@ -704,7 +704,7 @@ bool PetAttackAction::Execute(Event& event)
 {
     Pet* pet = bot->GetPet();
     Unit* target = GetTarget();
-    if (!pet || !target)
+    if (!PlayerbotAI::CanControlPet(bot, pet) || !target)
         return false;
 
     if (pet->GetReactState() == REACT_PASSIVE && !ai->GetMaster() && !ai->IsCharmPetHoldActive())

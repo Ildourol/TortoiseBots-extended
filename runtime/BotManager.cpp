@@ -1,5 +1,6 @@
 #include "../ai/playerbot/GroupMembers.h"
 #include "BotManager.h"
+#include "runtime/CoreSqlColumns.h"
 #include "AbandonedInstancePolicy.h"
 #include "BotActivityLease.h"
 #include "BotGuidKey.h"
@@ -2069,11 +2070,7 @@ std::vector<OwnedCharacter> BotManager::GetOwnedCharacters(uint32_t ownerAccount
         "FROM `characters` c "
         "LEFT JOIN `tortoise_bots_owned_character` o "
         "ON o.`character_guid` = c.`guid` AND o.`owner_account_id` = '%u' "
-#ifdef TORTOISEBOTS_VMANGOS_HOST
-        "WHERE c.`deleted_time` IS NULL "
-#else
-        "WHERE c.`deleteDate` IS NULL "
-#endif
+        "WHERE c.`" TB_COL_CHAR_DELETED "` IS NULL "
         "AND (c.`account` = '%u' OR o.`character_guid` IS NOT NULL) "
         "ORDER BY c.`name`, c.`guid`",
         ownerAccountId, ownerAccountId));
@@ -2590,8 +2587,9 @@ void BotManager::UpdateBots(uint32_t diff)
             // transfer; acknowledging the pending marker would reset state
             // before the destination has been installed.
             PlayerbotAI* ai = entry.aiAdapter->GetAI();
+            bool const delayedTeleport = player->IsHasDelayedTeleport();
             bool const nearTeleport = player->IsBeingTeleportedNear();
-            if ((nearTeleport || player->IsBeingTeleportedFar()) && ai)
+            if (!delayedTeleport && (nearTeleport || player->IsBeingTeleportedFar()) && ai)
             {
                 ai->HandleTeleportAck();
                 ++entry.teleportAcks;
@@ -2602,7 +2600,7 @@ void BotManager::UpdateBots(uint32_t diff)
             // this same visit. Returning here let anything that re-arms a
             // teleport between visits keep the bot's AI off for good (the
             // per-second graveyard repop did that to ~700 ghosts).
-            if (!nearTeleport || player->IsBeingTeleported() || !player->IsInWorld())
+            if (delayedTeleport || !nearTeleport || player->IsBeingTeleported() || !player->IsInWorld())
                 return;
         }
 
