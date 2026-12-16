@@ -82,8 +82,8 @@ AiPlayerbot.ExplicitDbStoreSave = 0
 
 # Random bot count. Default 500 is sized for an average PC or a Steam Deck
 # (with the self-tuning tick budget below); a bigger machine can raise both.
-AiPlayerbot.MinRandomBots = 500
-AiPlayerbot.MaxRandomBots = 500
+AiPlayerbot.MinRandomBots = 1000
+AiPlayerbot.MaxRandomBots = 1200
 AiPlayerbot.RandomBotMaxLevel = 60
 
 # Username prefix used when the module NAMES a new pool account, and when the
