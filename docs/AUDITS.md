@@ -56,12 +56,12 @@ Audits group findings by the normalized repository author/owner (from remote and
 
 ## Audit tracker
 
-| Audit | Date | Status | Progress | Port / Source | Scope | Linked commits | Outcome |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| PlayerBots donor audit (T-imothy, Shyalya, ileboi) | 2026-12-16 | In progress | 60% | T-imothy / Shyalya / ileboi | PlayerBots donor source review (three reviews) | 628c0908f, bf6a975d1, 8bee85e0b | Three movement fixes landed (628c0908f, bf6a975d1, 8bee85e0b); pending proposals remain under PlayerBots donor follow-ups; in-game verification pending. |
-| ComfyCraft audit fixes | 2026-12-15 | Complete | 100% | comfycraft | ComfyCraft audit fixes | c4b5b1328, fe5803d9b, 6dc3f19b3, 26026e697, 2fbd4e51f | Four fixes landed + attribution doc commit (2fbd4e51f); urgent-heal wand stop verified already covered. |
-| Donor licensing & release-gate audit | 2026-12-15 (baseline main 0774a3e) | Open | 20% | Multiple | Licensing/compliance audit | — | Unresolved grants and five unchecked release-gate items remain in [licensing audit](developers/licensing-audit.md). |
-| TortoiseBots baseline provenance scan | 2026-12-17 | Complete | 100% | Local | Baseline provenance & tracking scan | fe7ffdd6e, d6a15c5dd | Source markers, TODOs, donor gaps, table counts, and checkout drift captured below; no code changed. |
+| Audit | Date | Status | Progress | Port / Source | Scope | Linked commits | Outcome | Criticality |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | --- |
+| PlayerBots donor audit (T-imothy, Shyalya, ileboi) | 2026-12-16 | In progress | 60% | T-imothy / Shyalya / ileboi | PlayerBots donor source review (three reviews) | 628c0908f, bf6a975d1, 8bee85e0b | Three movement fixes landed (628c0908f, bf6a975d1, 8bee85e0b); pending proposals remain under PlayerBots donor follow-ups; in-game verification pending. | Unrated |
+| ComfyCraft audit fixes | 2026-12-15 | Complete | 100% | comfycraft | ComfyCraft audit fixes | c4b5b1328, fe5803d9b, 6dc3f19b3, 26026e697, 2fbd4e51f | Four fixes landed + attribution doc commit (2fbd4e51f); urgent-heal wand stop verified already covered. | Unrated |
+| Donor licensing & release-gate audit | 2026-12-15 (baseline main 0774a3e) | Open | 20% | Multiple | Licensing/compliance audit | — | Unresolved grants and five unchecked release-gate items remain in [licensing audit](developers/licensing-audit.md). | Unrated |
+| TortoiseBots baseline provenance scan | 2026-12-17 | Complete | 100% | Local | Baseline provenance & tracking scan | fe7ffdd6e, d6a15c5dd | Source markers, TODOs, donor gaps, table counts, and checkout drift captured below; no code changed. | Unrated |
 
 ## ComfyCraft audit fixes
 
@@ -172,53 +172,53 @@ No `FIXME` or `XXX` markers observed; `HACK` hits are spell/talent identifiers (
 > **Fixed format:** Append-only rows grouped by normalized Port / Source author. Do not rename the section, change the columns, or reorder them. Status vocabulary: `Ported`, `Covered`, `In dump`, `Partial`, `Candidate`, `Deferred`, `Not Ported`, `Superseded`. Port values: `TortoiseWoW`, `herzeleid1337`, `mserajnik`, `Shyalya`, `T-imothy`, `ileboi`, `comfycraft`, `Thorsten42`, `mod-playerbots`, `mod-dungeon-clear`, `mod-ah-bot-plus`, `vmangos`, `TortoiseBots`, `Local`.
 > **Aggregation:** This table is the single source for the Twow-Master-Changelog candidate dashboard (unified total progress on Overview; per-author progress and filterable candidate table on the Authors tab). New candidates are appended as rows; statuses are updated in place when something lands or is rejected.
 
-| Port / Source | Component | Donor SHA | Date | Title | Status | Target / Evidence |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Shyalya | TortoiseBots | 83a61bc | 2026-09-05 | Chastise crowd-control donor-map row | Covered | donor-map.tsv row |
-| Shyalya | TortoiseBots | 9fa86b4d | 2026-09-05 | Fix playerbot taxi handoff at busy hubs | Ported | adapted in TortoiseBots-extended bf6a975d1 (taxi departure match) |
-| Shyalya | TortoiseBots | 1f9497e | 2026-09-05 | Tortoise 1.18.1 PlayerBots baseline headers | Covered | 30 strategy files paired with mod-playerbots@5397110 |
-| Shyalya | TortoiseBots | 05ba90b2 | 2026-09-09 | Weightscales data seed | Ported | imported data/sql/world/20260916090001_world.sql |
-| T-imothy | TortoiseBots | 7c3405b4 | 2026-09-05 | Complete core audit fixes and stabilize playerbot runtime | Ported | adapted in TortoiseBots-extended 628c0908f (navmesh coordinate guard) |
-| T-imothy | TortoiseBots | b68dddd3 | 2026-09-05 | Fix bot travel oscillation and taxi liveness | Candidate | TB audit: pending proposal; compare path rebuilds/time to interaction |
-| T-imothy | TortoiseBots | 0fb4d7c | 2026-09-25 | Named-location data seed (FISH_LOCATION / AV points) | Ported | imported data/sql/world 20261013100000 and 20261013150000 |
-| T-imothy | TortoiseBots | 7c3405b4 | 2026-12-17 | Verify AI value-cache ownership (ClearExpiredValues callers) | Candidate | TB audit: source-review follow-up; preserve freshness/cadence/parallelism |
-| ileboi | TortoiseBots | bca6638ed | 2026-09-26 | Battleground: Ensure bots capture AV towers | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | c37c7481f | 2026-09-05 | Battleground: Fix Balinda/Galvangar bot assault | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 85f03fed4 | 2026-08-26 | Battleground: Fix crash on mounting in BG | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | ab9ea2373 | 2026-08-30 | Battleground: Implement bot 'ninja-cap' feature for AV | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | bebe8b282 | 2026-09-23 | Combat: Fix 'auto' and 'behind' stance when bot's target is attacking the bot | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 21a264cc2 | 2026-04-21 | Consumables: Fix Flask usage | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 697c48d30 | 2026-08-31 | Druid: Fix stealth crash | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 36447aafa | 2026-09-10 | Focus Heal: Add 'hard' focus heal mode for bots | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | a154fc5c6 | 2026-09-25 | Init: Fix bot equipment sorting crash | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 6012fa7e7 | 2026-04-21 | Internal: Fix using gameobjects | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 711f7a27b | 2026-09-22 | Internal: Prevent bot resetting strategies if master leaves an instance | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 5435edf66 | 2026-09-11 | Item: Emulate actual item usage with 'item cheat' enabled | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 64a3f2199 | 2026-09-24 | Item: Fix item based bot spell casts | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 1819fbcd8 | 2026-09-18 | Item: Fix sell action nullptr crash | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 37284a538 | 2026-09-09 | Item: Fix server freese from using various bot commands | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | fa0d02b83 | 2026-10-23 | Item: Improve bots using regen items | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 3df725109 | 2026-09-22 | Movement: Fix bot combat movement desync | Ported | adapted in TortoiseBots-extended 8bee85e0b (chase angle) |
-| ileboi | TortoiseBots | 5d6e79803 | 2026-09-24 | Movement: Prevent bot recalculating path if fleeing | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | e4d01b08b | 2026-09-09 | Resurrect: Fix bots accepting resurrection | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | edc0c0223 | 2026-08-30 | Rogue: Fix stealth crash | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | abdb3bf8e | 2026-09-26 | RTI: Allow using multiple 'rti' and 'rti cc' marks in an order | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 9eedca13c | 2026-09-10 | Spell: Fix paladin bots buffing group/raid members | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | e52e28a45 | 2026-09-10 | Spell: Improve bot cure logic | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | c0da8fce8 | 2026-09-11 | Stance: Implement "auto" stance | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 3ee50db95 | 2026-04-22 | Stances: Correct orientation if bot is chasing behind their target | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 9ade32e10 | 2026-04-22 | Stances: Fix behind stance | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 98b2651c9 | 2026-04-22 | Stances: Fix combat stances positioning | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 868cc9977 | 2026-09-09 | Strategy: Fix loading bot strategies from DB | Ported | imported in TortoiseBots-extended e4cc50a8e |
-| ileboi | TortoiseBots | 3df725109 | 2026-12-17 | Verify stopping coordinates aboard moving transport | Candidate | TB audit: source review pending / verify stop packet on both hosts |
-| comfycraft | TortoiseBots | dbba0e7e657e11891a33fcd711b1d7519b9c7bae | 2026-12-15 | Add default Warrior/Rogue ranged DPS weightscales | Ported | adapted in TortoiseBots-extended 26026e697 (AGPL-3.0 donor) |
-| comfycraft | TortoiseBots | dbba0e7e657e11891a33fcd711b1d7519b9c7bae | 2026-12-15 | Guard Warrior Charge spline against movement overrides | Ported | adapted in TortoiseBots-extended c4b5b1328 (AGPL-3.0 donor) |
-| comfycraft | TortoiseBots | 4ef215be823f93589d5a2b5ac6490891f30e5e22 | 2026-12-15 | Narrow per-effect immunity check to single-target damage/DoTs | Ported | adapted in TortoiseBots-extended fe5803d9b (AGPL-3.0 donor) |
-| comfycraft | TortoiseBots | f96226e | 2026-12-15 | Reject ARMOR_MISC items with weapon inventory slots | Ported | adapted in TortoiseBots-extended 6dc3f19b3 (AGPL-3.0 donor) |
-| mod-playerbots | TortoiseBots | b6696bdb | 2026-09-13 | ai_playerbot_texts data seed + CombatSpreadPolicy/SpecWeaponPolicy | Ported | data/sql/world/20260913090000_world.sql; policy headers cite b6696bdb (licensing audit inconsistency noted) |
-| mod-playerbots | TortoiseBots | 5397110 | 2026-09-13 | Modern donor baseline headers and strategy ports | Covered | 56 code files Source: mod-playerbots@5397110 (30 paired with Shyalya@1f9497e) |
-| mod-dungeon-clear | TortoiseBots | da0bdfbc | 2026-09-17 | PullAggroEstimatePolicy / RezHoldPolicy / RunTrace provenance | Ported | derived/reimplemented in TortoiseBots-extended policy files (AGPL-3.0-or-later) |
-| mod-ah-bot-plus | TortoiseBots | f6858329 | 2026-09-17 | Auction-house bot seller/buyer/pricing/stack logic | Ported | adapted in AhBotService / AhBotItemPool / AhBotPricingPolicy (GPL-2.0-or-later) |
+| Port / Source | Component | Donor SHA | Date | Title | Status | Target / Evidence | Criticality |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | --- |
+| Shyalya | TortoiseBots | 83a61bc | 2026-09-05 | Chastise crowd-control donor-map row | Covered | donor-map.tsv row | Unrated |
+| Shyalya | TortoiseBots | 9fa86b4d | 2026-09-05 | Fix playerbot taxi handoff at busy hubs | Ported | adapted in TortoiseBots-extended bf6a975d1 (taxi departure match) | Medium |
+| Shyalya | TortoiseBots | 1f9497e | 2026-09-05 | Tortoise 1.18.1 PlayerBots baseline headers | Covered | 30 strategy files paired with mod-playerbots@5397110 | Unrated |
+| Shyalya | TortoiseBots | 05ba90b2 | 2026-09-09 | Weightscales data seed | Ported | imported data/sql/world/20260916090001_world.sql | Unrated |
+| T-imothy | TortoiseBots | 7c3405b4 | 2026-09-05 | Complete core audit fixes and stabilize playerbot runtime | Ported | adapted in TortoiseBots-extended 628c0908f (navmesh coordinate guard) | High |
+| T-imothy | TortoiseBots | b68dddd3 | 2026-09-05 | Fix bot travel oscillation and taxi liveness | Candidate | TB audit: pending proposal; compare path rebuilds/time to interaction | Medium |
+| T-imothy | TortoiseBots | 0fb4d7c | 2026-09-25 | Named-location data seed (FISH_LOCATION / AV points) | Ported | imported data/sql/world 20261013100000 and 20261013150000 | Unrated |
+| T-imothy | TortoiseBots | 7c3405b4 | 2026-12-17 | Verify AI value-cache ownership (ClearExpiredValues callers) | Candidate | TB audit: source-review follow-up; preserve freshness/cadence/parallelism | High |
+| ileboi | TortoiseBots | bca6638ed | 2026-09-26 | Battleground: Ensure bots capture AV towers | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | c37c7481f | 2026-09-05 | Battleground: Fix Balinda/Galvangar bot assault | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 85f03fed4 | 2026-08-26 | Battleground: Fix crash on mounting in BG | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | ab9ea2373 | 2026-08-30 | Battleground: Implement bot 'ninja-cap' feature for AV | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | bebe8b282 | 2026-09-23 | Combat: Fix 'auto' and 'behind' stance when bot's target is attacking the bot | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 21a264cc2 | 2026-04-21 | Consumables: Fix Flask usage | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 697c48d30 | 2026-08-31 | Druid: Fix stealth crash | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 36447aafa | 2026-09-10 | Focus Heal: Add 'hard' focus heal mode for bots | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | a154fc5c6 | 2026-09-25 | Init: Fix bot equipment sorting crash | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 6012fa7e7 | 2026-04-21 | Internal: Fix using gameobjects | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 711f7a27b | 2026-09-22 | Internal: Prevent bot resetting strategies if master leaves an instance | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 5435edf66 | 2026-09-11 | Item: Emulate actual item usage with 'item cheat' enabled | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 64a3f2199 | 2026-09-24 | Item: Fix item based bot spell casts | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 1819fbcd8 | 2026-09-18 | Item: Fix sell action nullptr crash | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 37284a538 | 2026-09-09 | Item: Fix server freese from using various bot commands | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | fa0d02b83 | 2026-10-23 | Item: Improve bots using regen items | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 3df725109 | 2026-09-22 | Movement: Fix bot combat movement desync | Ported | adapted in TortoiseBots-extended 8bee85e0b (chase angle) | Unrated |
+| ileboi | TortoiseBots | 5d6e79803 | 2026-09-24 | Movement: Prevent bot recalculating path if fleeing | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | e4d01b08b | 2026-09-09 | Resurrect: Fix bots accepting resurrection | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | edc0c0223 | 2026-08-30 | Rogue: Fix stealth crash | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | abdb3bf8e | 2026-09-26 | RTI: Allow using multiple 'rti' and 'rti cc' marks in an order | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 9eedca13c | 2026-09-10 | Spell: Fix paladin bots buffing group/raid members | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | e52e28a45 | 2026-09-10 | Spell: Improve bot cure logic | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | c0da8fce8 | 2026-09-11 | Stance: Implement "auto" stance | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 3ee50db95 | 2026-04-22 | Stances: Correct orientation if bot is chasing behind their target | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 9ade32e10 | 2026-04-22 | Stances: Fix behind stance | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 98b2651c9 | 2026-04-22 | Stances: Fix combat stances positioning | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 868cc9977 | 2026-09-09 | Strategy: Fix loading bot strategies from DB | Ported | imported in TortoiseBots-extended e4cc50a8e | Unrated |
+| ileboi | TortoiseBots | 3df725109 | 2026-12-17 | Verify stopping coordinates aboard moving transport | Candidate | TB audit: source review pending / verify stop packet on both hosts | Unrated |
+| comfycraft | TortoiseBots | dbba0e7e657e11891a33fcd711b1d7519b9c7bae | 2026-12-15 | Add default Warrior/Rogue ranged DPS weightscales | Ported | adapted in TortoiseBots-extended 26026e697 (AGPL-3.0 donor) | Unrated |
+| comfycraft | TortoiseBots | dbba0e7e657e11891a33fcd711b1d7519b9c7bae | 2026-12-15 | Guard Warrior Charge spline against movement overrides | Ported | adapted in TortoiseBots-extended c4b5b1328 (AGPL-3.0 donor) | Unrated |
+| comfycraft | TortoiseBots | 4ef215be823f93589d5a2b5ac6490891f30e5e22 | 2026-12-15 | Narrow per-effect immunity check to single-target damage/DoTs | Ported | adapted in TortoiseBots-extended fe5803d9b (AGPL-3.0 donor) | Unrated |
+| comfycraft | TortoiseBots | f96226e | 2026-12-15 | Reject ARMOR_MISC items with weapon inventory slots | Ported | adapted in TortoiseBots-extended 6dc3f19b3 (AGPL-3.0 donor) | Unrated |
+| mod-playerbots | TortoiseBots | b6696bdb | 2026-09-13 | ai_playerbot_texts data seed + CombatSpreadPolicy/SpecWeaponPolicy | Ported | data/sql/world/20260913090000_world.sql; policy headers cite b6696bdb (licensing audit inconsistency noted) | Unrated |
+| mod-playerbots | TortoiseBots | 5397110 | 2026-09-13 | Modern donor baseline headers and strategy ports | Covered | 56 code files Source: mod-playerbots@5397110 (30 paired with Shyalya@1f9497e) | Unrated |
+| mod-dungeon-clear | TortoiseBots | da0bdfbc | 2026-09-17 | PullAggroEstimatePolicy / RezHoldPolicy / RunTrace provenance | Ported | derived/reimplemented in TortoiseBots-extended policy files (AGPL-3.0-or-later) | Unrated |
+| mod-ah-bot-plus | TortoiseBots | f6858329 | 2026-09-17 | Auction-house bot seller/buyer/pricing/stack logic | Ported | adapted in AhBotService / AhBotItemPool / AhBotPricingPolicy (GPL-2.0-or-later) | Unrated |
 
 ## Audit timeline (newest first)
 
