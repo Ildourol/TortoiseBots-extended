@@ -40,7 +40,15 @@ nodes:
   - id: plans
     path: PLANS.md
     category: developers
-    summary: Single unified master file tracking all implementation, import, and remediation plans for TortoiseBots-extended.
+    summary: Single continuous master file tracking all implementation, import, remediation, and verification plans for TortoiseBots-extended.
+  - id: audits
+    path: AUDITS.md
+    category: developers
+    summary: Continuous master file for TortoiseBots-extended donor audits, provenance scans, import candidates, and pending verification.
+  - id: changelog-history
+    path: CHANGELOG_HISTORY.md
+    category: developers
+    summary: Continuous chronological history of TortoiseBots-extended commits, fixes, donor imports, and documentation events.
   # Classes
   - id: classes-overview
     path: classes/overview.md
@@ -278,10 +286,6 @@ nodes:
     path: developers/licensing-audit.md
     category: developers
     summary: Audit record of donor source licenses, compatibility with core AGPL-3.0, and release gates.
-  - id: developers-guild-supply
-    path: developers/guild-supply.md
-    category: developers
-    summary: How guild orders use the guild bank as the crafting store, including the bot rank and bank access rule.
   - id: developers-data
     path: developers/data/README.md
     category: developers

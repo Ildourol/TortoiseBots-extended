@@ -96,8 +96,20 @@ Use the smallest check that proves the change, and never report runtime behaviou
 
 End each task with: files changed (core vs module), any new host hook and why, builds/tests run and what was not run, runtime evidence, open issues and provenance.
 
-## Changelog & Documentation Scope
+## Continuous Tracking Docs (Plans / Audits / History)
 
-- **Unified Master Plan File (`docs/PLANS.md`):** Track all `TortoiseBots-extended` implementation, import, and remediation plans in the single unified master file [`docs/PLANS.md`](docs/PLANS.md) (registered in `docs/manifest.yaml`). **Never** create separate `.md` files for individual plans.
-- Document every commit, fix, or change made in `TortoiseBots-extended` in this repository's own doc location: [`docs/CHANGELOG_HISTORY.md`](docs/CHANGELOG_HISTORY.md) (alongside [`CHANGELOG.md`](CHANGELOG.md) and the `docs/` OKF sync table above).
-- **Do NOT** report or log `TortoiseBots-extended` commits, fixes, or changes in `C:\Users\Admin\AntigravityProfiles\Projects Twow\Twow-Master-Changelog`. `Twow-Master-Changelog` is linked **only** into `C:\Users\Admin\AntigravityProfiles\Projects Twow\Turtle wow server vmangos` to track changes and commits applied to the repack server.
+Maintain three distinct, continuous master files in `docs/` (registered in `docs/manifest.yaml`, validated by `python3 tools/verify_okf.py`). **Never** create separate `.md` files per plan, per audit, or per history entry.
+
+| Domain | Master file | What belongs there |
+| :--- | :--- | :--- |
+| **Plans** | [`docs/PLANS.md`](docs/PLANS.md) | Every implementation, import, remediation, and verification plan: status register (`PLANNED`/`ACTIVE`/`PARTIAL`/`DONE`/`DEFERRED`/`EXCLUDED`), source category, next check, and a dated plan timeline. |
+| **Audits** | [`docs/AUDITS.md`](docs/AUDITS.md) | Every donor/cross-core/provenance/licensing audit: audit register (`TB-AUD-NNN`), exact source author/checkout/HEAD/range, findings and import candidates with status/evidence, and a dated audit timeline. |
+| **History** | [`docs/CHANGELOG_HISTORY.md`](docs/CHANGELOG_HISTORY.md) | Every committed change, fix, donor import, and tracking event in chronological order: overview + timeline + complete fork commit ledger, with normalized source category, donor SHA, and observed verification evidence. |
+
+Rules:
+
+- **Categorize by normalized repository author/owner** (from remote owner + branch), not by folder name alone. Folder suffixes such as `-dev`, `-updated`, `-main`, or snapshot copies are aliases of one author category; record both the category and the checkout alias (for example `Thorsten42` ← `Thorsten42-updated` / `vmangos-Thorsten42-tortoise-1181`; `t-imothy` ← `tortoise-wow-T-imothy-playerbots`; `ileboi`/`ileboii` ← `vmangos-ileboi-playerbots`).
+- **Pull-based sync into `Twow-Master-Changelog`:** `Twow-Master-Changelog`'s agent reads these three master files (and Git histories) to aggregate overview, plans, audits, and history into its own aggregate master and `index.html`. Component agents keep the source masters current; they do **not** hand-edit `Twow-Master-Changelog`.
+- **Audit workflow:** when the maintainer asks for an audit of a donor checkout or another location (for example a sibling core/dev/updated fork), update [`docs/AUDITS.md`](docs/AUDITS.md) with what can be imported/changed and from where, update [`docs/PLANS.md`](docs/PLANS.md) if a plan/follow-up is created, and append an audit timeline entry. Only when commits are actually made, record them in [`docs/CHANGELOG_HISTORY.md`](docs/CHANGELOG_HISTORY.md) and mark the candidate landed in `AUDITS.md`.
+- **Every commit updates history:** after any `TortoiseBots-extended` commit (code, SQL, config, build, or docs), append a dated entry and ledger row to [`docs/CHANGELOG_HISTORY.md`](docs/CHANGELOG_HISTORY.md), including subject, source category/donor SHA when applicable, changed files, and observed verification. Keep verification levels distinct (source/doc vs compile/link vs SQL vs startup vs in-game); never invent results.
+- **Continuous and append-friendly:** preserve prior entries, keep the **Overview → Source Repository Index → Timeline (newest first)** structure readable and detailed, update "Last updated" dates, and refresh observed HEAD/status drift on audits. Docs-only tasks must not modify component source, SQL, config, or build outputs; run `python3 tools/verify_okf.py` and `git diff --check`.

@@ -2,124 +2,94 @@
 id: plans
 title: Master Implementation & Remediation Plans
 category: developers
-summary: Single unified master file tracking all implementation, import, and remediation plans for TortoiseBots-extended.
-tags: [plans, roadmap, performance, bugfixes]
+summary: Single continuous master file for TortoiseBots-extended implementation plans, remediation stages, donor follow-ups, and plan timeline.
+tags: [plans, roadmap, donors, tracking, verification]
+relates_to:
+  - audits
+  - changelog-history
+  - vmangos-port
+  - developers-donor-hierarchy
 ---
 
 # TortoiseBots-Extended — Master Implementation & Remediation Plans
 
-## PlayerBots donor audit
+> **Single master file:** Every `TortoiseBots-extended` implementation, import, remediation, and verification plan is recorded here. Do not create separate per-plan Markdown files.
+> **Companion masters:** Audits and import candidates live in [AUDITS.md](AUDITS.md). Landed commits and change history live in [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md).
+> **Reality rule:** Record only observed status and evidence. Keep `PLANNED`, `ACTIVE`, `PARTIAL`, `DONE`, `DEFERRED`, and `EXCLUDED` distinct. Never claim build, runtime, database, or in-game verification that was not observed.
+> **Read-only reference:** `C:\Users\Admin\AntigravityProfiles\Projects Twow\Turtle wow core\tortoise-wow-original-dev` is strictly read-only for Turtle WoW custom content.
 
-**Status** - All three Antigravity reviews are complete. Findings are based on source review. Implementation proposals are pending maintainer review. [Turtle VMaNGOS port contract](developers/vmangos-port-issue.md) | [Change and commit history](CHANGELOG_HISTORY.md)
+## Overview
 
-| Reviewer | Donor snapshot | Module boundary |
-| --- | --- | --- |
-| Agy1 | `tortoise-wow-T-imothy-playerbots` at `0fb4d7c38d82c738bfc92ce75188d37e36632cc9` | `modules/mod-playerbots` |
-| Agy2 | `twow-playerbots-Shyalya` at `deada5f33018d2bbddf21d07601e89c5469a5dcd` | `modules/mod-playerbots` |
-| Agy3 | `vmangos-ileboi-playerbots` at `27fad4e8088993bf925ed69b300255a5656302d5` | `src/game/PlayerBots` |
+| Field | Observed state |
+| :--- | :--- |
+| Target repository | `Ildourol/TortoiseBots-extended` |
+| Working checkout | `TortoiseBots-extended` — branch `vmangos-bots` at `fe7ffdd6e` (`fe7ffdd6ee39f4bf80ec9a9af6fc86b1f4adbba4`), clean on 2026-12-17 |
+| Upstream base | `origin/main` at `1fa226756` (original TortoiseBots baseline); fork range `origin/main..vmangos-bots` = 33 commits |
+| Active / partial plans | 5 (`TB-P01`–`TB-P05`) |
+| Open / planned follow-ups | 2 (`TB-P06`, `TB-P07`) |
+| Completed stages | Stage B, Stage C, Stage D, Stage E, Stage F items 27 and 29, guild-order fallback, basic logging default, `RtiTargetValue` stack-overflow fix |
+| Last planning update | 2026-12-17 — tracking revamp baseline |
 
-Target baseline is `vmangos-bots` at `c0f7fc690` plus the current working tree. Pending work includes stability, configuration, and targeted combat and movement improvements. Preserve reaction timing, update cadence, combat priorities, explicit orders, and effective existing tactics.
+### Source categorization rule
 
-### Issue: missing result for an unknown guild order type
+Categorize donor work by the **normalized repository author/owner** from the remote URL and branch, not by the checkout folder name alone. Folder suffixes such as `-dev`, `-updated`, `-main`, or snapshot copies are aliases of the same author category.
 
-The MSVC Release build reports C4715 in `OrderSearchShows`. Preserve the existing rules for Farm, Buy, Craft, and Enchant. Return false for any other value so the search has a defined result. The source fix was compiled, linked and deployed in the VMaNGOS Release x64 rebuild. The previous warning was absent.
+| Normalized author | Local checkout aliases | Remote / branch |
+| :--- | :--- | :--- |
+| `tortoisebots` (original) | `TortoiseBots-original-dev`, `TortoiseBots-original-main`; `TortoiseBots-Thorsten42-vmangos` is the Thorsten42 reference fork | `gitlab.com/tortoisebots/TortoiseBots` — `dev` at `1fa226756`, `main` at `36ce7ea46`; Thorsten42 fork `vmangos` at `965c087d2` |
+| `Ildourol` (target) | `TortoiseBots-extended` | `github.com/Ildourol/TortoiseBots-extended` — `vmangos-bots` at `fe7ffdd6e` |
+| `comfycraft` | `Turtle wow core\comfycraft-source-main` | `github.com/aloofbit/comfycraft-source` — `main` at `a0889b3` |
+| `ileboi` / `ileboii` | `Turtle wow core\vmangos-ileboi-playerbots` | `github.com/ileboii/core` — `vmangos-ike3-playerbots` at `27fad4e80` |
+| `T-imothy` | `Turtle wow core\tortoise-wow-T-imothy-playerbots` | `github.com/T-imothy/tortoise-wow` — `mantech-turtle` at `0fb4d7c3` |
+| `Shyalya` | `Turtle wow core\twow-playerbots-Shyalya` | `github.com/Shyalya/tortoise-wow` — `playerbots-integration-gh` at `deada5f3` |
+| `mod-playerbots` | external primary mature-behavior donor (no local checkout in this workspace) | pins referenced in code/docs: `5397110`, `79bd4281`, `b949b50`, `b6696bdb`, `ed54b459` |
 
-### Pending stability and configuration review
+## Plan register
 
-| Proposal | Target evidence and acceptance |
-| --- | --- |
-| Preserve coordinates on navmesh lookup failure (T-imothy `7c3405b4`). | `ai/playerbot/WorldPosition.cpp:1673` asserts on a missing navmesh query and writes the nearest point before checking success. Limit the fix to rejecting failed lookups. Preserve successful results, path selection, and retry timing. Verify that missing queries, invalid polygons, and failed or non-finite results leave the input unchanged. |
-| Verify AI value-cache ownership (T-imothy `7c3405b4`). | Trace callers of `ClearExpiredValues()` in `runtime/PlayerbotRuntimeFacade.cpp:297` and the manager's spatial prewarm batch joins. This is a source review only. Any follow-up must preserve cache freshness, update cadence, and parallelism and show no regression in bot response time. |
-| Align the module log-level default (implemented). | The template, startup and missing-key defaults, and configuration guide use level 1 (Basic), as confirmed by the maintainer. |
+| Plan ID | Status | Scope | Source / donor | Summary and next check |
+| :--- | :--- | :--- | :--- | :--- |
+| **TB-P01** | **PARTIAL** — implementation landed, verification pending | AI movement: navmesh failure guard, taxi departure selection, same-target chase angle | `T-imothy 7c3405b4`, `Shyalya 9fa86b4d`, `ileboi 3df725109` | Landed in `628c0908f`, `bf6a975d1`, `8bee85e0b`. Source review and VMaNGOS Release x64 link + CLI smoke checks recorded; in-game verification of the three behaviours independently remains pending. Preserve decision cadence, action priorities, and explicit orders. |
+| **TB-P02** | **ACTIVE** — proposals pending maintainer decision | PlayerBots donor follow-ups after the 2026-12-16 audit | `T-imothy 7c3405b4` / `b68dddd3`, `ileboi 3df725109` | Pending: stable approach point for stationary NPCs/objects (`b68dddd3`); confirm stop-packet coordinates aboard moving transports (`PlayerbotAI::StopMoving`); verify AI value-cache ownership (`ClearExpiredValues()` callers in `runtime/PlayerbotRuntimeFacade.cpp:297`). Compare timing and movement against current build before accepting. |
+| **TB-P03** | **PARTIAL** — Stage 1–2 DONE, Stage 3 PLANNED | Database reliability, startup pacing, orphan-item cleanup | `core` + `TortoiseBots-extended` | `RandomBotUpdateInterval=1000`, `RandomBotsMaxLoginsPerInterval=10`, defaults `MinRandomBots=1000` / `MaxRandomBots=1200`; `PlayerbotFactory` orphan cleanup serialized and mail/auction guarded (`f5e1ac12d`); Stage 4 removed. Next: restored-copy verification at 1,000-bot load and evaluate transactional storage (`MyISAM` → `InnoDB` + deadlock retry). |
+| **TB-P04** | **OPEN** | Licensing audit and release gate | Donor matrix in [licensing audit](developers/licensing-audit.md) | Resolve headerless/unresolved data-only donor grants (`mod-playerbots@b6696bdb`, `Shyalya@05ba90b2`, `T-imothy@0fb4d7c`), complete per-file donor/notice map, and reconcile `NOTICE.md` / README / release artifacts. |
+| **TB-P05** | **DONE 2026-12-17** | Tracking documentation revamp | Local documentation work | Replaced old plan/history presentation with continuous `PLANS.md`, `AUDITS.md`, and `CHANGELOG_HISTORY.md` masters; backfilled donor/source categories, 33-commit fork ledger, and 2026-12-17 baseline scan. |
+| **TB-P06** | **PLANNED** | Provenance cleanup and open TODOs | Local source scan | Resolve or triage 6 open `TODO` lines in 5 files; align donor-map gaps (`jrad7`, `T-imothy`, `comfycraft`, `cmangos`, `mangoszero` missing rows); reconcile multiple `mod-playerbots` pins and the `b6696bdb` data-only/code-pin ambiguity; fix duplicate `developers-guild-supply` manifest node id. |
+| **TB-P07** | **PLANNED** | Verification ledger for late commits lacking dedicated validation records | `Ildourol` local commits | Earlier docs did not record dedicated verification entries for `dff6e542f`, `1670108e1`, `0610ec79c`, `fe7ffdd6e`. Build/tests/runtime were not re-run for the documentation revamp; record checks when next authorized. |
 
-### Issue: preserve responsive bot movement
+## Completed plan stages
 
-An absent or failed navmesh lookup can corrupt the requested position, repeated chase evaluation can disturb pursuit, and taxi handoff can choose a flight master for the wrong departure node. The approved scope is the failure guard, same-target pursuit correction, and taxi departure validation. The three changes are implemented locally and source-reviewed. The VMaNGOS Release x64 build linked successfully and both repack executables passed CLI smoke checks. In-game verification is pending. Preserve decision cadence, action priorities and explicit orders. Verify the three behaviors independently before deploying the integrated repack build.
-
-### Pending combat and movement improvements
-
-| Priority | Proposal and donor commit | Acceptance |
-| --- | --- | --- |
-| First combat candidate | Stabilize pursuit of the same target at the same chase distance (ileboi `3df725109`). | Verify the angle convention at `ReachTargetActions.h:448,1069`. Reuse the active chase angle only while target and desired distance still match. Compare time to first movement and first melee action, visible jitter, and immediate retargeting. Keep charge, swim handoff, pack positioning, and intentional facing changes. |
-| High | Match the flight master to the selected departure node (Shyalya `9fa86b4d`). | Validate candidates in the existing `MovementAction::UseTaxi` handoff. Test hubs with several candidate NPCs, unknown nodes, route restrictions, and intentional taxi cheats. Measure time to departure. Keep lookup work within taxi handoff. |
-| Medium | Keep the approach point stable for stationary NPCs and objects (T-imothy `b68dddd3`). | Reuse the existing stable travel offset if it respects the current interaction range. Compare path rebuilds and time to interaction across repeated approaches. Preserve moving-target pursuit and recompute promptly when the target moves. |
-| Verify first | Check stopping coordinates aboard a moving transport (ileboi `3df725109`). | Confirm the stop-packet coordinate convention on both hosts and reproduce a desync before changing `PlayerbotAI::StopMoving`. Compare stopping on land and aboard boats or zeppelins. Preserve immediate stop and movement commands. |
-
-Compare each candidate against the current build under the same scenarios. Preserve first-action latency and immediate responses to new targets and orders. Keep the existing action priorities and update frequency.
-
-Record the issue, donor commit where applicable, and verification evidence for each accepted change. Compile and runtime verification remain subject to maintainer approval for this audit.
-
-> **Plan Policy:** All implementation, import, and remediation plans for `TortoiseBots-extended` are maintained in this single unified master file. **Never** create separate `.md` files for individual plans.
-> **Read-Only Reference Flag:** `C:\Users\Admin\AntigravityProfiles\Projects Twow\Turtle wow core\tortoise-wow-original-dev` is strictly read-only — zero Turtle WoW custom spells, talents, items, or policies are altered.
-
----
-
-## Plan Status Overview
-
-| Plan / Stage | Status | Scope | Notes |
+| Stage | Status | Source scope | Observed evidence / notes |
 | :--- | :--- | :--- | :--- |
-| **Stage B** — TortoiseBots Crash, BG & Gameplay Fixes | **DONE** | `TortoiseBots-extended` (Items 7–13) | Applied, built, and deployed (`c17d7661f`) |
-| **Stage C** — TortoiseBots Performance & Zero-Alloc | **DONE** | `TortoiseBots-extended` (Items 14–20) | Applied, built, and deployed (`c17d7661f`) |
-| **Stage D** — TortoiseBots Build Isolation & CMake Hygiene | **DONE** | `TortoiseBots-extended` (`C1`, `M8` DONE) | `C1` & `M8` fixed (`2026-12-16`) |
-| **Stage E** — ComfyCraft Audit Fixes | **DONE** | `TortoiseBots-extended` (Items 23–26) | Code, SQL, docs & preflight verified (`2026-12-15`) |
-| **Stage F** — Database Save & Cleanup Reliability | **IN PROGRESS** | `TortoiseBots-extended` + `core` (`Stage 1–2` **DONE**; `Stage 3` **PLANNED**) | `aiplayerbot.conf.dist.in` pacing (`1000` / `10`) & `PlayerbotFactory.cpp` serialization built (`2026-12-16`); `Stage 4` removed |
+| **Stage B** — TortoiseBots Crash, BG & Gameplay Fixes (items 7–13) | **DONE** | Original TortoiseBots lineage + donor fixes | Recorded as applied, built, and deployed (`c17d7661f`): WG flag null guards, stealth target guards, AV tactics, chase/stance geometry, flask classification, portal/cure validation. |
+| **Stage C** — Performance & Zero-Alloc Optimizations (items 14–20) | **DONE** | Local optimization work | Recorded as applied, built, deployed (`c17d7661f`): zero-alloc engine push/cache, `std::to_chars`, `unordered_map`/lookup cache, `AI_VALUE_REF` migrations, lock-free packet fast reject. |
+| **Stage D** — Build Isolation & CMake Hygiene (`C1`, `M8`) | **DONE** | Local build work | `67b2b1a53` isolated `mod_tortoisebots` static target; `c0f7fc690` removed duplicate `BotCommandContext.cpp` and stale include paths. |
+| **Stage E** — ComfyCraft Audit Fixes (items 23–26) | **DONE 2026-12-15** | `comfycraft-source-main`: `dbba0e7`, `4ef215b`, `f96226e` | Landed in `c4b5b1328`, `fe5803d9b`, `6dc3f19b3`, `26026e697`; attribution recorded in `2fbd4e51f`. See [AUDITS.md](AUDITS.md#tb-aud-002--comfycraft-audit-fixes). |
+| **Stage F item 27** — Startup bot login pacing | **DONE 2026-12-16** | Local config (`ai/playerbot/aiplayerbot.conf.dist.in`) | `RandomBotUpdateInterval` `500` → `1000`, `RandomBotsMaxLoginsPerInterval` `30` → `10`; later defaults `MinRandomBots=1000` / `MaxRandomBots=1200` (`dff6e542f`). |
+| **Stage F item 29** — Serialized orphan-item cleanup | **DONE 2026-12-16** | Local `PlayerbotFactory` + `core` Stage 1 | Transaction serialized by `owner_guid`, with `mail_items` / `auction` exclusion guards (`f5e1ac12d`). |
+| Guild-order unknown-type fallback | **DONE 2026-12-16** | Local `runtime/GuildOrderSearchPolicy.h` | `b88d306c8` returns `false` for unrecognized order type; earlier MSVC C4715 warning reported absent in the VMaNGOS Release x64 link. |
+| Basic module logging default | **DONE 2026-12-16** | Local config/runtime | `0c08acdcd` sets template, fallback, and docs to log level 1 (Basic). |
+| `RtiTargetValue` stack-overflow fix | **DONE 2026-12-15** | Local AI fix | `aa9882a78` qualifies `RtiTargetValue::Calculate()` in `CalculateFocus`. |
+| **Initial Turtle VMaNGOS port** | **DONE 2026-12-14** | Base `TortoiseBots` `1fa226756` → VMaNGOS host | `c2dcae73a`, `399834bc1`, `6c8dcba19`; compatibility boundary, SQL column mappings, migration preflight and tests. |
 
----
+## Plan timeline (newest first)
 
-## Stage B — TortoiseBots Crash, BG & Gameplay Fixes (`DONE`)
+### 2026-12-17 — Tracking revamp baseline and source scan
+- **Source:** local documentation work + read-only DeepSeek audits of TortoiseBots-extended, donor checkouts, and core/Twow-Master-Changelog.
+- **Changed:** initialized continuous `PLANS.md`, `AUDITS.md`, and `CHANGELOG_HISTORY.md`; recorded 33-commit fork ledger, donor provenance scan, module/table counts, and open follow-ups. No component code, SQL, configuration, or build output was changed.
 
-7. **`CheckMountStateAction.cpp` (`85f03fed4`):** Null-check `AllianceflagStand` / `HordeflagStand` before `IsWithinDistInMap` in `CanMountInBg()`.
-8. **`DruidTriggers.h` & `RogueTriggers.h` (`697c48d30`, `edc0c0223`):** Guard `target->IsInWorld() && target->GetMapId() == bot->GetMapId()` before dereferencing stealth targets.
-9. **`BattleGroundTactics.cpp` (`de4923aca`, `f86c51434`):** AV `captainDead` objective reset in `check objective` + `startNewPathFree` reverse direction based on distance to objective.
-10. **`BattleGroundTacticsAV.cpp` & `BattlegroundStrategy.cpp` (`c37c7481f`, `ab9ea2373`):** `getDefendersCount(..., 30.0f, true)` + skip own-faction AV banners & single-bot ninja-cap election + `"bg check flag"` in `AlteracStrategy::InitCombatTriggers`.
-11. **`MovementActions.cpp` & `Stances.cpp` (`3ee50db95`, `98b2651c9`, `9ade32e10`):** Remove redundant `+ obj->getOrientation()` in `ChaseTo`, symmetric `[angle - PI/4, angle + PI/4]` melee spread, and `TurnBackStance` centroid `atan2`.
-12. **`UseConsumableAction.cpp` (`21a264cc2`):** Check `knownFlaskAuras` before `ITEM_SUBCLASS_FLASK` so Vanilla/Turtle flasks with `SubClass == 0` are classified properly.
-13. **`UseItemAction.cpp` (`6012fa7e7`), `GenericSpellActions.h/.cpp` & `CureTriggers.h` (`e52e28a45`):** `GetDistance3dToCenter(go)` + direct `gameObject->Use(bot)` for portals/objects; `CurePartyMemberAction::GetTarget()` validation/reset & `PartyMemberNeedCureTrigger` `checkInterval = 1`.
+### 2026-12-16 — Stage F Stage 2, startup pacing, movement fixes, donor audit
+- **Landed:** startup login pacing and serialized orphan cleanup (`dbe067feb`, `f5e1ac12d`); responsive movement fixes (`628c0908f` T-imothy, `bf6a975d1` Shyalya, `8bee85e0b` ileboi); guild-order fallback (`b88d306c8`); config defaults `MinRandomBots=1000` / `MaxRandomBots=1200` (`dff6e542f`); logging default (`0c08acdcd`).
+- **Audit:** PlayerBots donor audit of T-imothy `0fb4d7c3`, Shyalya `deada5f3`, ileboi `27fad4e80` completed as source review; proposals recorded under `TB-P02`. No live database or in-game verification exercised for movement fixes.
 
----
+### 2026-12-15 — ComfyCraft fixes, build isolation, lifecycle hooks, stack-overflow fix
+- **Landed:** ComfyCraft four fixes + attribution (`c4b5b1328`, `fe5803d9b`, `6dc3f19b3`, `26026e697`, `2fbd4e51f`); static target isolation (`67b2b1a53`); staged character migration ledger registration (`c17d7661f`); `ScriptMgr` `OnBotLogin`/`OnBotLogout` hooks (`57020af60`); `RtiTargetValue` fix (`aa9882a78`).
 
-## Stage C — TortoiseBots Performance & Zero-Alloc Optimizations (`DONE`)
+### 2026-12-14 — Initial VMaNGOS port and runtime overhaul
+- **Landed:** initial port from TortoiseBots `1fa226756` (`c2dcae73a`), VMaNGOS defaults/adaptations (`399834bc1`), SQL column alignment (`6c8dcba19`, `43792cce6`), worker pool/travel locks (`9f72b2d28`), multi-donor `ileboi` import batch and local performance/multithreading work (`e4cc50a8e`).
 
-14. **`Engine.cpp` & `Action.h`:** Zero-alloc `PushAgain` (reuse `ActionNode*`), zero-alloc `MultiplyAndPush(std::vector<NextAction> const&)`, remove dead `actionName`, and return `const std::string&` from `ActionNode::getName()`.
-15. **`Engine.h` & `Engine.cpp`:** Cache `manual bool`/`manual int` `Value` pointers for `force rebuff` and cache `defaultActionsCache` in `Engine::Init()`.
-16. **`AiObjectContext.h` & `NamedObjectContext.h`:** Replace `std::ostringstream` / `std::stringstream` with stack-buffered `std::to_chars`.
-17. **`NamedObjectContext.h`:** Switch `NamedObjectContext::created` to `std::unordered_map`, `NamedObjectContextList::contexts` to `std::vector`, and add flat `lookupCache`.
-18. **`ValueMacros.h` + hot callers:** Add `AI_VALUE_REF` / `AI_VALUE2_REF` / `PAI_VALUE_REF` / `PAI_VALUE2_REF` and migrate hot read-only callers (`PlayerbotAI.cpp`, `AttackerCountValues.cpp`, `MovementActions.cpp`).
-19. **`PlayerbotAIPackets.cpp` & `Engine.cpp`:** Lock-free `handlers.find(opcode)` fast-reject before `m_botPacketMutex` in `AddPacket()`, and `Engine::LogAction()` early-out before `vsnprintf`.
-20. **`TravelValues.cpp/.h`, `MaintenanceValues.h`, `NearestUnitsValue.h`, `ItemCountValue.cpp`:** `static const` `gatheringSkills`, interval tuning (`CanSell`/`CanAHSell`/`NeedTravel`/`NearestUnits`), and `ItemCountValue` sharing `AI_VALUE2_REF(..., "inventory items", ...)`.
+## Plan policy
 
-
----
-
-## Stage D — TortoiseBots Build Isolation & CMake Hygiene (`DONE`)
-
-> **Status:** `C1` and `M8` fixed (`2026-12-16`).
-
-21. **`C1` (`DONE`) — Isolate `TortoiseBots` from the shared `modules` CMake target (`TortoiseBots.cmake:401-438`):** Stop applying `cxx_std_17`, `MANGOSBOT_ZERO=1`/`CMANGOS=1`, and `target_precompile_headers(... botpch.h)` (which force-includes `cmangos-compat-shim.h`) to the shared `modules` library target. Give `TortoiseBots` its own isolated `STATIC` library target linked into `modules` / `mangosd` so `mod-twow-*` modules are not polluted.
-22. **`M8` — Remove duplicate & stale paths in `TortoiseBots.cmake` (`TortoiseBots.cmake:282-283,475-476`):** Remove duplicate `commands/BotCommandContext.cpp` entry and non-existent `${CMAKE_SOURCE_DIR}/src/game/MapNodes` and `${CMAKE_SOURCE_DIR}/src/game/Protocol` include directories.
-
----
-
-## Stage E — ComfyCraft Audit Fixes (`DONE`)
-
-23. **Warrior Charge Movement Guard (`PlayerbotAI.h/.cpp`, `MovementActions.cpp`; donor `dbba0e7e657e11891a33fcd711b1d7519b9c7bae`):** Add `PlayerbotAI::IsCharging()` checking `!bot->IsStopped()` and active symbolic `CHARGE_MOTION_TYPE` (declared in both VMaNGOS and native Turtle `MotionMaster.h`), kept separate from `CanMove()` so `UpdateAI` does not call `StopMoving()`, guard `MoveTo2()`, `Follow()`, and `ChaseTo()` ahead of any path/spline/stop side effects, and preserve legacy `EFFECT_MOTION_TYPE` handling at the existing `ChaseTo()` `MoveChase` fallback.
-24. **Single-Target Harmful Damage/DoT Per-Effect Immunity (`PlayerbotAISpells.cpp`; donor `4ef215be823f93589d5a2b5ac6490891f30e5e22`):** Keep existing healing/non-damage per-effect checks, whole-spell `IsImmuneToDamage`/`IsImmuneToSpell` checks, and `GenericSpellActions.cpp` unchanged; extend per-effect `IsImmuneToSpellEffect` only for wholly immune single-target harmful direct-damage/DoT spells (excluding AoE/chain via `IsAreaOfEffectSpell()` and `EffectChainTarget > 1`, ignoring purely self-targeted `TARGET_UNIT_CASTER` effects, and honoring `effectMask`). Preserves partial-effect spells (e.g., Frostbolt on a snare-immune boss); note Serpent Sting on mechanicals is already covered by stock core whole-spell poison dispel immunity in `Unit::IsImmuneToSpell`.
-25. **Warrior/Rogue Ranged DPS Weights (`data/sql/world/20261215230000_world.sql`; donor `dbba0e7e657e11891a33fcd711b1d7519b9c7bae`):** Non-destructive, idempotent world migration inserting default `rgddps = 7` (Warrior specs `1, 2, 3`) and `rgddps = 5` (Rogue specs `10, 11, 12`) only when the matching `(id, name, class)` row exists in `ai_playerbot_weightscales` and no `rgddps` row already exists in `ai_playerbot_weightscale_data` (no unique key; uses `WHERE NOT EXISTS`, preserving custom values). Previously generated ranged candidate pools refresh on the existing regenerable-cache rebuild process (`AiPlayerbot.GenerateItemCaches = 1`); live stat scoring applies immediately on restart. Apply `data/sql/world/20261215230000_world.sql` standalone via the realm's existing world SQL procedure after confirming matching seeded specs (`tools/prepare_vmangos_migrations.py` handles preflight and character SQL staging only; VMaNGOS native module SQL auto-updater is intentionally absent).
-26. **Equipment candidates and wand policy (`RandomItemMgr.cpp`, `WandPolicy.h`; gear donor `f96226e`):**
-    - **Verified & Fixed:** Exclude `ITEM_CLASS_ARMOR` + `ITEM_SUBCLASS_ARMOR_MISC` items with weapon `InventoryType` (`INVTYPE_WEAPON`, `INVTYPE_2HWEAPON`, `INVTYPE_WEAPONMAINHAND`, `INVTYPE_WEAPONOFFHAND`, e.g. item `7009`) in `IsRandomGearCandidate()`, `CanEquipItemNew()`, and persisted `BuildEquipCache()` load (using `sObjectMgr.GetItemPrototype(itemId)` so missing-prototype rows and deliberate `INVTYPE_HOLDABLE`/shields are preserved).
-    - **Evaluated & Already Covered:** Reactive wand stop for urgent heals is already handled by `WandPolicy.h` (`HealerWandAllowed`, `StopWandAction`, `ShootSleepMs`) and `PriestStrategy` (`"wand blocks cast"` / `"healer wand not allowed"` at `ACTION_CRITICAL_HEAL + 4`).
-
----
-
-## Stage F — Database Save & Cleanup Reliability (`PLANNED`)
-
-> **Status:** Planned (`2026-12-16`). `aiplayerbot.conf.dist.in` updated (`RandomBotUpdateInterval = 1000`, `RandomBotsMaxLoginsPerInterval = 10`); `Stage 4` removed.
-
-27. **Startup Bot Login Pacing (`ai/playerbot/aiplayerbot.conf.dist.in` — `DONE`):**
-    - Updated `AiPlayerbot.RandomBotUpdateInterval` from `500` to `1000` and `AiPlayerbot.RandomBotsMaxLoginsPerInterval` from `30` to `10` (capping startup bot logins at 10/sec instead of 60/sec, removing the need for Stage 4 C++ login-backpressure code).
-28. **Stage 1 — Core Connection Recovery, Transaction Guards & Spell Upsert (`core`):**
-    - Tracked in `core/docs/PLANS.md` (`Stage D / Stage 1`): `!mMysql` reconnect/null guards, `BeginTransaction()` check, `CommitTransactionDirect()` return value, worker shutdown drain, and `character_spell` upsert (`REPLACE INTO` / `ON DUPLICATE KEY UPDATE`).
-29. **Stage 2 — `PlayerbotFactory` Orphan-Item Cleanup Serialization (`TortoiseBots-extended` — `DONE 2026-12-16`):**
-    - Move `ai/playerbot/PlayerbotFactory.cpp:181-189` (`DELETE ii FROM item_instance ii LEFT JOIN character_inventory ci ...`) from unkeyed `CharacterDatabase.PExecute(...)` onto `owner_guid`'s serial queue, and exclude `mail_items` and `auction` so active mail/auction items are not deleted.
-30. **Stage 3 — Restored-Copy Verification & Transactional Storage (`core` + `characters` SQL):**
-    - Verify **Stage 1 + Stage 2 + `aiplayerbot.conf` pacing (`1000` / `10`)** on a restored DB copy under 1,000-bot load; evaluate `MyISAM` → `InnoDB` migration + `m_transactionalSchema` deadlock retry (`tortoise-wow-T-imothy-playerbots`) if full ACID rollback is needed.
+- When asked to audit a donor checkout (for example `T-imothy`, `Shyalya`, `ileboi`, or `comfycraft-source-main`), record findings and import candidates in [AUDITS.md](AUDITS.md) and update this plan register with any actionable plan/status change. When commits are made, append them to [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md).
+- Keep donor attribution by **normalized author/category** and include the local checkout alias, remote/branch, commit SHA, and evidence.
+- Preserve the project realm policy: private solo GM realm, bot responsiveness, explicit orders, and gameplay fidelity take priority; skip commercial/multi-player-only and player-fairness work.
+- Validation for docs/config-only changes: run the repository's OKF/document checks and `git diff --check`; never claim a build or runtime result without observed output.

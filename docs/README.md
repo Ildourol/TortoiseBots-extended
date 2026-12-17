@@ -120,6 +120,9 @@ Welcome to the TortoiseBots documentation catalog for Tortoise WoW 1.18.1. This 
 | Page | What you find there |
 | :--- | :--- |
 | [Developer index](developers/README.md) | Contributor workflows, coding standards, tools, and testing commands. |
+| [Master plans](PLANS.md) | Continuous status register and timeline for implementation, remediation, and donor follow-up plans. |
+| [Master audits](AUDITS.md) | Continuous donor audits, provenance scans, import candidates, and pending verification findings. |
+| [Master change history](CHANGELOG_HISTORY.md) | Continuous chronological history of commits, fixes, donor imports, and tracking events. |
 | [Architecture invariants](developers/architecture.md) | Decoupled C++ modularity, headless session lifecycle, and zero core coupling. |
 | [Turtle VMaNGOS port](developers/vmangos-port.md) | Donor updates, target-core setup, safe SQL staging and realm verification. |
 | [Guild supply chain](developers/guild-supply.md) | Supply ladder, guild bank withdrawals, and waiting for missing materials. |
