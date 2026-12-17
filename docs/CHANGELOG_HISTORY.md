@@ -50,6 +50,10 @@ relates_to:
 
 ## Timeline (newest first)
 
+### 2026-12-17 ? Backfill tracking criticality
+
+- Local documentation update. Backfilled provisional Criticality ratings in PLANS.md and AUDITS.md and documented rating maintenance in AGENTS.md. Verified ratings through the Master Changelog sync.
+
 ### 2026-12-17 — Tracking revamp backfill (documentation only)
 - **Source:** local documentation work; read-only DeepSeek baseline audits.
 - **Changed:** recreated `docs/PLANS.md`, `docs/CHANGELOG_HISTORY.md`, and added `docs/AUDITS.md`; documented all 33 fork commits, donor categories, provenance markers, open TODOs, licensing status, and pending plans. Updated `docs/manifest.yaml`, `docs/README.md`, and `AGENTS.md` tracking rules. No component source, SQL, config, or build output changed.
@@ -131,6 +135,7 @@ relates_to:
 | 2026-12-16 | `0610ec79c` | `Local` | Fix vMaNGOS bot movement, spells and account queries |
 | 2026-12-16 | `fe7ffdd6e` | `Local` | Align dashboard armory queries with vMaNGOS schemas |
 | 2026-12-17 | `d6a15c5dd` | Local | docs: consolidate plans, audits, and history masters |
+| 2026-12-17 | ? (this commit) | Local | docs: backfill tracking criticality |
 
 ## Verification summary (observed records only)
 
