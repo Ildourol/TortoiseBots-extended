@@ -21,8 +21,8 @@ relates_to:
 | Field | Observed state |
 | :--- | :--- |
 | Target repository | `Ildourol/TortoiseBots-extended` — `github.com/Ildourol/TortoiseBots-extended` |
-| Branch / HEAD | `vmangos-bots` at `fe7ffdd6ee39f4bf80ec9a9af6fc86b1f4adbba4` (`fe7ffdd6e`), clean on 2026-12-17 |
-| Fork range | `origin/main..vmangos-bots`: base `1fa226756` (2026-12-10) → `fe7ffdd6e` (2026-12-16) = **33 commits** |
+| Branch / HEAD | `vmangos-bots` at `d6a15c5dd9b718b251d44d94c49be883d8ad4ae2` (`d6a15c5dd`), observed 2026-12-17 |
+| Fork range | `origin/main..vmangos-bots`: base `1fa226756` (2026-12-10) → `d6a15c5dd` (2026-12-17) = **34 commits** |
 | Current upstream | `origin/vmangos-bots` = local HEAD (`+0 -0`); `origin/main` = `1fa226756` (original TortoiseBots baseline) |
 | Last history update | 2026-12-17 — revamp backfill |
 
@@ -30,18 +30,18 @@ relates_to:
 
 | Source category | Fork commits | Notes |
 | :--- | ---: | :--- |
-| `Ildourol` — local fork port, VMANGOS adaptation, config, build, docs, runtime | 25 | Includes initial VMaNGOS port from base `1fa226756`; `e4cc50a8e` imports 27 donor SHAs from `ileboi` plus local performance work; later local fixes without donor trailers |
-| `comfycraft` — `comfycraft-source-main` | 5 | Four fixes/data commits with `Donor:` trailers (`c4b5b1328`, `fe5803d9b`, `6dc3f19b3`, `26026e697`) + attribution docs (`2fbd4e51f`) |
-| `T-imothy` — `tortoise-wow-T-imothy-playerbots` | 1 | `628c0908f` adapted from `7c3405b4` |
-| `Shyalya` — `twow-playerbots-Shyalya` | 1 | `bf6a975d1` adapted from `9fa86b4d` |
-| `ileboi` — `vmangos-ileboi-playerbots` | 1 | `8bee85e0b` adapted from `3df725109` (plus 27 donor SHAs imported inside local commit `e4cc50a8e`) |
-| **Total** | **33** | All commits authored by `Ildourol` in Git; source category is inferred from bodies, `Donor:` trailers, and prior provenance documentation |
+| `Local` (Ildourol fork port, VMaNGOS adaptation, config, build, docs, runtime) | 26 | Includes initial VMaNGOS port from base `1fa226756`; `e4cc50a8e` imports 27 donor SHAs from `ileboi` plus local performance work; later local fixes without donor trailers |
+| `comfycraft` (`comfycraft-source-main`) | 5 | Four fixes/data commits with `Donor:` trailers (`c4b5b1328`, `fe5803d9b`, `6dc3f19b3`, `26026e697`) + attribution docs (`2fbd4e51f`) |
+| `T-imothy` (`tortoise-wow-T-imothy-playerbots`) | 1 | `628c0908f` adapted from `7c3405b4` |
+| `Shyalya` (`twow-playerbots-Shyalya`) | 1 | `bf6a975d1` adapted from `9fa86b4d` |
+| `ileboi` (`vmangos-ileboi-playerbots`) | 1 | `8bee85e0b` adapted from `3df725109` (plus 27 donor SHAs imported inside local commit `e4cc50a8e`) |
+| **Total** | **34** | All commits authored by `Ildourol` in Git; source category is inferred from bodies, `Donor:` trailers, and prior provenance documentation |
 
 ### Donor / reference checkout baseline
 
 | Category (author) | Local checkout alias | Remote / branch | Observed HEAD |
 | :--- | :--- | :--- | :--- |
-| `tortoisebots` original | `TortoiseBots-original-dev` / `-main` | `gitlab.com/tortoisebots/TortoiseBots` — `dev` / `main` | `1fa226756` / `36ce7ea46` |
+| `TortoiseBots` (original) | `TortoiseBots-original-dev` / `-main` | `gitlab.com/tortoisebots/TortoiseBots` — `dev` / `main` | `1fa226756` / `36ce7ea46` |
 | `Thorsten42` | `TortoiseBots-Thorsten42-vmangos` | `github.com/Thorsten42/TortoiseBots` — `vmangos` | `965c087d2` |
 | `comfycraft` | `Turtle wow core\comfycraft-source-main` | `github.com/aloofbit/comfycraft-source` — `main` | `a0889b3` |
 | `T-imothy` | `Turtle wow core\tortoise-wow-T-imothy-playerbots` | `github.com/T-imothy/tortoise-wow` — `mantech-turtle` | `0fb4d7c3` |
@@ -97,39 +97,40 @@ relates_to:
 
 | Date | Commit | Source category | Subject |
 | :--- | :--- | :--- | :--- |
-| 2026-12-14 | `c2dcae73a` | `Ildourol` (initial port from original `tortoisebots` `1fa226756`) | feat(vmangos-port): port TortoiseBots Extended to Turtle VMaNGOS core |
-| 2026-12-14 | `399834bc1` | `Ildourol` | Update TortoiseBots for VMaNGOS core and enable playerbots by default |
-| 2026-12-14 | `6c8dcba19` | `Ildourol` | Fix VMaNGOS SQL column names in runtime and playerbot queries |
-| 2026-12-14 | `9f72b2d28` | `Ildourol` | Add WorkerPool/TravelWorkers conf options and thread-safety locks |
-| 2026-12-14 | `43792cce6` | `Ildourol` | fix(vmangos-port): align remaining SQL columns and namespace BG paths |
-| 2026-12-14 | `e4cc50a8e` | `Ildourol` (imports 27 `ileboi` SHAs + local perf) | Port PlayerbotAI features, runtime optimizations, and changelog history |
-| 2026-12-15 | `57020af60` | `Ildourol` | feat: emit OnBotLogin and OnBotLogout ScriptMgr hooks for module integration |
-| 2026-12-15 | `c17d7661f` | `Ildourol` | fix(vmangos): register staged character migrations in module_migrations ledger |
-| 2026-12-15 | `aa9882a78` | `Ildourol` | fix(ai): qualify RtiTargetValue::Calculate() in CalculateFocus to prevent stack overflow |
-| 2026-12-15 | `b404b9ab5` | `Ildourol` | docs(agents): enforce vmangos-test-builds as exclusive test build root |
-| 2026-12-15 | `cca0ad501` | `Ildourol` | docs: add unified PLANS.md tracker and update manifest |
-| 2026-12-15 | `67b2b1a53` | `Ildourol` | fix(cmake): isolate mod_tortoisebots static target from shared modules |
-| 2026-12-15 | `c4b5b1328` | `comfycraft` (`dbba0e7`) | fix(movement): guard Warrior Charge spline against movement overrides |
-| 2026-12-15 | `fe5803d9b` | `comfycraft` (`4ef215b`) | fix(spells): narrow per-effect immunity check to single-target damage/DoTs |
-| 2026-12-15 | `6dc3f19b3` | `comfycraft` (`f96226e`) | fix(gear): reject ARMOR_MISC items with weapon inventory slots |
-| 2026-12-15 | `26026e697` | `comfycraft` (`dbba0e7`) | fix(sql): add default Warrior and Rogue ranged DPS weightscales |
-| 2026-12-15 | `2fbd4e51f` | `comfycraft` (attribution docs) | docs: record ComfyCraft audit fixes and donor attributions |
-| 2026-12-16 | `90c371b68` | `Ildourol` | fix(bots): BotWorkerPool safety, leak fixes, mail DB transactions, and Auto Shot guard |
-| 2026-12-16 | `c0f7fc690` | `Ildourol` | build(cmake): remove duplicate BotCommandContext.cpp and stale include paths (M8) |
-| 2026-12-16 | `628c0908f` | `T-imothy` (`7c3405b4`) | fix(movement): preserve coordinates when navmesh lookup fails |
-| 2026-12-16 | `8bee85e0b` | `ileboi` (`3df725109`) | fix(movement): stabilize the combat chase angle |
-| 2026-12-16 | `bf6a975d1` | `Shyalya` (`9fa86b4d`) | fix(travel): match the flight master to the taxi departure |
-| 2026-12-16 | `b88d306c8` | `Ildourol` | fix(guild-orders): reject unknown order types |
-| 2026-12-16 | `b02f752e4` | `Ildourol` | docs: record the solo realm audit and movement fixes |
-| 2026-12-16 | `0c08acdcd` | `Ildourol` | fix(config): default module logging to basic |
-| 2026-12-16 | `f7618fd15` | `Ildourol` | docs: require focused commits and record donor provenance |
-| 2026-12-16 | `dbe067feb` | `Ildourol` | config(playerbot): cap startup bot login burst to 10/sec in conf.dist |
-| 2026-12-16 | `f5e1ac12d` | `Ildourol` | fix(playerbot): serialize PlayerbotFactory orphan cleanup and guard mail/auction |
-| 2026-12-16 | `f5cfaa429` | `Ildourol` | docs: record Stage 2 database cleanup and pacing in PLANS and CHANGELOG_HISTORY |
-| 2026-12-16 | `dff6e542f` | `Ildourol` | config(playerbot): set default MinRandomBots=1000 and MaxRandomBots=1200 |
-| 2026-12-16 | `1670108e1` | `Ildourol` | docs(readme): add fork intro and current continuation summary |
-| 2026-12-16 | `0610ec79c` | `Ildourol` | Fix vMaNGOS bot movement, spells and account queries |
-| 2026-12-16 | `fe7ffdd6e` | `Ildourol` | Align dashboard armory queries with vMaNGOS schemas |
+| 2026-12-14 | `c2dcae73a` | `TortoiseBots` (initial port from original `tortoisebots` `1fa226756`) | feat(vmangos-port): port TortoiseBots Extended to Turtle VMaNGOS core |
+| 2026-12-14 | `399834bc1` | `Local` | Update TortoiseBots for VMaNGOS core and enable playerbots by default |
+| 2026-12-14 | `6c8dcba19` | `Local` | Fix VMaNGOS SQL column names in runtime and playerbot queries |
+| 2026-12-14 | `9f72b2d28` | `Local` | Add WorkerPool/TravelWorkers conf options and thread-safety locks |
+| 2026-12-14 | `43792cce6` | `Local` | fix(vmangos-port): align remaining SQL columns and namespace BG paths |
+| 2026-12-14 | `e4cc50a8e` | `ileboi` (imports 27 SHAs + local perf) | Port PlayerbotAI features, runtime optimizations, and changelog history |
+| 2026-12-15 | `57020af60` | `Local` | feat: emit OnBotLogin and OnBotLogout ScriptMgr hooks for module integration |
+| 2026-12-15 | `c17d7661f` | `Local` | fix(vmangos): register staged character migrations in module_migrations ledger |
+| 2026-12-15 | `aa9882a78` | `Local` | fix(ai): qualify RtiTargetValue::Calculate() in CalculateFocus to prevent stack overflow |
+| 2026-12-15 | `b404b9ab5` | `Local` | docs(agents): enforce vmangos-test-builds as exclusive test build root |
+| 2026-12-15 | `cca0ad501` | `Local` | docs: add unified PLANS.md tracker and update manifest |
+| 2026-12-15 | `67b2b1a53` | `Local` | fix(cmake): isolate mod_tortoisebots static target from shared modules |
+| 2026-12-15 | `c4b5b1328` | `comfycraft` | fix(movement): guard Warrior Charge spline against movement overrides |
+| 2026-12-15 | `fe5803d9b` | `comfycraft` | fix(spells): narrow per-effect immunity check to single-target damage/DoTs |
+| 2026-12-15 | `6dc3f19b3` | `comfycraft` | fix(gear): reject ARMOR_MISC items with weapon inventory slots |
+| 2026-12-15 | `26026e697` | `comfycraft` | fix(sql): add default Warrior and Rogue ranged DPS weightscales |
+| 2026-12-15 | `2fbd4e51f` | `comfycraft` | docs: record ComfyCraft audit fixes and donor attributions |
+| 2026-12-16 | `90c371b68` | `Local` | fix(bots): BotWorkerPool safety, leak fixes, mail DB transactions, and Auto Shot guard |
+| 2026-12-16 | `c0f7fc690` | `Local` | build(cmake): remove duplicate BotCommandContext.cpp and stale include paths (M8) |
+| 2026-12-16 | `628c0908f` | `T-imothy` | fix(movement): preserve coordinates when navmesh lookup fails |
+| 2026-12-16 | `8bee85e0b` | `ileboi` | fix(movement): stabilize the combat chase angle |
+| 2026-12-16 | `bf6a975d1` | `Shyalya` | fix(travel): match the flight master to the taxi departure |
+| 2026-12-16 | `b88d306c8` | `Local` | fix(guild-orders): reject unknown order types |
+| 2026-12-16 | `b02f752e4` | `Local` | docs: record the solo realm audit and movement fixes |
+| 2026-12-16 | `0c08acdcd` | `Local` | fix(config): default module logging to basic |
+| 2026-12-16 | `f7618fd15` | `Local` | docs: require focused commits and record donor provenance |
+| 2026-12-16 | `dbe067feb` | `Local` | config(playerbot): cap startup bot login burst to 10/sec in conf.dist |
+| 2026-12-16 | `f5e1ac12d` | `Local` | fix(playerbot): serialize PlayerbotFactory orphan cleanup and guard mail/auction |
+| 2026-12-16 | `f5cfaa429` | `Local` | docs: record Stage 2 database cleanup and pacing in PLANS and CHANGELOG_HISTORY |
+| 2026-12-16 | `dff6e542f` | `Local` | config(playerbot): set default MinRandomBots=1000 and MaxRandomBots=1200 |
+| 2026-12-16 | `1670108e1` | `Local` | docs(readme): add fork intro and current continuation summary |
+| 2026-12-16 | `0610ec79c` | `Local` | Fix vMaNGOS bot movement, spells and account queries |
+| 2026-12-16 | `fe7ffdd6e` | `Local` | Align dashboard armory queries with vMaNGOS schemas |
+| 2026-12-17 | `d6a15c5dd` | Local | docs: consolidate plans, audits, and history masters |
 
 ## Verification summary (observed records only)
 

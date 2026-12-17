@@ -18,16 +18,20 @@ relates_to:
 > **Workflow rule:** An audit is read-only unless the maintainer authorizes implementation. Record candidates with status `candidate`, `prepared`, `landed`, `covered`, `pending`, `deferred`, or `excluded`, with file/commit evidence. When a candidate lands, update both this file and `CHANGELOG_HISTORY.md`.
 > **Reality rule:** Never invent counts, dispositions, or verification. Separate source review from compile/link, SQL, startup, and in-game evidence.
 
+## Current audit
+
+The donor review identified three movement fixes that landed and still need in-game verification. ComfyCraft fixes and the baseline provenance scan are recorded. Open findings cover stable approach points, transport stop coordinates, AI value-cache ownership, and donor licensing and release gates.
+
 ## Overview
 
 | Field | Observed state |
 | :--- | :--- |
 | Last audit update | 2026-12-17 |
-| Baseline | `TortoiseBots-extended` `vmangos-bots` at `fe7ffdd6e`; fork base `1fa226756`; clean working tree |
-| Registered audits | 4 (`TB-AUD-001`–`TB-AUD-004`) |
+| Baseline | `TortoiseBots-extended` `vmangos-bots` at `d6a15c5dd`; fork base `1fa226756`; 34 commits |
+| Registered audits | 4 (`PlayerBots donor audit`–`TortoiseBots baseline provenance scan`) |
 | Landed audit-driven fixes | ComfyCraft four fixes (`c4b5b1328`, `fe5803d9b`, `6dc3f19b3`, `26026e697`); movement fixes from `T-imothy`/`Shyalya`/`ileboi` (`628c0908f`, `bf6a975d1`, `8bee85e0b`) |
 | Open import/verification candidates | Stable approach point (`T-imothy b68dddd3`); stop coordinates aboard moving transport (`ileboi 3df725109`); AI value-cache ownership review; in-game movement verification; licensing release gate |
-| Fast source-scan baseline | 2,191 files scanned across `ai/`, `runtime/`, `host/`, `commands/`, `behavior/`, `conf/`, `data/sql/` — see `TB-AUD-004` |
+| Fast source-scan baseline | 2,191 files scanned across `ai/`, `runtime/`, `host/`, `commands/`, `behavior/`, `conf/`, `data/sql/` — see the TortoiseBots baseline provenance scan |
 
 ### Source categorization
 
@@ -37,7 +41,7 @@ Audits group findings by the normalized repository author/owner (from remote and
 
 | Category | Local checkout / source | Remote / branch | Observed HEAD / date | Role |
 | :--- | :--- | :--- | :--- | :--- |
-| `Ildourol` (target) | `TortoiseBots-extended` | `github.com/Ildourol/TortoiseBots-extended` — `vmangos-bots` | `fe7ffdd6e` — 2026-12-16, clean | Active target |
+| `Ildourol` (target) | `TortoiseBots-extended` | `github.com/Ildourol/TortoiseBots-extended` — `vmangos-bots` | `d6a15c5dd` — 2026-12-17 | Active target |
 | `tortoisebots` (original) | `TortoiseBots-original-dev`, `TortoiseBots-original-main` | `gitlab.com/tortoisebots/TortoiseBots` — `dev` / `main` | `1fa226756` / `36ce7ea46` — 2026-12-10, clean | Read-only original baseline |
 | `Thorsten42` | `TortoiseBots-Thorsten42-vmangos` | `github.com/Thorsten42/TortoiseBots` — `vmangos` | `965c087d2` — 2026-12-11, clean | Reference fork |
 | `comfycraft` | `Turtle wow core\comfycraft-source-main` | `github.com/aloofbit/comfycraft-source` — `main` | `a0889b3` — 2026-12-09, clean | Donor, AGPL-3.0 |
@@ -50,16 +54,16 @@ Audits group findings by the normalized repository author/owner (from remote and
 | `pjerra` / `turtle-agent` | `Turtle wow modules\turtle-agent` | `github.com/pjerra/turtle-agent` — `main` | `c046e64e` — 2026-11-25, clean | Plan-export generator for dungeon SQL |
 | `cmangos` / `mangoszero` | Compatibility references (no local checkout in bots folder) | `cmangos/playerbots@c33dfac`, `cmangos/mangos-classic@9b682be`, `mangoszero/server@1817ae1` | licensing matrix pins | Upstream behavior references |
 
-## Audit register
+## Audit tracker
 
-| Audit ID | Date | Target / normalized source | Scope | Status | Outcome summary |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **TB-AUD-001** | 2026-12-16 | `T-imothy` (`0fb4d7c3`), `Shyalya` (`deada5f3`), `ileboi` (`27fad4e80`) | PlayerBots donor source review (three reviews) | Source review complete; implementation partially landed | Three movement fixes landed (`628c0908f`, `bf6a975d1`, `8bee85e0b`); pending proposals remain under `TB-P02`; in-game verification pending. |
-| **TB-AUD-002** | 2026-12-15 | `comfycraft` (`dbba0e7`, `4ef215b`, `f96226e`) | ComfyCraft audit fixes | Landed | Four fixes landed + attribution doc commit (`2fbd4e51f`); urgent-heal wand stop verified already covered. |
-| **TB-AUD-003** | 2026-12-15 (baseline `main` `0774a3e`) | Donor/license matrix (`Shyalya`, `cmangos`, `mangoszero`, `mod-playerbots`, `T-imothy`, `jrad7`, `mod-ah-bot-plus`, `comfycraft`, `tortoise-wow`) | Licensing/compliance audit | **OPEN** | Unresolved grants and five unchecked release-gate items remain in [licensing audit](developers/licensing-audit.md). |
-| **TB-AUD-004** | 2026-12-17 | Full `TortoiseBots-extended` source tree + `data/sql/` + local checkouts | Baseline provenance & tracking scan | Recorded | Source markers, TODOs, donor gaps, table counts, and checkout drift captured below; no code changed. |
+| Audit | Date | Status | Progress | Port / Source | Scope | Linked commits | Outcome |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| PlayerBots donor audit (T-imothy, Shyalya, ileboi) | 2026-12-16 | In progress | 60% | T-imothy / Shyalya / ileboi | PlayerBots donor source review (three reviews) | 628c0908f, bf6a975d1, 8bee85e0b | Three movement fixes landed (628c0908f, bf6a975d1, 8bee85e0b); pending proposals remain under PlayerBots donor follow-ups; in-game verification pending. |
+| ComfyCraft audit fixes | 2026-12-15 | Complete | 100% | comfycraft | ComfyCraft audit fixes | c4b5b1328, fe5803d9b, 6dc3f19b3, 26026e697, 2fbd4e51f | Four fixes landed + attribution doc commit (2fbd4e51f); urgent-heal wand stop verified already covered. |
+| Donor licensing & release-gate audit | 2026-12-15 (baseline main 0774a3e) | Open | 20% | Multiple | Licensing/compliance audit | — | Unresolved grants and five unchecked release-gate items remain in [licensing audit](developers/licensing-audit.md). |
+| TortoiseBots baseline provenance scan | 2026-12-17 | Complete | 100% | Local | Baseline provenance & tracking scan | fe7ffdd6e, d6a15c5dd | Source markers, TODOs, donor gaps, table counts, and checkout drift captured below; no code changed. |
 
-## TB-AUD-002 — ComfyCraft audit fixes
+## ComfyCraft audit fixes
 
 | Fork commit | Fix | Donor | Status |
 | :--- | :--- | :--- | :--- |
@@ -71,7 +75,7 @@ Audits group findings by the normalized repository author/owner (from remote and
 
 Evaluated and already covered before adding code: urgent heal wand stop via `WandPolicy.h` (`HealerWandAllowed`, `StopWandAction`, `ShootSleepMs`) and `PriestStrategy` critical-heal ordering.
 
-## TB-AUD-001 — PlayerBots donor audit
+## PlayerBots donor audit (T-imothy, Shyalya, ileboi)
 
 ### Donor snapshots
 
@@ -81,7 +85,7 @@ Evaluated and already covered before adding code: urgent heal wand stop via `Wan
 | Agy2 | `twow-playerbots-Shyalya` (`Shyalya`) | `deada5f33018d2bbddf21d07601e89c5469a5dcd` | `modules/mod-playerbots` |
 | Agy3 | `vmangos-ileboi-playerbots` (`ileboi`) | `27fad4e8088993bf925ed69b300255a5656302d5` | `src/game/PlayerBots` |
 
-Target baseline recorded at audit time: `vmangos-bots` `c0f7fc690` plus working tree (current HEAD at 2026-12-17 is `fe7ffdd6e`, 14 commits later).
+Target baseline recorded at audit time: `vmangos-bots` `c0f7fc690` plus working tree (current HEAD at 2026-12-17 is `d6a15c5dd`).
 
 ### Landed movement fixes
 
@@ -97,12 +101,12 @@ The historical 2026-12-14 import commit `e4cc50a8e` also records 27 ileboi donor
 
 | Candidate | Source | Target evidence / acceptance | Status |
 | :--- | :--- | :--- | :--- |
-| Stable approach point for stationary NPCs/objects | `T-imothy b68dddd3` | Reuse stable travel offset when it respects interaction range; compare path rebuilds and time to interaction; preserve moving-target pursuit and prompt recompute | Pending (`TB-P02`); not committed |
+| Stable approach point for stationary NPCs/objects | `T-imothy b68dddd3` | Reuse stable travel offset when it respects interaction range; compare path rebuilds and time to interaction; preserve moving-target pursuit and prompt recompute | Pending (`PlayerBots donor follow-ups`); not committed |
 | Stop coordinates aboard moving transport | `ileboi 3df725109` | Confirm stop-packet coordinate convention on both hosts and reproduce desync before changing `PlayerbotAI::StopMoving`; test boats/zeppelins and land; preserve immediate stop/commands | Verify first; pending |
 | AI value-cache ownership review | `T-imothy 7c3405b4` | Trace `ClearExpiredValues()` callers in `runtime/PlayerbotRuntimeFacade.cpp:297` and spatial prewarm batch joins; source review only; preserve freshness, cadence, parallelism | Source-review follow-up; pending |
-| In-game verification of TB-P01 movement batch | Local implementation | Verify navmesh failure guard, taxi departure selection, and same-target pursuit independently; compare time to first movement/melee, jitter, retargeting; keep charge/swim/pack/facing behavior | Pending; no live DB/in-game recorded |
+| In-game verification of AI movement fixes | Local implementation | Verify navmesh failure guard, taxi departure selection, and same-target pursuit independently; compare time to first movement/melee, jitter, retargeting; keep charge/swim/pack/facing behavior | Pending; no live DB/in-game recorded |
 
-## TB-AUD-003 — Licensing audit summary
+## Donor licensing & release-gate audit summary
 
 The full matrix lives in [developers/licensing-audit.md](developers/licensing-audit.md). Observed status: **Open**; baseline reviewed `main` at `0774a3e10c5529b315cd7f55306ebeadd94c0f58` (not present in the current clone's object database).
 
@@ -110,7 +114,7 @@ The full matrix lives in [developers/licensing-audit.md](developers/licensing-au
 - **Release gate:** all five checklist items remain open (per-file donor map, effective license expression, notice preservation, unresolved grant resolution, `NOTICE.md`/README/artifact reconciliation), plus legal review recommendation.
 - **Observed inconsistency:** `b6696bdb` is labelled "data only" in the licensing matrix but is also cited as a behavior donor in `ai/playerbot/CombatSpreadPolicy.h:4` and `ai/playerbot/policy/gear/SpecWeaponPolicy.h:8`.
 
-## TB-AUD-004 — 2026-12-17 baseline provenance scan
+## TortoiseBots baseline provenance scan (2026-12-17)
 
 ### Scope scanned (read-only)
 
@@ -161,21 +165,74 @@ No `FIXME` or `XXX` markers observed; `HACK` hits are spell/talent identifiers (
 - `docs/developers/data/capabilities.tsv`: 107 data rows, 17 columns; `disposition`: `implement` 95, `adapt` 6, `exclude` 4, plus two combined-value rows; `client_accepted = no` for all 107; `contract_tested` is `no`/qualified-no for 106 (only `AH-PRICE-MIRROR-EMPTY` = `yes`).
 - `docs/developers/licensing-audit.md` baseline commit `0774a3e10c5529b315cd7f55306ebeadd94c0f58` is absent from the current clone.
 - `docs/manifest.yaml` contains duplicate node id `developers-guild-supply` (2 entries, 64 node entries / 63 unique ids); `verify_okf.py` does not currently reject manifest duplicates.
-- Old `CHANGELOG_HISTORY.md` ledger stopped at `c0f7fc690` and omitted 14 later commits; the new history master records all 33 commits.
+- Old `CHANGELOG_HISTORY.md` ledger stopped at `c0f7fc690` and omitted 14 later commits; the new history master records all 33 commits (34 including the 2026-12-17 revamp commit).
+
+## Port Candidates
+
+> **Fixed format:** Append-only rows grouped by normalized Port / Source author. Do not rename the section, change the columns, or reorder them. Status vocabulary: `Ported`, `Covered`, `In dump`, `Partial`, `Candidate`, `Deferred`, `Not Ported`, `Superseded`. Port values: `TortoiseWoW`, `herzeleid1337`, `mserajnik`, `Shyalya`, `T-imothy`, `ileboi`, `comfycraft`, `Thorsten42`, `mod-playerbots`, `mod-dungeon-clear`, `mod-ah-bot-plus`, `vmangos`, `TortoiseBots`, `Local`.
+> **Aggregation:** This table is the single source for the Twow-Master-Changelog candidate dashboard (unified total progress on Overview; per-author progress and filterable candidate table on the Authors tab). New candidates are appended as rows; statuses are updated in place when something lands or is rejected.
+
+| Port / Source | Component | Donor SHA | Date | Title | Status | Target / Evidence |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Shyalya | TortoiseBots | 83a61bc | 2026-09-05 | Chastise crowd-control donor-map row | Covered | donor-map.tsv row |
+| Shyalya | TortoiseBots | 9fa86b4d | 2026-09-05 | Fix playerbot taxi handoff at busy hubs | Ported | adapted in TortoiseBots-extended bf6a975d1 (taxi departure match) |
+| Shyalya | TortoiseBots | 1f9497e | 2026-09-05 | Tortoise 1.18.1 PlayerBots baseline headers | Covered | 30 strategy files paired with mod-playerbots@5397110 |
+| Shyalya | TortoiseBots | 05ba90b2 | 2026-09-09 | Weightscales data seed | Ported | imported data/sql/world/20260916090001_world.sql |
+| T-imothy | TortoiseBots | 7c3405b4 | 2026-09-05 | Complete core audit fixes and stabilize playerbot runtime | Ported | adapted in TortoiseBots-extended 628c0908f (navmesh coordinate guard) |
+| T-imothy | TortoiseBots | b68dddd3 | 2026-09-05 | Fix bot travel oscillation and taxi liveness | Candidate | TB audit: pending proposal; compare path rebuilds/time to interaction |
+| T-imothy | TortoiseBots | 0fb4d7c | 2026-09-25 | Named-location data seed (FISH_LOCATION / AV points) | Ported | imported data/sql/world 20261013100000 and 20261013150000 |
+| T-imothy | TortoiseBots | 7c3405b4 | 2026-12-17 | Verify AI value-cache ownership (ClearExpiredValues callers) | Candidate | TB audit: source-review follow-up; preserve freshness/cadence/parallelism |
+| ileboi | TortoiseBots | bca6638ed | 2026-09-26 | Battleground: Ensure bots capture AV towers | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | c37c7481f | 2026-09-05 | Battleground: Fix Balinda/Galvangar bot assault | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 85f03fed4 | 2026-08-26 | Battleground: Fix crash on mounting in BG | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | ab9ea2373 | 2026-08-30 | Battleground: Implement bot 'ninja-cap' feature for AV | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | bebe8b282 | 2026-09-23 | Combat: Fix 'auto' and 'behind' stance when bot's target is attacking the bot | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 21a264cc2 | 2026-04-21 | Consumables: Fix Flask usage | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 697c48d30 | 2026-08-31 | Druid: Fix stealth crash | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 36447aafa | 2026-09-10 | Focus Heal: Add 'hard' focus heal mode for bots | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | a154fc5c6 | 2026-09-25 | Init: Fix bot equipment sorting crash | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 6012fa7e7 | 2026-04-21 | Internal: Fix using gameobjects | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 711f7a27b | 2026-09-22 | Internal: Prevent bot resetting strategies if master leaves an instance | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 5435edf66 | 2026-09-11 | Item: Emulate actual item usage with 'item cheat' enabled | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 64a3f2199 | 2026-09-24 | Item: Fix item based bot spell casts | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 1819fbcd8 | 2026-09-18 | Item: Fix sell action nullptr crash | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 37284a538 | 2026-09-09 | Item: Fix server freese from using various bot commands | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | fa0d02b83 | 2026-10-23 | Item: Improve bots using regen items | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 3df725109 | 2026-09-22 | Movement: Fix bot combat movement desync | Ported | adapted in TortoiseBots-extended 8bee85e0b (chase angle) |
+| ileboi | TortoiseBots | 5d6e79803 | 2026-09-24 | Movement: Prevent bot recalculating path if fleeing | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | e4d01b08b | 2026-09-09 | Resurrect: Fix bots accepting resurrection | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | edc0c0223 | 2026-08-30 | Rogue: Fix stealth crash | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | abdb3bf8e | 2026-09-26 | RTI: Allow using multiple 'rti' and 'rti cc' marks in an order | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 9eedca13c | 2026-09-10 | Spell: Fix paladin bots buffing group/raid members | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | e52e28a45 | 2026-09-10 | Spell: Improve bot cure logic | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | c0da8fce8 | 2026-09-11 | Stance: Implement "auto" stance | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 3ee50db95 | 2026-04-22 | Stances: Correct orientation if bot is chasing behind their target | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 9ade32e10 | 2026-04-22 | Stances: Fix behind stance | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 98b2651c9 | 2026-04-22 | Stances: Fix combat stances positioning | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 868cc9977 | 2026-09-09 | Strategy: Fix loading bot strategies from DB | Ported | imported in TortoiseBots-extended e4cc50a8e |
+| ileboi | TortoiseBots | 3df725109 | 2026-12-17 | Verify stopping coordinates aboard moving transport | Candidate | TB audit: source review pending / verify stop packet on both hosts |
+| comfycraft | TortoiseBots | dbba0e7e657e11891a33fcd711b1d7519b9c7bae | 2026-12-15 | Add default Warrior/Rogue ranged DPS weightscales | Ported | adapted in TortoiseBots-extended 26026e697 (AGPL-3.0 donor) |
+| comfycraft | TortoiseBots | dbba0e7e657e11891a33fcd711b1d7519b9c7bae | 2026-12-15 | Guard Warrior Charge spline against movement overrides | Ported | adapted in TortoiseBots-extended c4b5b1328 (AGPL-3.0 donor) |
+| comfycraft | TortoiseBots | 4ef215be823f93589d5a2b5ac6490891f30e5e22 | 2026-12-15 | Narrow per-effect immunity check to single-target damage/DoTs | Ported | adapted in TortoiseBots-extended fe5803d9b (AGPL-3.0 donor) |
+| comfycraft | TortoiseBots | f96226e | 2026-12-15 | Reject ARMOR_MISC items with weapon inventory slots | Ported | adapted in TortoiseBots-extended 6dc3f19b3 (AGPL-3.0 donor) |
+| mod-playerbots | TortoiseBots | b6696bdb | 2026-09-13 | ai_playerbot_texts data seed + CombatSpreadPolicy/SpecWeaponPolicy | Ported | data/sql/world/20260913090000_world.sql; policy headers cite b6696bdb (licensing audit inconsistency noted) |
+| mod-playerbots | TortoiseBots | 5397110 | 2026-09-13 | Modern donor baseline headers and strategy ports | Covered | 56 code files Source: mod-playerbots@5397110 (30 paired with Shyalya@1f9497e) |
+| mod-dungeon-clear | TortoiseBots | da0bdfbc | 2026-09-17 | PullAggroEstimatePolicy / RezHoldPolicy / RunTrace provenance | Ported | derived/reimplemented in TortoiseBots-extended policy files (AGPL-3.0-or-later) |
+| mod-ah-bot-plus | TortoiseBots | f6858329 | 2026-09-17 | Auction-house bot seller/buyer/pricing/stack logic | Ported | adapted in AhBotService / AhBotItemPool / AhBotPricingPolicy (GPL-2.0-or-later) |
 
 ## Audit timeline (newest first)
 
-### 2026-12-17 — Baseline provenance and tracking scan (`TB-AUD-004`)
+### 2026-12-17 — Baseline provenance and tracking scan (`Baseline provenance & tracking scan`)
 - Scanned 2,191 files plus donor checkout metadata; recorded marker counts, TODO lines, SQL/table counts, donor-table counts, and drift. No edits outside documentation.
 
-### 2026-12-16 — PlayerBots donor audit (`TB-AUD-001`)
-- Completed source review of `T-imothy`, `Shyalya`, and `ileboi` snapshots; three movement fixes landed; proposals recorded in [PLANS.md](PLANS.md) `TB-P02`. Audit changed documentation only at the time; source review only, build/DB/in-game evidence tracked separately.
+### 2026-12-16 — PlayerBots donor audit (`PlayerBots donor audit`)
+- Completed source review of `T-imothy`, `Shyalya`, and `ileboi` snapshots; three movement fixes landed; proposals recorded in [PLANS.md](PLANS.md) under PlayerBots donor follow-ups. Audit changed documentation only at the time; source review only, build/DB/in-game evidence tracked separately.
 
-### 2026-12-15 — ComfyCraft audit (`TB-AUD-002`) and licensing audit (`TB-AUD-003`)
+### 2026-12-15 — ComfyCraft audit (`ComfyCraft audit fixes`) and licensing audit (`Licensing audit`)
 - ComfyCraft four fixes and attribution landed. Licensing audit recorded donor matrix and open release gate.
 
 ## Audit policy
 
-- Record each new audit as `TB-AUD-NNN` with date, normalized source/author, checkout alias, exact HEAD/range, scope, status, findings table, and evidence. Append an entry to the timeline above.
+- Append one row to the Audit tracker (plain readable audit name, date, status, progress, port/source category, scope, linked commits, outcome), add the detailed findings section if needed, and prepend a dated `### YYYY-MM-DD ? Title` timeline entry. Do not rename or reorder existing sections or table columns.
 - When the maintainer asks for an audit (for example of a donor checkout or a new core/branch), update this file with what commits/behaviours can be imported and update [PLANS.md](PLANS.md) if action is planned. After commits land, update [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) and mark the candidate landed here.
 - Keep counts derived from observed commands only; state the scope and date of every scan.
