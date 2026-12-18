@@ -603,6 +603,8 @@ bool AhBotService::StepBuyOne()
     if (!pItem || pItem->GetCount() == 0)
         return true;
 
+    uint32 const itemCount = pItem->GetCount();
+
     ItemPrototype const* proto = sObjectMgr.GetItemPrototype(auction->itemTemplate);
     if (!proto)
         return true;
@@ -677,7 +679,7 @@ bool AhBotService::StepBuyOne()
         ++m_totalBuyouts;
 
         TB_LOG_DEBUG("TortoiseBots: AhBot buyer %u bought out auction %u (item %s x%u) for %u",
-            buyerGuidLow, aucId, BotItemNameCStr(proto), pItem->GetCount(), eval.amount);
+            buyerGuidLow, aucId, BotItemNameCStr(proto), itemCount, eval.amount);
     }
 
     return true;

@@ -196,7 +196,8 @@ uint32_t LowestListingUnitPrice(AuctionHouseObject* auctionHouse, uint32_t itemI
         if (!auction || !auction->buyout)
             continue;
         Item* item = sAuctionMgr.GetAItem(auction->itemGuidLow);
-        if (!item || item->GetProto()->ItemId != itemId || !item->GetCount())
+        ItemPrototype const* proto = item ? item->GetProto() : nullptr;
+        if (!proto || proto->ItemId != itemId || !item->GetCount())
             continue;
         uint32_t const unit = AuctionUnitPrice(auction->buyout, item->GetCount());
         if (unit && (!lowest || unit < lowest))

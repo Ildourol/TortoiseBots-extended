@@ -609,9 +609,11 @@ bool AhMarketService::BuyAuctionCandidate(AuctionEntry* auction, AuctionHouseObj
     if (sPlayerbotAIConfig.ahMarketMaxSpendPerBot > 0 && targetPrice > sPlayerbotAIConfig.ahMarketMaxSpendPerBot)
         return false;
 
+    uint32 const auctionId = auction->Id;
+
     WorldPacket packet;
     packet << auctioneer->GetObjectGuid();
-    packet << auction->Id;
+    packet << auctionId;
     packet << targetPrice;
 
     BotActivity previousActivity = BotActivityLeaseManager::Instance().GetActivity(buyer->GetGUIDLow());
@@ -628,7 +630,7 @@ bool AhMarketService::BuyAuctionCandidate(AuctionEntry* auction, AuctionHouseObj
     ++m_totalBought;
     TB_LOG_DEBUG("TortoiseBots: AhMarket buyer %s placed %s on auc %u (item %s x%u) for %u",
         buyer->GetName(), (buyout > 0 && targetPrice == buyout) ? "buyout" : "bid",
-        auction->Id, BotItemNameCStr(proto), count, targetPrice);
+        auctionId, BotItemNameCStr(proto), count, targetPrice);
 
     return true;
 }
