@@ -1252,7 +1252,8 @@ bool WorldPosition::isMmapLoaded(uint32 mapId, uint32 instanceId, int x, int y)
         return false;
 
     MMAP::MMapManager* mmap = MMAP::MMapFactory::createOrGetMMapManager();
-    dtNavMesh const* navMesh = mmap ? mmap->GetNavMesh(mapId) : nullptr;
+    MMAP::NavMeshReadGuard navMeshGuard = mmap ? mmap->AcquireNavMeshRead(mapId) : MMAP::NavMeshReadGuard();
+    dtNavMesh const* navMesh = navMeshGuard.GetNavMesh();
     if (!navMesh)
         return false;
 
@@ -1289,8 +1290,12 @@ bool WorldPosition::loadMapAndVMap(uint32 mapId, uint32 instanceId, int x, int y
     // Cache missing tiles so ocean/unmeshed grids in a path bounding box do
     // not hit disk on every visit. Guard with GetNavMesh && !isMmapLoaded
     // because loadMap also returns false when a tile is already loaded.
-    if (!isLoaded && mmap && mmap->GetNavMesh(mapId) != nullptr && !isMmapLoaded(mapId, probeInstance, x, y))
-        sTravelMgr.AddBadMmap(mapId, x, y);
+    if (!isLoaded && mmap)
+    {
+        MMAP::NavMeshReadGuard navMeshGuard = mmap->AcquireNavMeshRead(mapId);
+        if (navMeshGuard.GetNavMesh() != nullptr && !isMmapLoaded(mapId, probeInstance, x, y))
+            sTravelMgr.AddBadMmap(mapId, x, y);
+    }
 
     //if (!hasVmap)
     //{
@@ -1678,7 +1683,8 @@ bool WorldPosition::ClosestCorrectPoint(float maxRange, float maxHeight, uint32 
 
     MANGOS_ASSERT(mmap);
 
-    dtNavMeshQuery const* query = mmap->GetNavMeshQuery(getMapId());
+    MMAP::NavMeshReadGuard navMeshGuard = mmap->AcquireNavMeshRead(getMapId());
+    dtNavMeshQuery const* query = navMeshGuard.GetQuery();
 
     if (!query || !query->getAttachedNavMesh())
         return false;

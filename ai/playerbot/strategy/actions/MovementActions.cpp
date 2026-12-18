@@ -2335,7 +2335,8 @@ static bool ProbePlaceUnstickIsolated(uint32 mapId, float fx, float fy, float fz
     MMAP::MMapManager* const mmap = MMAP::MMapFactory::createOrGetMMapManager();
     if (!mmap)
         return false;
-    dtNavMeshQuery const* const query = mmap->GetNavMeshQuery(mapId);
+    MMAP::NavMeshReadGuard navMeshGuard = mmap->AcquireNavMeshRead(mapId);
+    dtNavMeshQuery const* const query = navMeshGuard.GetQuery();
     if (!query || !query->getAttachedNavMesh())
         return false;
     dtQueryFilter filter;

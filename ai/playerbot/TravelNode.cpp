@@ -2893,8 +2893,9 @@ TravelDetourPath FindTravelWalkPath(uint32 mapId, WorldPosition const& start, Wo
 
     start.loadMapAndVMaps(end, 0);
 
-    dtNavMesh const* navMesh = mmap->GetNavMesh(mapId);
-    dtNavMeshQuery const* query = mmap->GetNavMeshQuery(mapId);
+    MMAP::NavMeshReadGuard navMeshGuard = mmap->AcquireNavMeshRead(mapId);
+    dtNavMesh const* navMesh = navMeshGuard.GetNavMesh();
+    dtNavMeshQuery const* query = navMeshGuard.GetQuery();
     if (!navMesh || !query)
         return out;
 

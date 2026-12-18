@@ -7197,7 +7197,8 @@ static bool DryWayPath(Player* lead, float x, float y, float z,
     MMAP::MMapManager* const mmap = MMAP::MMapFactory::createOrGetMMapManager();
     if (!mmap)
         return false;
-    dtNavMeshQuery const* const query = mmap->GetNavMeshQuery(lead->GetMapId());
+    MMAP::NavMeshReadGuard navMeshGuard = mmap->AcquireNavMeshRead(lead->GetMapId());
+    dtNavMeshQuery const* const query = navMeshGuard.GetQuery();
     if (!query || !query->getAttachedNavMesh())
         return false;
     dtQueryFilter filter;

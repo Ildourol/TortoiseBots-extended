@@ -129,12 +129,20 @@ namespace ai
                 return true;
             }
 
-            if (cell.GridX() > 0 && cell.GridY() > 0 && !MMAP::MMapFactory::createOrGetMMapManager()->GetNavMesh(botPos.GetMapId())
-                && !MMAP::MMapFactory::createOrGetMMapManager()->loadMap(botPos.GetMapId(), cell.GridX(), cell.GridY()))
+            if (cell.GridX() > 0 && cell.GridY() > 0)
             {
-                ai->TellDebug(ai->GetMaster(), "Stuck: In unloaded grid" + std::to_string(grid.x_coord) + "," + std::to_string(grid.y_coord), "debug stuck");
+                MMAP::MMapManager* mmap = MMAP::MMapFactory::createOrGetMMapManager();
+                bool navMeshLoaded = false;
+                {
+                    MMAP::NavMeshReadGuard navMeshGuard = mmap->AcquireNavMeshRead(botPos.GetMapId());
+                    navMeshLoaded = navMeshGuard.GetNavMesh() != nullptr;
+                }
+                if (!navMeshLoaded && !mmap->loadMap(botPos.GetMapId(), cell.GridX(), cell.GridY()))
+                {
+                    ai->TellDebug(ai->GetMaster(), "Stuck: In unloaded grid" + std::to_string(grid.x_coord) + "," + std::to_string(grid.y_coord), "debug stuck");
 
-                return true;
+                    return true;
+                }
             }
 
             uint32 timeSinceLastXp = AI_VALUE2(uint32, "time since last change", "experience");

@@ -557,11 +557,14 @@ bool DebugAction::HandleTransanal(Event& event, Player* requester, const std::st
             sLog.outString("transport %s", transportName.c_str());
 
             MMAP::MMapManager* mmap = MMAP::MMapFactory::createOrGetMMapManager();
-            if (!mmap->GetModelNavMeshQuery(transport->GetDisplayId()))
             {
-                sLog.outString("%d has no ModelNavMeshQuery", transport->GetDisplayId());
+                MMAP::NavMeshReadGuard navMeshGuard = mmap->AcquireModelNavMeshRead(transport->GetDisplayId());
+                if (!navMeshGuard.GetQuery())
+                {
+                    sLog.outString("%d has no ModelNavMeshQuery", transport->GetDisplayId());
 
-                continue;
+                    continue;
+                }
             }
 
             BarGoLink bar(18 * 80 * 80 * 80);
