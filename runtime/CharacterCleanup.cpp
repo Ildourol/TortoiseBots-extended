@@ -95,9 +95,12 @@ void CollectOwnedAuctions(uint32 guidLow, std::vector<OwnedAuction>& out)
     }
 
     for (AuctionHouseObject* house : houses)
+    {
+        AuctionHouseObject::Guard guard(house->GetLock());
         for (auto const& pair : *house->GetAuctions())
             if (pair.second && pair.second->owner == guidLow)
-                out.push_back({ house, pair.second });
+                out.push_back({ house, pair.second, pair.second->Id });
+    }
 }
 
 bool CharacterOwnsAuctions(uint32 guidLow, uint32& count)
@@ -123,7 +126,13 @@ bool SettleCharacterAuctions(uint32 guidLow, uint32& settled, std::string& error
     uint32 refunded = 0;
     for (OwnedAuction const& entry : owned)
     {
-        AuctionEntry* auction = entry.auction;
+        // Lock order: auction house before item map. Resolve by id under the
+        // guard so a listing removed after the collect pass is never dereferenced.
+        AuctionHouseObject::Guard auctionsGuard(entry.house->GetLock());
+        AuctionHouseMgr::ItemGuard itemsGuard(sAuctionMgr.GetItemsLock());
+        AuctionEntry* auction = entry.house->GetAuction(entry.auctionId);
+        if (!auction || auction->owner != guidLow)
+            continue;
 
         if (auction->bidder)
         {

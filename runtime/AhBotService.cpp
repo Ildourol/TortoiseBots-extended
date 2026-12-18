@@ -127,6 +127,10 @@ bool RemoveAuctionFromHouse(AuctionHouseObject* house, AuctionEntry* auction, bo
     if (!house || !auction)
         return false;
 
+    // Lock order: auction house before item map.
+    AuctionHouseObject::Guard auctionsGuard(house->GetLock());
+    AuctionHouseMgr::ItemGuard itemsGuard(sAuctionMgr.GetItemsLock());
+
     if (refundBidder && auction->bidder)
         SendBidderRefund(auction, AUCTION_CANCELLED_TO_BIDDER);
 
@@ -145,20 +149,6 @@ bool RemoveAuctionFromHouse(AuctionHouseObject* house, AuctionEntry* auction, bo
     house->RemoveAuction(auction);
     delete auction;
     return true;
-}
-
-AuctionEntry* FindAuctionInHouses(uint32_t auctionId, AuctionHouseObject*& outHouse)
-{
-    for (AuctionHouseObject* house : CollectDistinctHouses())
-    {
-        if (AuctionEntry* auc = house->GetAuction(auctionId))
-        {
-            outHouse = house;
-            return auc;
-        }
-    }
-    outHouse = nullptr;
-    return nullptr;
 }
 
 void HouseTargets(uint32_t houseId, uint32_t& outMin, uint32_t& outMax)
@@ -281,6 +271,7 @@ void AhBotService::EnqueueLegacyOwner0Cleanup()
     m_pendingLegacyCleanupIds.clear();
     for (AuctionHouseObject* house : CollectDistinctHouses())
     {
+        AuctionHouseObject::Guard guard(house->GetLock());
         for (auto const& pair : *house->GetAuctions())
         {
             if (pair.second && ai::IsLegacySyntheticOwner(pair.second->owner))
@@ -302,6 +293,7 @@ void AhBotService::EnqueueOwnExpiringListings()
 
     for (AuctionHouseObject* house : CollectDistinctHouses())
     {
+        AuctionHouseObject::Guard guard(house->GetLock());
         for (auto const& pair : *house->GetAuctions())
         {
             AuctionEntry* auc = pair.second;
@@ -328,6 +320,7 @@ void AhBotService::RemoveRetiredSellerListings()
     uint32_t removed = 0;
     for (AuctionHouseObject* house : CollectDistinctHouses())
     {
+        AuctionHouseObject::Guard guard(house->GetLock());
         std::vector<AuctionEntry*> doomed;
         for (auto const& pair : *house->GetAuctions())
             if (pair.second && retiredSet.count(pair.second->owner))
@@ -397,23 +390,26 @@ void AhBotService::EnqueueBuyCycle()
         pending.houseId = houseId;
         pending.remaining = candTarget;
 
-        for (auto const& pair : *ahObject->GetAuctions())
         {
-            AuctionEntry* auc = pair.second;
-            if (!auc || auc->expireTime <= now)
-                continue;
-            if (!auc->lockedIpAddress.empty() && auc->depositTime + 300 >= now)
-                continue;
-            if (auc->owner == 0 || sellerAccount.IsSellerGuid(auc->owner) ||
-                (sellerAccId && auc->ownerAccount == sellerAccId))
-                continue;
-            if (auc->bidder && sellerAccount.IsSellerGuid(auc->bidder))
-                continue;
-            if (!bidAgainstPlayers && (auc->bid != 0 || auc->bidder != 0))
-                continue;
-            if (sRandomItemMgr.IsTransmogClone(auc->itemTemplate))
-                continue;
-            pending.candidateIds.push_back(auc->Id);
+            AuctionHouseObject::Guard guard(ahObject->GetLock());
+            for (auto const& pair : *ahObject->GetAuctions())
+            {
+                AuctionEntry* auc = pair.second;
+                if (!auc || auc->expireTime <= now)
+                    continue;
+                if (!auc->lockedIpAddress.empty() && auc->depositTime + 300 >= now)
+                    continue;
+                if (auc->owner == 0 || sellerAccount.IsSellerGuid(auc->owner) ||
+                    (sellerAccId && auc->ownerAccount == sellerAccId))
+                    continue;
+                if (auc->bidder && sellerAccount.IsSellerGuid(auc->bidder))
+                    continue;
+                if (!bidAgainstPlayers && (auc->bid != 0 || auc->bidder != 0))
+                    continue;
+                if (sRandomItemMgr.IsTransmogClone(auc->itemTemplate))
+                    continue;
+                pending.candidateIds.push_back(auc->Id);
+            }
         }
 
         if (!pending.candidateIds.empty())
@@ -432,12 +428,15 @@ bool AhBotService::StepLegacyCleanup()
     uint32_t auctionId = m_pendingLegacyCleanupIds.front();
     m_pendingLegacyCleanupIds.pop_front();
 
-    AuctionHouseObject* house = nullptr;
-    AuctionEntry* auc = FindAuctionInHouses(auctionId, house);
-    if (auc && ai::IsLegacySyntheticOwner(auc->owner))
+    for (AuctionHouseObject* house : CollectDistinctHouses())
     {
-        RemoveAuctionFromHouse(house, auc, true);
-        ++m_totalLegacyCleaned;
+        AuctionHouseObject::Guard guard(house->GetLock());
+        AuctionEntry* auc = house->GetAuction(auctionId);
+        if (!auc)
+            continue;
+        if (ai::IsLegacySyntheticOwner(auc->owner) && RemoveAuctionFromHouse(house, auc, true))
+            ++m_totalLegacyCleaned;
+        break;
     }
 
     if (m_pendingLegacyCleanupIds.empty())
@@ -457,15 +456,21 @@ bool AhBotService::StepExpireRemoval()
     uint32_t auctionId = m_pendingExpireIds.front();
     m_pendingExpireIds.pop_front();
 
-    AuctionHouseObject* house = nullptr;
-    AuctionEntry* auc = FindAuctionInHouses(auctionId, house);
     int64_t now = static_cast<int64_t>(time(nullptr));
-    if (auc && ai::ShouldRemoveOwnAhBotListing(
-            AhBotSellerAccount::Instance().IsSellerGuid(auc->owner),
-            auc->bidder, static_cast<int64_t>(auc->expireTime), now, kEarlyExpireBufferSec))
+    for (AuctionHouseObject* house : CollectDistinctHouses())
     {
-        RemoveAuctionFromHouse(house, auc, false);
-        ++m_totalExpiredClean;
+        AuctionHouseObject::Guard guard(house->GetLock());
+        AuctionEntry* auc = house->GetAuction(auctionId);
+        if (!auc)
+            continue;
+        if (ai::ShouldRemoveOwnAhBotListing(
+                AhBotSellerAccount::Instance().IsSellerGuid(auc->owner),
+                auc->bidder, static_cast<int64_t>(auc->expireTime), now, kEarlyExpireBufferSec))
+        {
+            RemoveAuctionFromHouse(house, auc, false);
+            ++m_totalExpiredClean;
+        }
+        break;
     }
     return true;
 }
@@ -555,8 +560,12 @@ bool AhBotService::StepSellOne()
     auction->SaveToDB();
     CharacterDatabase.CommitTransaction();
 
-    sAuctionMgr.AddAItem(item.release());
-    ahObject->AddAuction(auction.release());
+    {
+        AuctionHouseObject::Guard auctionsGuard(ahObject->GetLock());
+        AuctionHouseMgr::ItemGuard itemsGuard(sAuctionMgr.GetItemsLock());
+        sAuctionMgr.AddAItem(item.release());
+        ahObject->AddAuction(auction.release());
+    }
     ++m_totalListed;
     return true;
 }
@@ -586,6 +595,12 @@ bool AhBotService::StepBuyOne()
     AuctionHouseObject* ahObject = ahEntry ? sAuctionMgr.GetAuctionsMap(ahEntry) : nullptr;
     if (!ahObject)
         return true;
+
+    // Keep both guards for the whole step: the raw AuctionEntry/Item pointers
+    // below are mutated and deleted in place without calling back into a
+    // session handler.
+    AuctionHouseObject::Guard auctionsGuard(ahObject->GetLock());
+    AuctionHouseMgr::ItemGuard itemsGuard(sAuctionMgr.GetItemsLock());
 
     AuctionEntry* auction = ahObject->GetAuction(aucId);
     if (!auction || auction->expireTime <= time(nullptr))
@@ -798,6 +813,7 @@ uint32_t AhBotService::Empty()
 
     for (AuctionHouseObject* house : CollectDistinctHouses())
     {
+        AuctionHouseObject::Guard guard(house->GetLock());
         std::vector<AuctionEntry*> toRemove;
         for (auto const& pair : *house->GetAuctions())
         {

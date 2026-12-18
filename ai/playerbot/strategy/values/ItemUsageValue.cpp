@@ -23,6 +23,7 @@ namespace
 {
 uint32 GetAuctionItemCount(AuctionEntry const& auction)
 {
+    AuctionHouseMgr::ItemGuard itemsGuard(sAuctionMgr.GetItemsLock());
     Item* item = sAuctionMgr.GetAItem(auction.itemGuidLow);
     return item ? item->GetCount() : 0;
 }

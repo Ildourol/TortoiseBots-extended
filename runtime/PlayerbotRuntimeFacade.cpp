@@ -376,6 +376,11 @@ void RandomBotFacade::LoadAuctionPrices()
             continue;
         visited.push_back(auctionHouse);
 
+        // Lock order: auction house before item map. Both guards cover the
+        // map walk and every raw Item* consumed while copying listings.
+        AuctionHouseObject::Guard auctionsGuard(auctionHouse->GetLock());
+        AuctionHouseMgr::ItemGuard itemsGuard(sAuctionMgr.GetItemsLock());
+
         AuctionHouseObject::AuctionEntryMap const* auctions = auctionHouse->GetAuctions();
         if (!auctions)
             continue;

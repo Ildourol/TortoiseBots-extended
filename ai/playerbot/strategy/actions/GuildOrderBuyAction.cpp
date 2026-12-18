@@ -190,6 +190,9 @@ uint32_t LowestListingUnitPrice(AuctionHouseObject* auctionHouse, uint32_t itemI
     uint32_t lowest = 0;
     if (!auctionHouse)
         return 0;
+    // Lock order: auction house before item map.
+    AuctionHouseObject::Guard auctionsGuard(auctionHouse->GetLock());
+    AuctionHouseMgr::ItemGuard itemsGuard(sAuctionMgr.GetItemsLock());
     for (auto const& entry : *auctionHouse->GetAuctions())
     {
         AuctionEntry* auction = entry.second;
@@ -390,6 +393,9 @@ bool GuildOrderBuyAction::Execute(Event& event)
     if (auctionHouse)
     {
         uint32_t failedBid = uint32_t(AI_VALUE2(int, "manual int", "order buy failed bid"));
+        // Lock order: auction house before item map.
+        AuctionHouseObject::Guard auctionsGuard(auctionHouse->GetLock());
+        AuctionHouseMgr::ItemGuard itemsGuard(sAuctionMgr.GetItemsLock());
         for (auto const& auctionEntry : *auctionHouse->GetAuctions())
         {
             AuctionEntry* auction = auctionEntry.second;
@@ -397,7 +403,7 @@ bool GuildOrderBuyAction::Execute(Event& event)
                 auction->buyout > maxAffordable)
                 continue;
             Item* item = sAuctionMgr.GetAItem(auction->itemGuidLow);
-            if (!item || item->GetProto()->ItemId != itemId)
+            if (!item || !item->GetProto() || item->GetProto()->ItemId != itemId)
                 continue;
             uint32_t count = item->GetCount();
             if (!count)
@@ -478,8 +484,14 @@ bool GuildOrderBuyAction::Execute(Event& event)
     WorldPacket packet(CMSG_AUCTION_PLACE_BID, 8 + 4 + 4);
     packet << auctioneer->GetObjectGuid() << best.auctionId << best.buyout;
     TortoiseBots::HandleBotOpcode(bot->GetSession(), &WorldSession::HandleAuctionPlaceBid, packet);
-    bool bought = auctionHouse->GetAuction(best.auctionId) == nullptr &&
-        sAuctionMgr.GetAItem(best.itemGuid) == nullptr;
+    bool bought = false;
+    {
+        // Lock order: auction house before item map.
+        AuctionHouseObject::Guard auctionsGuard(auctionHouse->GetLock());
+        AuctionHouseMgr::ItemGuard itemsGuard(sAuctionMgr.GetItemsLock());
+        bought = auctionHouse->GetAuction(best.auctionId) == nullptr &&
+            sAuctionMgr.GetAItem(best.itemGuid) == nullptr;
+    }
     ahLock.unlock();
 
     ItemPrototype const* proto = sObjectMgr.GetItemPrototype(itemId);

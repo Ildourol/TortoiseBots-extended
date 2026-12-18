@@ -24,6 +24,7 @@ struct OwnedAuction
 {
     AuctionHouseObject* house = nullptr;
     AuctionEntry* auction = nullptr;
+    uint32_t auctionId = 0;
 };
 
 // Every in-memory listing owned by the character, across all auction houses.

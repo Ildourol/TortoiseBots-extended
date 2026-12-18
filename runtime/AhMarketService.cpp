@@ -514,8 +514,12 @@ bool AhMarketService::BuyAuctionCandidate(AuctionEntry* auction, AuctionHouseObj
     if (!proto)
         return false;
 
-    Item* aItem = sAuctionMgr.GetAItem(auction->itemGuidLow);
-    uint32 count = aItem ? aItem->GetCount() : 1;
+    uint32 count = 1;
+    {
+        AuctionHouseMgr::ItemGuard itemsGuard(sAuctionMgr.GetItemsLock());
+        Item* aItem = sAuctionMgr.GetAItem(auction->itemGuidLow);
+        count = aItem ? aItem->GetCount() : 1;
+    }
     if (!count) count = 1;
 
     std::vector<Player*> bots = BotManager::Instance().GetAllBots();
@@ -698,35 +702,43 @@ void AhMarketService::StepBuy()
     }
 
     AuctionHouseObject* ahObject = sAuctionMgr.GetAuctionsMap(ahEntry);
-    if (!ahObject || !ahObject->GetAuctions())
+    if (!ahObject)
     {
         FinishPass();
         return;
     }
 
-    auto const* auctions = ahObject->GetAuctions();
-    if (auctions->empty())
+    AuctionEntry auctionSnapshot;
+    bool found = false;
     {
-        FinishPass();
-        return;
+        AuctionHouseObject::Guard guard(ahObject->GetLock());
+        auto const* auctions = ahObject->GetAuctions();
+        if (!auctions || auctions->empty())
+        {
+            FinishPass();
+            return;
+        }
+
+        auto it = auctions->upper_bound(m_scanCursor);
+        if (it == auctions->end())
+        {
+            FinishPass();
+            return;
+        }
+
+        AuctionEntry* auction = it->second;
+        if (!auction)
+        {
+            m_scanCursor = it->first;
+            return;
+        }
+        m_scanCursor = auction->Id;
+        auctionSnapshot = *auction;
+        found = true;
     }
 
-    auto it = auctions->upper_bound(m_scanCursor);
-    if (it == auctions->end())
-    {
-        FinishPass();
-        return;
-    }
-
-    AuctionEntry* auction = it->second;
-    if (!auction)
-    {
-        m_scanCursor = it->first;
-        return;
-    }
-    m_scanCursor = auction->Id;
-
-    BuyAuctionCandidate(auction, ahObject);
+    if (found)
+        BuyAuctionCandidate(&auctionSnapshot, ahObject);
 }
 
 uint32_t AhMarketService::SellerIntervalMs()

@@ -18,8 +18,21 @@ uint32 AuctionItemCount(AuctionEntry const* auction)
     if (!auction)
         return 0;
 
+    AuctionHouseMgr::ItemGuard itemsGuard(sAuctionMgr.GetItemsLock());
     Item* item = sAuctionMgr.GetAItem(auction->itemGuidLow);
     return item ? item->GetCount() : 0;
+}
+
+bool SnapshotAuction(AuctionHouseObject* auctionHouse, uint32 auctionId, AuctionEntry& out)
+{
+    if (!auctionHouse)
+        return false;
+    AuctionHouseObject::Guard guard(auctionHouse->GetLock());
+    AuctionEntry* auction = auctionHouse->GetAuction(auctionId);
+    if (!auction)
+        return false;
+    out = *auction;
+    return true;
 }
 }
 
@@ -196,10 +209,13 @@ bool AhBidAction::ExecuteCommand(Player* requester, std::string text, Unit* auct
 
     // Copy entries before scanning; live entries are resolved by id when needed.
     std::vector<AuctionEntry> map;
-    for (auto const& entry : *auctionHouse->GetAuctions())
     {
-        if (entry.second)
-            map.push_back(*entry.second);
+        AuctionHouseObject::Guard guard(auctionHouse->GetLock());
+        for (auto const& entry : *auctionHouse->GetAuctions())
+        {
+            if (entry.second)
+                map.push_back(*entry.second);
+        }
     }
 
     if (map.empty())
@@ -240,10 +256,10 @@ bool AhBidAction::ExecuteCommand(Player* requester, std::string text, Unit* auct
             if (std::find_if(auctionPowers.begin(), auctionPowers.end(), [auctionId](std::pair<uint32, uint32> i){return i.first == auctionId;}) != auctionPowers.end())
                 continue;
 
-            auction = auctionHouse->GetAuction(auctionId);
-
-            if (!auction)
+            AuctionEntry auctionSnapshot;
+            if (!SnapshotAuction(auctionHouse, auctionId, auctionSnapshot))
                 continue;
+            auction = &auctionSnapshot;
 
             if (auction->owner == bot->GetGUIDLow() || auction->ownerAccount == bot->GetSession()->GetAccountId())
                 continue;
@@ -307,10 +323,10 @@ bool AhBidAction::ExecuteCommand(Player* requester, std::string text, Unit* auct
 
         for (auto auctionPower : auctionPowers)
         {
-            auction = auctionHouse->GetAuction(auctionPower.first);
-
-            if (!auction)
+            AuctionEntry auctionSnapshot;
+            if (!SnapshotAuction(auctionHouse, auctionPower.first, auctionSnapshot))
                 continue;
+            auction = &auctionSnapshot;
 
             usage = AI_VALUE2(ItemUsage, "item usage", ItemQualifier(auction).GetQualifier());
 
@@ -420,10 +436,10 @@ bool AhBidAction::ExecuteCommand(Player* requester, std::string text, Unit* auct
 
     std::sort(auctionPowers.begin(), auctionPowers.end(), [](std::pair<uint32, uint32> i, std::pair<uint32, uint32> j) {return i > j; });
 
-    auction = auctionHouse->GetAuction(auctionPowers.begin()->first);
-
-    if (!auction)
+    AuctionEntry auctionSnapshot;
+    if (!SnapshotAuction(auctionHouse, auctionPowers.begin()->first, auctionSnapshot))
         return false;
+    auction = &auctionSnapshot;
 
     uint32 cost = std::min(auction->buyout, uint32(std::max(auction->bid, auction->startbid) * frand(1.05f, 1.25f)));
 
@@ -442,10 +458,10 @@ bool AhBidAction::BidItem(Player* requester, AuctionEntry* auction, uint32 price
     if (!auctionHouse)
         return false;
 
-    auction = auctionHouse->GetAuction(auction->Id);
-
-    if (!auction)
+    AuctionEntry auctionSnapshot;
+    if (!SnapshotAuction(auctionHouse, auction->Id, auctionSnapshot))
         return false;
+    auction = &auctionSnapshot;
 
     WorldPacket packet;
     packet << auctioneer->getObjectGuid();
@@ -499,30 +515,33 @@ bool AhCancelAction::ExecuteCommand(Player* requester, std::string text, Unit* a
         targetAuctionId = std::stoul(text);
     }
 
-    std::vector<AuctionEntry*> toCancel;
-    for (auto const& pair : *auctionHouse->GetAuctions())
+    std::vector<AuctionEntry> toCancel;
     {
-        AuctionEntry* entry = pair.second;
-        if (!entry || entry->owner != bot->GetGUIDLow())
-            continue;
-
-        if (targetAuctionId && entry->Id == targetAuctionId)
+        AuctionHouseObject::Guard guard(auctionHouse->GetLock());
+        for (auto const& pair : *auctionHouse->GetAuctions())
         {
-            toCancel.push_back(entry);
-            break;
-        }
+            AuctionEntry* entry = pair.second;
+            if (!entry || entry->owner != bot->GetGUIDLow())
+                continue;
 
-        if (cancelAll)
-        {
-            toCancel.push_back(entry);
-            continue;
-        }
+            if (targetAuctionId && entry->Id == targetAuctionId)
+            {
+                toCancel.push_back(*entry);
+                break;
+            }
 
-        ItemPrototype const* proto = sObjectMgr.GetItemPrototype(entry->itemTemplate);
-        char const* itemName = BotItemNameCStr(proto);
-        if (proto && *itemName && strstri(itemName, text.c_str()))
-        {
-            toCancel.push_back(entry);
+            if (cancelAll)
+            {
+                toCancel.push_back(*entry);
+                continue;
+            }
+
+            ItemPrototype const* proto = sObjectMgr.GetItemPrototype(entry->itemTemplate);
+            char const* itemName = BotItemNameCStr(proto);
+            if (proto && *itemName && strstri(itemName, text.c_str()))
+            {
+                toCancel.push_back(*entry);
+            }
         }
     }
 
@@ -533,9 +552,9 @@ bool AhCancelAction::ExecuteCommand(Player* requester, std::string text, Unit* a
     }
 
     bool anyCancelled = false;
-    for (auto* entry : toCancel)
+    for (auto& entry : toCancel)
     {
-        if (CancelAuctionEntry(requester, entry, auctioneer))
+        if (CancelAuctionEntry(requester, &entry, auctioneer))
             anyCancelled = true;
     }
 
