@@ -21,21 +21,21 @@ relates_to:
 | Field | Observed state |
 | :--- | :--- |
 | Target repository | `Ildourol/TortoiseBots-extended` — `github.com/Ildourol/TortoiseBots-extended` |
-| Branch / HEAD | `vmangos-bots` at `d6a15c5dd9b718b251d44d94c49be883d8ad4ae2` (`d6a15c5dd`), observed 2026-12-17 |
-| Fork range | `origin/main..vmangos-bots`: base `1fa226756` (2026-12-10) → `d6a15c5dd` (2026-12-17) = **34 commits** |
+| Branch / HEAD | `vmangos-bots` at `61e6256ba76f0e9a9355923eb29e34968e00c78c` (`61e6256ba`), observed 2026-12-18 |
+| Fork range | `origin/main..vmangos-bots`: base `1fa226756` (2026-12-10) → `61e6256ba` (2026-12-18) = **42 commits** |
 | Current upstream | `origin/vmangos-bots` = local HEAD (`+0 -0`); `origin/main` = `1fa226756` (original TortoiseBots baseline) |
-| Last history update | 2026-12-17 — revamp backfill |
+| Last history update | 2026-12-18 — AhBot auction map/pointer guards (#497) and Pathfinding MoveMap guards (#373) |
 
 ### Commits by normalized source category
 
 | Source category | Fork commits | Notes |
 | :--- | ---: | :--- |
-| `Local` (Ildourol fork port, VMaNGOS adaptation, config, build, docs, runtime) | 26 | Includes initial VMaNGOS port from base `1fa226756`; `e4cc50a8e` imports 27 donor SHAs from `ileboi` plus local performance work; later local fixes without donor trailers |
+| `Local` (Ildourol fork port, VMaNGOS adaptation, config, build, docs, runtime) | 34 | Includes initial VMaNGOS port from base `1fa226756`; `e4cc50a8e` imports 27 donor SHAs from `ileboi` plus local performance work; later local fixes without donor trailers |
 | `comfycraft` (`comfycraft-source-main`) | 5 | Four fixes/data commits with `Donor:` trailers (`c4b5b1328`, `fe5803d9b`, `6dc3f19b3`, `26026e697`) + attribution docs (`2fbd4e51f`) |
 | `T-imothy` (`tortoise-wow-T-imothy-playerbots`) | 1 | `628c0908f` adapted from `7c3405b4` |
 | `Shyalya` (`twow-playerbots-Shyalya`) | 1 | `bf6a975d1` adapted from `9fa86b4d` |
 | `ileboi` (`vmangos-ileboi-playerbots`) | 1 | `8bee85e0b` adapted from `3df725109` (plus 27 donor SHAs imported inside local commit `e4cc50a8e`) |
-| **Total** | **34** | All commits authored by `Ildourol` in Git; source category is inferred from bodies, `Donor:` trailers, and prior provenance documentation |
+| **Total** | **42** | All commits authored by `Ildourol` in Git; source category is inferred from bodies, `Donor:` trailers, and prior provenance documentation |
 
 ### Donor / reference checkout baseline
 
@@ -50,7 +50,12 @@ relates_to:
 
 ## Timeline (newest first)
 
-### 2026-12-17 ? Backfill tracking criticality
+### 2026-12-18 — AhBot and Pathfinding safety fixes
+
+- **Source:** local `Ildourol` commits `00d99af2b`, `f98fa47da` (#497), `61e6256ba` (#373).
+- **Landed:** AhBot post-buyout/mail UAF and null item-proto guard (`00d99af2b`), direct AuctionHouse map-scan locking guards (`f98fa47da`), and direct MoveMap navmesh/query read guards (`61e6256ba`). Implementation committed; no compile/link/test/runtime verification recorded yet.
+
+### 2026-12-17 — Backfill tracking criticality
 
 - Local documentation update. Backfilled provisional Criticality ratings in PLANS.md and AUDITS.md and documented rating maintenance in AGENTS.md. Verified ratings through the Master Changelog sync.
 
@@ -135,14 +140,22 @@ relates_to:
 | 2026-12-16 | `0610ec79c` | `Local` | Fix vMaNGOS bot movement, spells and account queries |
 | 2026-12-16 | `fe7ffdd6e` | `Local` | Align dashboard armory queries with vMaNGOS schemas |
 | 2026-12-17 | `d6a15c5dd` | Local | docs: consolidate plans, audits, and history masters |
-| 2026-12-17 | ? (this commit) | Local | docs: backfill tracking criticality |
 
+| 2026-12-17 | `f2f393748` | `Local` | docs: update Layout Lock trackers and automatic doc-update rules |
+| 2026-12-17 | `13ab2e970` | `Local` | docs: enforce strict 1:1 commit-by-commit rule in AGENTS.md |
+| 2026-12-17 | `a8814d57f` | `Local` | docs: add Criticality column to plans and audits |
+| 2026-12-17 | `717b8c1d1` | `Local` | docs: document Criticality column schema in AGENTS.md |
+| 2026-12-17 | `ebca2387c` | `Local` | docs: backfill tracking criticality |
+| 2026-12-18 | `00d99af2b` | `Local` | AhBot: fix post-buyout/mail UAFs and null item proto guard (#497) |
+| 2026-12-18 | `f98fa47da` | `Local` | AhBot: guard direct AuctionHouse map scans (#497) |
+| 2026-12-18 | `61e6256ba` | `Local` | Pathfinding: guard direct MoveMap navmesh/query calls (#373) |
 ## Verification summary (observed records only)
 
 - **2026-12-16 movement/responsive fixes:** prior docs record VMaNGOS migration preflight, seven port contract tests passing, integrated VMaNGOS Release x64 build of `mangosd` + `realmd` compiled/linked with static TortoiseBots and 17 other static modules, and CLI smoke checks. No live database or in-game behaviour was exercised; `runtime/GuildOrderSearchPolicy.h:118` missing-return warning existed in that build.
 - **2026-12-16 Stage 2 / pacing:** prior docs record `git diff --check` passed and out-of-tree Release build (`mangosd.exe`, `realmd.exe`) succeeded in `vmangos-test-builds/build-tortoisebots`.
 - **2026-12-16 build isolation / ComfyCraft**: earlier docs record wiring checks for Charge guard and CMake isolation; detailed per-commit build logs are not stored here.
 - **2026-12-17 tracking revamp:** docs-only change; verification limited to OKF/document validation and `git diff --check` (run at completion). No component code built or executed for this change.
+- **2026-12-18 AhBot/pathfinding safety fixes:** implementation committed only; no compile, link, test, or runtime verification recorded for `00d99af2b`, `f98fa47da`, `61e6256ba`.
 
 ## How to update this file
 

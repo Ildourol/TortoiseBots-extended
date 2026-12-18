@@ -20,19 +20,19 @@ relates_to:
 
 ## Current plan
 
-Verify the landed movement fixes in game, then check save reliability and startup pacing on a restored copy at the 1,000-bot load target. Review the three PlayerBots donor follow-ups and resolve the outstanding licensing and release evidence. Recent commits with missing verification records remain queued for checks.
+Verify the landed movement fixes in game, then check save reliability and startup pacing on a restored copy at the 1,000-bot load target. Review the three PlayerBots donor follow-ups and resolve the outstanding licensing and release evidence. Recent commits with missing verification records remain queued for checks. The 2026-12-18 AhBot auction map/pointer guards (#497) and Pathfinding MoveMap navmesh/query guards (#373) are committed but await compile/link, test, and runtime verification.
 
 ## Overview
 
 | Field | Observed state |
 | :--- | :--- |
 | Target repository | `Ildourol/TortoiseBots-extended` |
-| Working checkout | `TortoiseBots-extended` — branch `vmangos-bots` at `d6a15c5dd` (`d6a15c5dd9b718b251d44d94c49be883d8ad4ae2`), 2026-12-17 |
-| Upstream base | `origin/main` at `1fa226756` (original TortoiseBots baseline); fork range `origin/main..vmangos-bots` = 34 commits |
-| Active / partial plans | 4 (3 in progress, 1 open) |
+| Working checkout | `TortoiseBots-extended` — branch `vmangos-bots` at `61e6256ba` (`61e6256ba76f0e9a9355923eb29e34968e00c78c`), 2026-12-18 |
+| Upstream base | `origin/main` at `1fa226756` (original TortoiseBots baseline); fork range `origin/main..vmangos-bots` = 42 commits |
+| Active / partial plans | 5 (3 in progress, 1 needs verification, 1 open) |
 | Open / planned follow-ups | 2 |
 | Completed plans | 10 |
-| Last planning update | 2026-12-17 — tracking revamp |
+| Last planning update | 2026-12-18 — AhBot/Pathfinding tracking update |
 
 ### Source categorization rule
 
@@ -41,7 +41,7 @@ Categorize donor work by the **normalized repository author/owner** from the rem
 | Normalized author | Local checkout aliases | Remote / branch |
 | :--- | :--- | :--- |
 | `tortoisebots` (original) | `TortoiseBots-original-dev`, `TortoiseBots-original-main`; `TortoiseBots-Thorsten42-vmangos` is the Thorsten42 reference fork | `gitlab.com/tortoisebots/TortoiseBots` — `dev` at `1fa226756`, `main` at `36ce7ea46`; Thorsten42 fork `vmangos` at `965c087d2` |
-| `Ildourol` (target) | `TortoiseBots-extended` | `github.com/Ildourol/TortoiseBots-extended` — `vmangos-bots` at `d6a15c5dd` |
+| `Ildourol` (target) | `TortoiseBots-extended` | `github.com/Ildourol/TortoiseBots-extended` — `vmangos-bots` at `61e6256ba` |
 | `comfycraft` | `Turtle wow core\comfycraft-source-main` | `github.com/aloofbit/comfycraft-source` — `main` at `a0889b3` |
 | `ileboi` / `ileboii` | `Turtle wow core\vmangos-ileboi-playerbots` | `github.com/ileboii/core` — `vmangos-ike3-playerbots` at `27fad4e80` |
 | `T-imothy` | `Turtle wow core\tortoise-wow-T-imothy-playerbots` | `github.com/T-imothy/tortoise-wow` — `mantech-turtle` at `0fb4d7c3` |
@@ -52,13 +52,14 @@ Categorize donor work by the **normalized repository author/owner** from the rem
 
 | Plan | Status | Progress | Port / Source | Scope | Linked commits | Next step | Criticality |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | --- |
-| Bot movement fixes & verification | In progress | 70% | T-imothy / Shyalya / ileboi | AI movement: navmesh failure guard, taxi departure selection, same-target chase angle | 628c0908f, bf6a975d1, 8bee85e0b | In-game verification of navmesh guard, taxi departure match, chase angle; source review and VMaNGOS Release x64 link + CLI smoke checks recorded; preserve decision cadence, action priorities, and explicit orders. | High |
-| PlayerBots donor follow-ups | In progress | 25% | T-imothy / ileboi | PlayerBots donor follow-ups after the 2026-12-16 audit | — (no landed commits yet) | Stable approach point for stationary NPCs/objects (b68dddd3), transport stop coordinates check (PlayerbotAI::StopMoving), AI value-cache ownership review (ClearExpiredValues() callers in runtime/PlayerbotRuntimeFacade.cpp:297); compare timing and movement against current build before accepting. | Medium |
+| Bot movement fixes & verification | In progress | 70% | T-imothy / Shyalya / ileboi | AI movement and pathfinding: navmesh failure guard, taxi departure selection, same-target chase angle, direct MoveMap navmesh/query read guards (#373) | 628c0908f, bf6a975d1, 8bee85e0b, 61e6256ba | In-game verification of navmesh guard, taxi departure match, and chase angle; compile/link + runtime verification of the MoveMap guard (`61e6256ba`); source review and VMaNGOS Release x64 link + CLI smoke checks recorded; preserve decision cadence, action priorities, and explicit orders. | High |
+| PlayerBots donor follow-ups | In progress | 0% | T-imothy / ileboi | PlayerBots donor follow-ups after the 2026-12-16 audit | — (no landed commits yet) | Stable approach point for stationary NPCs/objects (b68dddd3), transport stop coordinates check (PlayerbotAI::StopMoving), AI value-cache ownership review (ClearExpiredValues() callers in runtime/PlayerbotRuntimeFacade.cpp:297); compare timing and movement against current build before accepting. | Medium |
 | Database save reliability & startup pacing | In progress | 65% | Local | Database reliability, startup pacing, orphan-item cleanup | dbe067feb, f5e1ac12d, dff6e542f | Restored-copy verification at 1,000-bot load; evaluate transactional storage (MyISAM → InnoDB + deadlock retry). RandomBotUpdateInterval=1000, RandomBotsMaxLoginsPerInterval=10, defaults MinRandomBots=1000 / MaxRandomBots=1200; PlayerbotFactory orphan cleanup serialized and mail/auction guarded (f5e1ac12d); Stage 4 removed. | High |
-| Licensing audit & release gate | Open | 20% | Multiple | Licensing audit and release gate | — | Resolve headerless/unresolved data-only donor grants (mod-playerbots@b6696bdb, Shyalya@05ba90b2, T-imothy@0fb4d7c), complete per-file donor/notice map, reconcile NOTICE.md / README / release artifacts. | Medium |
-| Tracking docs revamp | Done | 100% | Local | Tracking documentation revamp | d6a15c5dd | Replaced old plan/history presentation with continuous PLANS.md, AUDITS.md, and CHANGELOG_HISTORY.md masters; backfilled donor/source categories, 34-commit fork ledger, and 2026-12-17 baseline scan. | Medium |
+| Licensing audit & release gate | Open | 0% | Multiple | Licensing audit and release gate | — | Resolve headerless/unresolved data-only donor grants (mod-playerbots@b6696bdb, Shyalya@05ba90b2, T-imothy@0fb4d7c), complete per-file donor/notice map, reconcile NOTICE.md / README / release artifacts. | Medium |
+| Tracking docs revamp | Done | 100% | Local | Tracking documentation revamp | d6a15c5dd | Replaced old plan/history presentation with continuous PLANS.md, AUDITS.md, and CHANGELOG_HISTORY.md masters; backfilled donor/source categories, 42-commit fork ledger, and 2026-12-17 baseline scan. | Medium |
 | Provenance cleanup & open TODO review | Planned | 0% | Local | Provenance cleanup and open TODOs | — | Resolve or triage 6 open TODO lines in 5 files; align donor-map gaps (jrad7, T-imothy, comfycraft, cmangos, mangoszero missing rows); reconcile multiple mod-playerbots pins and the b6696bdb data-only/code-pin ambiguity; fix duplicate developers-guild-supply manifest node id. | Low |
-| Verification gaps for recent commits | Planned | 0% | Local | Verification ledger for late commits lacking dedicated validation records | dff6e542f, 1670108e1, 0610ec79c, fe7ffdd6e | Record checks when authorized; dedicated verification entries for dff6e542f, 1670108e1, 0610ec79c, fe7ffdd6e were not recorded earlier, and build/tests/runtime were not re-run for the documentation revamp. | Medium |
+| Verification gaps for recent commits | Planned | 0% | Local | Verification ledger for late commits lacking dedicated validation records | dff6e542f, 1670108e1, 0610ec79c, fe7ffdd6e, 00d99af2b, f98fa47da, 61e6256ba | Record checks when authorized; no compile/link/test/runtime records exist for the 2026-12-18 AhBot map/UAF guards (#497) and Pathfinding navmesh/query guards (#373); earlier dff6e542f, 1670108e1, 0610ec79c, fe7ffdd6e also lack dedicated entries. | High |
+| AhBot auction map & pointer safety | Needs verification | 100% | Local | AhBot direct AuctionHouse map locking, post-buyout/mail UAF and null item-proto guards (#497) | 00d99af2b, f98fa47da | Compile/link, targeted tests, and runtime verification of AH buy/cancel/cleanup under bot load; review lock ordering and UAF paths; preserve pricing/orders. | High |
 
 ## Completed plans
 
@@ -76,6 +77,10 @@ Categorize donor work by the **normalized repository author/owner** from the rem
 | Initial Turtle VMaNGOS port | Done | 100% | TortoiseBots | Base TortoiseBots 1fa226756 → VMaNGOS host | c2dcae73a, 399834bc1, 6c8dcba19 | c2dcae73a, 399834bc1, 6c8dcba19; compatibility boundary, SQL column mappings, migration preflight and tests. | Medium |
 
 ## Plan timeline (newest first)
+
+### 2026-12-18 — AhBot and Pathfinding safety fixes
+
+- **Landed:** `00d99af2b` (AhBot post-buyout/mail UAF + null item-proto guard, #497), `f98fa47da` (direct AuctionHouse map-scan locking guards, #497), `61e6256ba` (direct MoveMap navmesh/query read guards, #373). Implementation committed; no compile/link/test/runtime verification recorded.
 
 ### 2026-12-17 — Tracking revamp baseline and source scan
 - **Source:** local documentation work + read-only DeepSeek audits of TortoiseBots-extended, donor checkouts, and core/Twow-Master-Changelog.

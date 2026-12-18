@@ -20,17 +20,17 @@ relates_to:
 
 ## Current audit
 
-The donor review identified three movement fixes that landed and still need in-game verification. ComfyCraft fixes and the baseline provenance scan are recorded. Open findings cover stable approach points, transport stop coordinates, AI value-cache ownership, and donor licensing and release gates.
+The donor review identified three movement fixes that landed and still need in-game verification. ComfyCraft fixes and the baseline provenance scan are recorded. Open findings cover stable approach points, transport stop coordinates, AI value-cache ownership, and donor licensing and release gates. The 2026-12-18 AhBot auction map/pointer guards (#497) and Pathfinding navmesh/query guards (#373) are committed but have no compile/test/runtime verification or dedicated audit record yet.
 
 ## Overview
 
 | Field | Observed state |
 | :--- | :--- |
-| Last audit update | 2026-12-17 |
-| Baseline | `TortoiseBots-extended` `vmangos-bots` at `d6a15c5dd`; fork base `1fa226756`; 34 commits |
-| Registered audits | 4 (`PlayerBots donor audit`–`TortoiseBots baseline provenance scan`) |
+| Last audit update | 2026-12-18 |
+| Baseline | `TortoiseBots-extended` `vmangos-bots` at `61e6256ba`; fork base `1fa226756`; 42 commits |
+| Registered audits | 5 |
 | Landed audit-driven fixes | ComfyCraft four fixes (`c4b5b1328`, `fe5803d9b`, `6dc3f19b3`, `26026e697`); movement fixes from `T-imothy`/`Shyalya`/`ileboi` (`628c0908f`, `bf6a975d1`, `8bee85e0b`) |
-| Open import/verification candidates | Stable approach point (`T-imothy b68dddd3`); stop coordinates aboard moving transport (`ileboi 3df725109`); AI value-cache ownership review; in-game movement verification; licensing release gate |
+| Open import/verification candidates | Stable approach point (`T-imothy b68dddd3`); stop coordinates aboard moving transport (`ileboi 3df725109`); AI value-cache ownership review; in-game movement verification; licensing release gate; compile/test/runtime verification of AhBot map/UAF guards (#497) and Pathfinding navmesh/query guards (#373) |
 | Fast source-scan baseline | 2,191 files scanned across `ai/`, `runtime/`, `host/`, `commands/`, `behavior/`, `conf/`, `data/sql/` — see the TortoiseBots baseline provenance scan |
 
 ### Source categorization
@@ -41,7 +41,7 @@ Audits group findings by the normalized repository author/owner (from remote and
 
 | Category | Local checkout / source | Remote / branch | Observed HEAD / date | Role |
 | :--- | :--- | :--- | :--- | :--- |
-| `Ildourol` (target) | `TortoiseBots-extended` | `github.com/Ildourol/TortoiseBots-extended` — `vmangos-bots` | `d6a15c5dd` — 2026-12-17 | Active target |
+| `Ildourol` (target) | `TortoiseBots-extended` | `github.com/Ildourol/TortoiseBots-extended` — `vmangos-bots` | `61e6256ba` — 2026-12-18 | Active target |
 | `tortoisebots` (original) | `TortoiseBots-original-dev`, `TortoiseBots-original-main` | `gitlab.com/tortoisebots/TortoiseBots` — `dev` / `main` | `1fa226756` / `36ce7ea46` — 2026-12-10, clean | Read-only original baseline |
 | `Thorsten42` | `TortoiseBots-Thorsten42-vmangos` | `github.com/Thorsten42/TortoiseBots` — `vmangos` | `965c087d2` — 2026-12-11, clean | Reference fork |
 | `comfycraft` | `Turtle wow core\comfycraft-source-main` | `github.com/aloofbit/comfycraft-source` — `main` | `a0889b3` — 2026-12-09, clean | Donor, AGPL-3.0 |
@@ -60,7 +60,8 @@ Audits group findings by the normalized repository author/owner (from remote and
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | --- |
 | PlayerBots donor audit (T-imothy, Shyalya, ileboi) | 2026-12-16 | In progress | 60% | T-imothy / Shyalya / ileboi | PlayerBots donor source review (three reviews) | 628c0908f, bf6a975d1, 8bee85e0b | Three movement fixes landed (628c0908f, bf6a975d1, 8bee85e0b); pending proposals remain under PlayerBots donor follow-ups; in-game verification pending. | Medium |
 | ComfyCraft audit fixes | 2026-12-15 | Complete | 100% | comfycraft | ComfyCraft audit fixes | c4b5b1328, fe5803d9b, 6dc3f19b3, 26026e697, 2fbd4e51f | Four fixes landed + attribution doc commit (2fbd4e51f); urgent-heal wand stop verified already covered. | Medium |
-| Donor licensing & release-gate audit | 2026-12-15 (baseline main 0774a3e) | Open | 20% | Multiple | Licensing/compliance audit | — | Unresolved grants and five unchecked release-gate items remain in [licensing audit](developers/licensing-audit.md). | Medium |
+| Donor licensing & release-gate audit | 2026-12-15 (baseline main 0774a3e) | Open | 0% | Multiple | Licensing/compliance audit | — | Unresolved grants and five unchecked release-gate items remain in [licensing audit](developers/licensing-audit.md). | Medium |
+| AhBot auction map & Pathfinding navmesh safety fixes | 2026-12-18 | Needs verification | 100% | Local | AhBot AuctionHouse map locking/UAF guards and MoveMap navmesh/query read guards (#497, #373) | 00d99af2b, f98fa47da, 61e6256ba | Fixes committed; compile/link, tests, runtime and in-game verification pending. | High |
 | TortoiseBots baseline provenance scan | 2026-12-17 | Complete | 100% | Local | Baseline provenance & tracking scan | fe7ffdd6e, d6a15c5dd | Source markers, TODOs, donor gaps, table counts, and checkout drift captured below; no code changed. | Low |
 
 ## ComfyCraft audit fixes
@@ -221,6 +222,10 @@ No `FIXME` or `XXX` markers observed; `HACK` hits are spell/talent identifiers (
 | mod-ah-bot-plus | TortoiseBots | f6858329 | 2026-09-17 | Auction-house bot seller/buyer/pricing/stack logic | Ported | adapted in AhBotService / AhBotItemPool / AhBotPricingPolicy (GPL-2.0-or-later) | Medium |
 
 ## Audit timeline (newest first)
+
+### 2026-12-18 — AhBot and Pathfinding safety fixes
+- Criticality: High
+- Landed `00d99af2b`, `f98fa47da` (#497) and `61e6256ba` (#373); implementation committed, compile/link/tests/runtime and in-game verification pending.
 
 ### 2026-12-17 — Baseline provenance and tracking scan (`Baseline provenance & tracking scan`)
 - Criticality: Low
