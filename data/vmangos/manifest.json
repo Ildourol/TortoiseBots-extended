@@ -1,0 +1,3280 @@
+{
+  "schema_version": 1,
+  "description": "Immutable baseline manifest of module SQL files at the VMaNGOS port baseline. Append-only: changed, removed or renamed entries are rejected; new migrations are added as explicit draft metadata.",
+  "baseline_profile": "data/vmangos/baseline.json",
+  "lock": "immutable",
+  "files": [
+    {
+      "database": "world",
+      "id": "20260824090000",
+      "source_name": "20260824090000_world.sql",
+      "path": "data/sql/world/20260824090000_world.sql",
+      "sha256": "cfe99193752b28dc09b675193630438cdb20f1e7338e7bcb3fb89bc0b85b3b70",
+      "size": 4440,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260824090002",
+      "source_name": "20260824090002_world.sql",
+      "path": "data/sql/world/20260824090002_world.sql",
+      "sha256": "d759d0c2d8e0e3bafca3714e19392c716e9ea7b595a7ba1858c5b91337c8f4a6",
+      "size": 700,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260824090003",
+      "source_name": "20260824090003_world.sql",
+      "path": "data/sql/world/20260824090003_world.sql",
+      "sha256": "e86589262037a7c820f8b724f344bfa14be23f924ae088da6628c2ea6e27f0c0",
+      "size": 198,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260824090004",
+      "source_name": "20260824090004_world.sql",
+      "path": "data/sql/world/20260824090004_world.sql",
+      "sha256": "cbb224c0f172f18ed693bc7c40e89bf71c16180de0446b499569ff1391881c44",
+      "size": 44481,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260913090000",
+      "source_name": "20260913090000_world.sql",
+      "path": "data/sql/world/20260913090000_world.sql",
+      "sha256": "793aeb8569083916cf4c9c2ab24f3d14ced9d71c3a7d2027f4c6fe74f217df65",
+      "size": 540127,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260916090001",
+      "source_name": "20260916090001_world.sql",
+      "path": "data/sql/world/20260916090001_world.sql",
+      "sha256": "994b42e3069ba2fbd70ee58525b51137763c2b1aa6560986a4c7e721f6527dd1",
+      "size": 6550,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260918120000",
+      "source_name": "20260918120000_world.sql",
+      "path": "data/sql/world/20260918120000_world.sql",
+      "sha256": "d008942fd3dbbfae0b02c7a513ba70d983d8b4bc9e2ca3c0db36bacfd098c098",
+      "size": 38567,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260920090000",
+      "source_name": "20260920090000_world.sql",
+      "path": "data/sql/world/20260920090000_world.sql",
+      "sha256": "476761a9ba1d4a88102fcdcf56b2737086b543cba160f82c2abfb37452d13f84",
+      "size": 1439,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260922110000",
+      "source_name": "20260922110000_world.sql",
+      "path": "data/sql/world/20260922110000_world.sql",
+      "sha256": "616940aba779a06224d8a1a33670afe08fc6553184747f9d7ba55cc3fdf7e914",
+      "size": 7580,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260922120000",
+      "source_name": "20260922120000_world.sql",
+      "path": "data/sql/world/20260922120000_world.sql",
+      "sha256": "721bdc430519329ac84bacd4e694a1a1c348ef35a88d95c2dc8cb6d89cdbb101",
+      "size": 882,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260922130000",
+      "source_name": "20260922130000_world.sql",
+      "path": "data/sql/world/20260922130000_world.sql",
+      "sha256": "9726140c024ca6825b3c8f8361e7da10700ca7b7d76084d10024d49ee0885016",
+      "size": 727,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260922140000",
+      "source_name": "20260922140000_world.sql",
+      "path": "data/sql/world/20260922140000_world.sql",
+      "sha256": "fd00a57e43cd351ecf64b452580a9190b0e880f2cec352c5573620e0c60db7c7",
+      "size": 703,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260922150000",
+      "source_name": "20260922150000_world.sql",
+      "path": "data/sql/world/20260922150000_world.sql",
+      "sha256": "0bfbe949ba4a4cda8564be1d511f3567e4fccbf28b5e25bd37e820921712657f",
+      "size": 701,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260922160000",
+      "source_name": "20260922160000_world.sql",
+      "path": "data/sql/world/20260922160000_world.sql",
+      "sha256": "ee6ac837f7c44caaa155fd911666e68e6f3f29bf7ef391c716954ac18ef0a505",
+      "size": 3566,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260923100000",
+      "source_name": "20260923100000_world.sql",
+      "path": "data/sql/world/20260923100000_world.sql",
+      "sha256": "0bc9dbeccab7fbeb1b4bd01871bc3775f4bc2b586dc18f590398891afbc89c82",
+      "size": 21920,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260925100000",
+      "source_name": "20260925100000_world.sql",
+      "path": "data/sql/world/20260925100000_world.sql",
+      "sha256": "388be298810e62b57fcc0609c5abae84ec87064e35f0c4eee192e9b3a374adda",
+      "size": 10427,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260925150000",
+      "source_name": "20260925150000_world.sql",
+      "path": "data/sql/world/20260925150000_world.sql",
+      "sha256": "7b8d82fb3181f34a2882139ece1c90c0f94f79d62d6be2bc60a1ed3401896851",
+      "size": 28292,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20260928100000",
+      "source_name": "20260928100000_world.sql",
+      "path": "data/sql/world/20260928100000_world.sql",
+      "sha256": "9bcc5f955f93d235483624847344704cadf77ff3df8c36ba68ca324ca51ea0f8",
+      "size": 48810,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261005090000",
+      "source_name": "20261005090000_world.sql",
+      "path": "data/sql/world/20261005090000_world.sql",
+      "sha256": "8c234207ed0fb30a0654ae6f7b1f32a4f95b77412fd7d74407386785cd3e5231",
+      "size": 25969,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261005120000",
+      "source_name": "20261005120000_world.sql",
+      "path": "data/sql/world/20261005120000_world.sql",
+      "sha256": "c9f2cf0fd4b0a4490677213dd27d06cbdbb9296eff6e698b97e898f7ece7a424",
+      "size": 2071,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261005140000",
+      "source_name": "20261005140000_world.sql",
+      "path": "data/sql/world/20261005140000_world.sql",
+      "sha256": "1e6d26d02220d5185b03adf08d0dad526c8d20a2d61164b546614b59606d2721",
+      "size": 442,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261011120000",
+      "source_name": "20261011120000_world.sql",
+      "path": "data/sql/world/20261011120000_world.sql",
+      "sha256": "bde8f55fce57985bd350c145a9286ca8a287da90648c2a4ebcfe7367c43cfd6a",
+      "size": 5369,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261012090000",
+      "source_name": "20261012090000_world.sql",
+      "path": "data/sql/world/20261012090000_world.sql",
+      "sha256": "3947f1c057acee520ac3a562d7ae94ac3158b46d97fcd8d707438637f6aa7f44",
+      "size": 798,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261012130000",
+      "source_name": "20261012130000_world.sql",
+      "path": "data/sql/world/20261012130000_world.sql",
+      "sha256": "cb3f846249b528fa1d59864f04974c6e600fb95b8d0850db19c9d595e44e6207",
+      "size": 163586,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261012220000",
+      "source_name": "20261012220000_world.sql",
+      "path": "data/sql/world/20261012220000_world.sql",
+      "sha256": "3896a947a8d4af0ee5c77a844da1f8c896532f1e34f3d7ff9c7b5ff18c8cd8a2",
+      "size": 544,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261013090000",
+      "source_name": "20261013090000_world.sql",
+      "path": "data/sql/world/20261013090000_world.sql",
+      "sha256": "8bf2966f16607f01592517938d567c446f9885c8a3c00015d8a7882f59a556d9",
+      "size": 16292,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261013100000",
+      "source_name": "20261013100000_world.sql",
+      "path": "data/sql/world/20261013100000_world.sql",
+      "sha256": "74125f49086e24c816bb49c998b33d894ca6d171f532443770ee66fe87e2c69a",
+      "size": 4383,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261013120000",
+      "source_name": "20261013120000_world.sql",
+      "path": "data/sql/world/20261013120000_world.sql",
+      "sha256": "a49c2c7a54829abd8c409b7d6e676c5ac6706707529a61f0b6c48a41c9834338",
+      "size": 163647,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261013150000",
+      "source_name": "20261013150000_world.sql",
+      "path": "data/sql/world/20261013150000_world.sql",
+      "sha256": "06efcf3b70f3e212c121a414195ade92a10cd15263c5494c9110d9f7ca22896c",
+      "size": 4654359,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261014120000",
+      "source_name": "20261014120000_world.sql",
+      "path": "data/sql/world/20261014120000_world.sql",
+      "sha256": "85e7b620730e622bc7ac56da853c18bcde4094c4dab1ce8899fa0c769c2aaf4c",
+      "size": 4354,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261014150000",
+      "source_name": "20261014150000_world.sql",
+      "path": "data/sql/world/20261014150000_world.sql",
+      "sha256": "72198a2e84856224bd49289ad2b798ce68fb2c8f5c13623a4925bac0f6f17598",
+      "size": 3174,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261015013000",
+      "source_name": "20261015013000_world.sql",
+      "path": "data/sql/world/20261015013000_world.sql",
+      "sha256": "e1f99e4232c4f99209acf00f2244b3d179cf830048703985e7d47a0912184eec",
+      "size": 10718,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261015200000",
+      "source_name": "20261015200000_world.sql",
+      "path": "data/sql/world/20261015200000_world.sql",
+      "sha256": "07e2ff489d1a2b60825bd7a171b3cecdba12444af6ecab58a5e4b3ae5f915ddb",
+      "size": 1873,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261015200100",
+      "source_name": "20261015200100_world.sql",
+      "path": "data/sql/world/20261015200100_world.sql",
+      "sha256": "486f29d01c44310ac4734f1d7b1b98139e242c4c7a6b9a3275f68844b8b27605",
+      "size": 11097,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261015200200",
+      "source_name": "20261015200200_world.sql",
+      "path": "data/sql/world/20261015200200_world.sql",
+      "sha256": "b3130375d20486c326f146cc3b71da897485ce0032c1a943a7e24d0e5016eca9",
+      "size": 1227,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261016120000",
+      "source_name": "20261016120000_world.sql",
+      "path": "data/sql/world/20261016120000_world.sql",
+      "sha256": "19f2ba135a4817ae522722ab755ed7fef3996160bc829ba6e06c559c840616aa",
+      "size": 23598,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261016193333",
+      "source_name": "20261016193333_world.sql",
+      "path": "data/sql/world/20261016193333_world.sql",
+      "sha256": "f2c64c13c1443caaf1bd609f85a415af1fc8967d413baaafb189cde755886820",
+      "size": 3829,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261016220000",
+      "source_name": "20261016220000_world.sql",
+      "path": "data/sql/world/20261016220000_world.sql",
+      "sha256": "1c474661b36b2b41c6e0ca29d611104ff8af11f01a72a23939ef68ad0a9a070e",
+      "size": 16976,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261017120000",
+      "source_name": "20261017120000_world.sql",
+      "path": "data/sql/world/20261017120000_world.sql",
+      "sha256": "0008d4558c226c882b8d390b8e840fa2ab6edba964509876ab4f3c3898743a8e",
+      "size": 2723,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261017130000",
+      "source_name": "20261017130000_world.sql",
+      "path": "data/sql/world/20261017130000_world.sql",
+      "sha256": "768f9a1079ecf0b82a047537a5a393202426c5172da34e6d85ca77f9e1b08764",
+      "size": 61704,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261017180000",
+      "source_name": "20261017180000_world.sql",
+      "path": "data/sql/world/20261017180000_world.sql",
+      "sha256": "8d6cbfcad75809d3311cea5fb3093dc5ee6b2774f67073fc75fbdb88273ad44b",
+      "size": 16348,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261017200000",
+      "source_name": "20261017200000_world.sql",
+      "path": "data/sql/world/20261017200000_world.sql",
+      "sha256": "bb3c73a2364f6ab259c5fd3764172bc0d19422ecdb4b393823b776b8e22b23e0",
+      "size": 15825,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261017210000",
+      "source_name": "20261017210000_world.sql",
+      "path": "data/sql/world/20261017210000_world.sql",
+      "sha256": "868a8e9ee2050e6f2d0e692e0641f7268bc5ed44fc338eaf83350dee026a51be",
+      "size": 1061,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261017220000",
+      "source_name": "20261017220000_world.sql",
+      "path": "data/sql/world/20261017220000_world.sql",
+      "sha256": "a58402624fb1966159002c440ecbabbc4c457180f9e6545232b4106a8da31c4b",
+      "size": 1967,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261017230000",
+      "source_name": "20261017230000_world.sql",
+      "path": "data/sql/world/20261017230000_world.sql",
+      "sha256": "c2fd5bef2089ce3079c6ce4136165a375702f83dd02c3d34025c03df1ebd148c",
+      "size": 4456,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261018120925",
+      "source_name": "20261018120925_world.sql",
+      "path": "data/sql/world/20261018120925_world.sql",
+      "sha256": "409ee6d7fdf0430fc3e0d3a2c52c24c662bba68f19a4dfcc0f4a2f9ff44f543e",
+      "size": 4119,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261018201557",
+      "source_name": "20261018201557_world.sql",
+      "path": "data/sql/world/20261018201557_world.sql",
+      "sha256": "b5c2742e6567a62c789057e761d04aeaee6bf789f9829671cea520d49173b5ff",
+      "size": 29928,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261018212710",
+      "source_name": "20261018212710_world.sql",
+      "path": "data/sql/world/20261018212710_world.sql",
+      "sha256": "0d4fe2aefe739b826488aaf0274c90490e27a39c4df52c5612a1f3d084f62569",
+      "size": 12870,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261020082925",
+      "source_name": "20261020082925_world.sql",
+      "path": "data/sql/world/20261020082925_world.sql",
+      "sha256": "b6290c14dd65d57a8e36e9f830c896e9166f642c9ab6eb126a908c80f7bc757f",
+      "size": 1027,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261020083400",
+      "source_name": "20261020083400_world.sql",
+      "path": "data/sql/world/20261020083400_world.sql",
+      "sha256": "37ba60302c217c1ba31f793f04a724e851108e06ba28a2bd141c8a9cba67c878",
+      "size": 6528,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261020173406",
+      "source_name": "20261020173406_world.sql",
+      "path": "data/sql/world/20261020173406_world.sql",
+      "sha256": "ed5abaaad041650470f243a63b5ba0bee1135715078a45ee35a41de42e0e728a",
+      "size": 1765,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261020193700",
+      "source_name": "20261020193700_world.sql",
+      "path": "data/sql/world/20261020193700_world.sql",
+      "sha256": "2a51ae6025bf2c4111ffeb5c1cc109ca4df76cda61ab30f89dba72c1bc822b1e",
+      "size": 5804,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261021005900",
+      "source_name": "20261021005900_world.sql",
+      "path": "data/sql/world/20261021005900_world.sql",
+      "sha256": "d7228a9e6ed1efe565e63212a4d7dd23dd10074039447293bc54d13c85d294de",
+      "size": 18918,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261021073330",
+      "source_name": "20261021073330_world.sql",
+      "path": "data/sql/world/20261021073330_world.sql",
+      "sha256": "67d0a5d33d532b357752b470223f0e8cc65e1b10e852753685043f1981c2dc2c",
+      "size": 20974,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261021095914",
+      "source_name": "20261021095914_world.sql",
+      "path": "data/sql/world/20261021095914_world.sql",
+      "sha256": "38cf98197a7c3f48a2936e6402885b02651c1c50fad025267257f1112cb323bf",
+      "size": 22707,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261021114931",
+      "source_name": "20261021114931_world.sql",
+      "path": "data/sql/world/20261021114931_world.sql",
+      "sha256": "d4c702aeacd81df94bb4cf5ec8762f323c747f611ee6b26a9541787a9cc75cb0",
+      "size": 3542,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261021115557",
+      "source_name": "20261021115557_world.sql",
+      "path": "data/sql/world/20261021115557_world.sql",
+      "sha256": "ba630fe8d0ce6dadbf5bf19e70398b914119399ad399357a87d67a69237b7fd1",
+      "size": 24184,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261021174713",
+      "source_name": "20261021174713_world.sql",
+      "path": "data/sql/world/20261021174713_world.sql",
+      "sha256": "ee3dd0cca497ddf5aa5ff160c51dc9a94ce515d9a55ce127a897fb463032fec4",
+      "size": 25852,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261021174715",
+      "source_name": "20261021174715_world.sql",
+      "path": "data/sql/world/20261021174715_world.sql",
+      "sha256": "30ad9778e7b17138dfa52884a2d519912cfd2e6cb847e9a2fd608cc565c36637",
+      "size": 16318,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261021174716",
+      "source_name": "20261021174716_world.sql",
+      "path": "data/sql/world/20261021174716_world.sql",
+      "sha256": "946a9bfb6950b36cbe510eb780a87c14a60289f462c59e8f9135728bdf082215",
+      "size": 27154,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261021174717",
+      "source_name": "20261021174717_world.sql",
+      "path": "data/sql/world/20261021174717_world.sql",
+      "sha256": "f481b488415d2b782d47bd13139e540d2d0ece670ec7a424cfb3b58452c1f8c6",
+      "size": 16791,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022100000",
+      "source_name": "20261022100000_world.sql",
+      "path": "data/sql/world/20261022100000_world.sql",
+      "sha256": "2276cd70f27d41094b6e6330d13ecc8694ae5e9b6ccda543b2decb2952ecfae3",
+      "size": 15453,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022170000",
+      "source_name": "20261022170000_world.sql",
+      "path": "data/sql/world/20261022170000_world.sql",
+      "sha256": "1936db044a0d755a8eeba893dbd009b305f483f039a1103303a06d7d1d4ea040",
+      "size": 15705,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022200000",
+      "source_name": "20261022200000_world.sql",
+      "path": "data/sql/world/20261022200000_world.sql",
+      "sha256": "f3224ae7844d02e63055dc9905dd10cfcab3b06681f56c2864daf5e8e29869ce",
+      "size": 29029,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022210000",
+      "source_name": "20261022210000_world.sql",
+      "path": "data/sql/world/20261022210000_world.sql",
+      "sha256": "f9b6844edd9a0b7991c72978f791c3dc8804e22eb0e4f86fa7aeda6a2ca8295f",
+      "size": 26781,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022210030",
+      "source_name": "20261022210030_world.sql",
+      "path": "data/sql/world/20261022210030_world.sql",
+      "sha256": "8838bccdcf7c52b4ed3d4df938c3a36ae25195ae5e320d417e4f90080df9af75",
+      "size": 49205,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022210100",
+      "source_name": "20261022210100_world.sql",
+      "path": "data/sql/world/20261022210100_world.sql",
+      "sha256": "9eb00236c3e6bbb72099580e954cba79ed9aaa009c9ca31d21ed0b385c2c9521",
+      "size": 15923,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022210200",
+      "source_name": "20261022210200_world.sql",
+      "path": "data/sql/world/20261022210200_world.sql",
+      "sha256": "1108b05ca8f7c6002b23be6e5d493c82a077b4387c9f32c9bf414d7bded14eb3",
+      "size": 28392,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022210300",
+      "source_name": "20261022210300_world.sql",
+      "path": "data/sql/world/20261022210300_world.sql",
+      "sha256": "7bedf326ec2f662fae35ee94727c84f75ce0b4e1fc7c45aeb534269c24aabb84",
+      "size": 72198,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022210400",
+      "source_name": "20261022210400_world.sql",
+      "path": "data/sql/world/20261022210400_world.sql",
+      "sha256": "1a1e37485313442a9bb6f2812bdfaf6a1178d8c8b892aeeb290a10f1b00a9a90",
+      "size": 69632,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022210500",
+      "source_name": "20261022210500_world.sql",
+      "path": "data/sql/world/20261022210500_world.sql",
+      "sha256": "bd9b3d2adcaefc8381f5eeee0c6e4d1ea37981d360f74bb7e597f73f0e16ad9a",
+      "size": 67434,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022210600",
+      "source_name": "20261022210600_world.sql",
+      "path": "data/sql/world/20261022210600_world.sql",
+      "sha256": "5cc84162e9242a37892a94f8500b9e4e0252dfd2e85dd4ae0c123fd3474d2c07",
+      "size": 11205,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022210800",
+      "source_name": "20261022210800_world.sql",
+      "path": "data/sql/world/20261022210800_world.sql",
+      "sha256": "5eb591dfe394e01bfbaea69966a0cb819474891f9d01c971a8c7b6d3fcda7e39",
+      "size": 72877,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022210900",
+      "source_name": "20261022210900_world.sql",
+      "path": "data/sql/world/20261022210900_world.sql",
+      "sha256": "7aee3defad4ef32a55500ecf04b10a29bfb714fddc13329145c0ea6dd1f81775",
+      "size": 21881,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022211000",
+      "source_name": "20261022211000_world.sql",
+      "path": "data/sql/world/20261022211000_world.sql",
+      "sha256": "a3cc9872462a8e8a791ac1a1c93caec477b332c3fd9db1cb045ff9f4f6908b82",
+      "size": 69814,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022211100",
+      "source_name": "20261022211100_world.sql",
+      "path": "data/sql/world/20261022211100_world.sql",
+      "sha256": "bfef3efdb06c7723289a3e557e6d2e67e1adc3c08fa554387905d68bd4c9f262",
+      "size": 71221,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261022211300",
+      "source_name": "20261022211300_world.sql",
+      "path": "data/sql/world/20261022211300_world.sql",
+      "sha256": "b7160afaca4a8536a929a2980eaab258f43a24a1816420a08c8a603a55c6e750",
+      "size": 74410,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023020000",
+      "source_name": "20261023020000_world.sql",
+      "path": "data/sql/world/20261023020000_world.sql",
+      "sha256": "acb846d54fceadb2d0ec00cf58770c7506265a85f809a47d7e61f47cdde4c3fe",
+      "size": 68883,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023030000",
+      "source_name": "20261023030000_world.sql",
+      "path": "data/sql/world/20261023030000_world.sql",
+      "sha256": "fd685b3ae97c2a309c0fa1346239294741f73bd91c31bbf1ea92cb1a1ca762e0",
+      "size": 13416,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023030100",
+      "source_name": "20261023030100_world.sql",
+      "path": "data/sql/world/20261023030100_world.sql",
+      "sha256": "f81153e4b10ada4596460eb9bf04b41d07b07c28c3a636d9e1333278bf337ddf",
+      "size": 12608,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023030200",
+      "source_name": "20261023030200_world.sql",
+      "path": "data/sql/world/20261023030200_world.sql",
+      "sha256": "f2085e839356953f894c9287943effaa2f89615114495d66fdb0e9c5e8be466d",
+      "size": 15946,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023040000",
+      "source_name": "20261023040000_world.sql",
+      "path": "data/sql/world/20261023040000_world.sql",
+      "sha256": "da8c565f244f4ec475d66d1f713761b94a39bcbbe67c12eef4e420c7147cb5bc",
+      "size": 78590,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023050000",
+      "source_name": "20261023050000_world.sql",
+      "path": "data/sql/world/20261023050000_world.sql",
+      "sha256": "145de2f18c7c2f87676474800d913a55917dc944ddfcb348baf39548b2d1bf2e",
+      "size": 70806,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023060000",
+      "source_name": "20261023060000_world.sql",
+      "path": "data/sql/world/20261023060000_world.sql",
+      "sha256": "83ead02b5b61acb6b0d961f6b6eb9d986dcf0f67ec3380ba05ff64e3e96ac0d6",
+      "size": 18078,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023070000",
+      "source_name": "20261023070000_world.sql",
+      "path": "data/sql/world/20261023070000_world.sql",
+      "sha256": "299cf34cf256a980d2ffcf10f6175c0b03bc3e0f217040c63f9632dc736e50be",
+      "size": 67784,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023080000",
+      "source_name": "20261023080000_world.sql",
+      "path": "data/sql/world/20261023080000_world.sql",
+      "sha256": "8b32e4340e598ec074a97e3b89ad95ee3bf67ba2d55678434e25199cda36516e",
+      "size": 70918,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023090000",
+      "source_name": "20261023090000_world.sql",
+      "path": "data/sql/world/20261023090000_world.sql",
+      "sha256": "595817792d1f9f8e23f42b26843200809a0dbb13b24f7be8f3407bf78e41bde2",
+      "size": 10485,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023100000",
+      "source_name": "20261023100000_world.sql",
+      "path": "data/sql/world/20261023100000_world.sql",
+      "sha256": "c4001298fb7e96c0ca4c6c477d1ba02e20cb7f943e63bb3f15f1fb70b1a66a65",
+      "size": 76740,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023110000",
+      "source_name": "20261023110000_world.sql",
+      "path": "data/sql/world/20261023110000_world.sql",
+      "sha256": "1aa3835783f9662ee49ab9ad1006ccd7598c51356d371f575e042e04bdbff257",
+      "size": 68119,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023120000",
+      "source_name": "20261023120000_world.sql",
+      "path": "data/sql/world/20261023120000_world.sql",
+      "sha256": "7b71f11befd4755190c71bf3741ebeac24da9c1834d1893612dbf97f8bcac56d",
+      "size": 75455,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023130000",
+      "source_name": "20261023130000_world.sql",
+      "path": "data/sql/world/20261023130000_world.sql",
+      "sha256": "e9a3e160b47d05dc8dd9bfc2ff7ea5e4b3fb69850dc596700b286d6d10d1d7aa",
+      "size": 47251,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023130100",
+      "source_name": "20261023130100_world.sql",
+      "path": "data/sql/world/20261023130100_world.sql",
+      "sha256": "ae757280cd8026ca4a53ea4a45c3e57106ad504d8bd9d870d56ecae762d9ba50",
+      "size": 65956,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023130200",
+      "source_name": "20261023130200_world.sql",
+      "path": "data/sql/world/20261023130200_world.sql",
+      "sha256": "b0d2f2cd208249725597f0156fcfef643220a39f4fed0b90c72e5c3ff49c87bf",
+      "size": 151654,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023140000",
+      "source_name": "20261023140000_world.sql",
+      "path": "data/sql/world/20261023140000_world.sql",
+      "sha256": "f4dfc95c68e96b70a74bf2c787da1921b4aae24a26940f52b388536ee70eb163",
+      "size": 71694,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023150000",
+      "source_name": "20261023150000_world.sql",
+      "path": "data/sql/world/20261023150000_world.sql",
+      "sha256": "745833dec0383c6285988a042d3463c06c77dd393b19d3b913b445a23d05a163",
+      "size": 128486,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023150100",
+      "source_name": "20261023150100_world.sql",
+      "path": "data/sql/world/20261023150100_world.sql",
+      "sha256": "fc16b566c4e78b791ab3af3f6f19761e33ac21654283af23d4c13d57975945c9",
+      "size": 202297,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023150200",
+      "source_name": "20261023150200_world.sql",
+      "path": "data/sql/world/20261023150200_world.sql",
+      "sha256": "12d5bb78daaf7aa2aaf0a414a12dec269070a504d3215e2467631c314a5cd8ab",
+      "size": 102539,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023160000",
+      "source_name": "20261023160000_world.sql",
+      "path": "data/sql/world/20261023160000_world.sql",
+      "sha256": "94db7e22a540f26048a663fb34e9ba5dd3681ea0a5bbe6b7ff663649c6e6d6a0",
+      "size": 76110,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023170000",
+      "source_name": "20261023170000_world.sql",
+      "path": "data/sql/world/20261023170000_world.sql",
+      "sha256": "036df4fcefd2640219d345cfdf71914c4dbf72412ac90d9271aab9a9b4442b57",
+      "size": 237031,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023170100",
+      "source_name": "20261023170100_world.sql",
+      "path": "data/sql/world/20261023170100_world.sql",
+      "sha256": "3cd3722490427431cc8df364effbe3736ea54924237de3938a4fe85ccfe3b029",
+      "size": 236568,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023180000",
+      "source_name": "20261023180000_world.sql",
+      "path": "data/sql/world/20261023180000_world.sql",
+      "sha256": "575199b57ebe71cc950d9696a40bd76a63633f95b8f64f28bc646bc62649f61d",
+      "size": 37661,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023190000",
+      "source_name": "20261023190000_world.sql",
+      "path": "data/sql/world/20261023190000_world.sql",
+      "sha256": "a6b651d00b0a2861af16cc59fd840f119abef03286eb9f8c7908be220e36a984",
+      "size": 60316,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023200000",
+      "source_name": "20261023200000_world.sql",
+      "path": "data/sql/world/20261023200000_world.sql",
+      "sha256": "4ee43981224e65ef6958e5b61df429258667a18e7f6fb2c176ff0bea628297ae",
+      "size": 38912,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023210000",
+      "source_name": "20261023210000_world.sql",
+      "path": "data/sql/world/20261023210000_world.sql",
+      "sha256": "a1f781ded2719e4ab533c0591f45f8fff70d60549c2091a3c3d4264cc16916a5",
+      "size": 64382,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023220000",
+      "source_name": "20261023220000_world.sql",
+      "path": "data/sql/world/20261023220000_world.sql",
+      "sha256": "d7e8625e17cb414ff21f2a0f59f7ee8fc7b9c54f1f0d828132b769e79017f4c0",
+      "size": 70596,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023230000",
+      "source_name": "20261023230000_world.sql",
+      "path": "data/sql/world/20261023230000_world.sql",
+      "sha256": "aea5402095e8afd9511b6dacc6858ad87edfb2d183c1a7c207b6ec6b7c7c8490",
+      "size": 222504,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023230100",
+      "source_name": "20261023230100_world.sql",
+      "path": "data/sql/world/20261023230100_world.sql",
+      "sha256": "02fe1c0f49666844bee0f501f27e9b18f3406a6d18cddc5f8bde7ecbdc25f735",
+      "size": 78661,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261023230200",
+      "source_name": "20261023230200_world.sql",
+      "path": "data/sql/world/20261023230200_world.sql",
+      "sha256": "51d97581763e3733f975a4b9f8b4c210882f66332b3a74811d543886751f90e1",
+      "size": 212051,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024000000",
+      "source_name": "20261024000000_world.sql",
+      "path": "data/sql/world/20261024000000_world.sql",
+      "sha256": "f75b6bf1194f76949b1e3beb204edff278dd5d10548d62b9d1709174027d876c",
+      "size": 1292,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024010000",
+      "source_name": "20261024010000_world.sql",
+      "path": "data/sql/world/20261024010000_world.sql",
+      "sha256": "7b43b998632b97b1dd6142b2e7851bbb0aad1c5edcdc21e126f74965fdd09a51",
+      "size": 184327,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024010100",
+      "source_name": "20261024010100_world.sql",
+      "path": "data/sql/world/20261024010100_world.sql",
+      "sha256": "ec7b52aab2403234b2b40c0fd980eae02ccc16e0d28f3a0981dbc2f430ae6677",
+      "size": 112174,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024010200",
+      "source_name": "20261024010200_world.sql",
+      "path": "data/sql/world/20261024010200_world.sql",
+      "sha256": "e7e5468b34a42cc5f14bd25b24742f20be89ca115a9d0ceb04574b1c2ffc004c",
+      "size": 17416,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024020000",
+      "source_name": "20261024020000_world.sql",
+      "path": "data/sql/world/20261024020000_world.sql",
+      "sha256": "d9fbde5cc1e81e9ee6ba8a12ccbe5165805e99dba71f668832d5073beffc198c",
+      "size": 54393,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024020100",
+      "source_name": "20261024020100_world.sql",
+      "path": "data/sql/world/20261024020100_world.sql",
+      "sha256": "0a697c7b4d06e6a4bda0881fade92321796912dff1e65e0a0abb2dc1f28afa44",
+      "size": 26597,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024020200",
+      "source_name": "20261024020200_world.sql",
+      "path": "data/sql/world/20261024020200_world.sql",
+      "sha256": "438095847b873110775fe1871b3dea8cf18fd08d81fa3fdfd7e0d21f2f3a2af3",
+      "size": 35238,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024020300",
+      "source_name": "20261024020300_world.sql",
+      "path": "data/sql/world/20261024020300_world.sql",
+      "sha256": "f34dc6ecef54f4bb2f1592ed355d4b145932d941464ba31039976f509ddbc419",
+      "size": 40277,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024020400",
+      "source_name": "20261024020400_world.sql",
+      "path": "data/sql/world/20261024020400_world.sql",
+      "sha256": "78aedf651d0e3422a54b367c65b5bdbfafa69eea76e6fd7fea421e991a9ad940",
+      "size": 22336,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024020500",
+      "source_name": "20261024020500_world.sql",
+      "path": "data/sql/world/20261024020500_world.sql",
+      "sha256": "e215bfae5501d1fda9d8141d1687d529558bf6af74a3a294edce387df44bed0e",
+      "size": 58539,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024020600",
+      "source_name": "20261024020600_world.sql",
+      "path": "data/sql/world/20261024020600_world.sql",
+      "sha256": "1b757e331efce5d90d46753869634ce7a8a94f4643b4034d67bb5c918e30be34",
+      "size": 60572,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024020700",
+      "source_name": "20261024020700_world.sql",
+      "path": "data/sql/world/20261024020700_world.sql",
+      "sha256": "00482335a3569a77bb851659e40a0c89706cba7dbe78411acdf5b05bb2cd30f0",
+      "size": 35776,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024020800",
+      "source_name": "20261024020800_world.sql",
+      "path": "data/sql/world/20261024020800_world.sql",
+      "sha256": "9231bfbd34b982747fe13a824f65fc37b0aa5e59fd76533155771b2fd578f408",
+      "size": 51779,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024020900",
+      "source_name": "20261024020900_world.sql",
+      "path": "data/sql/world/20261024020900_world.sql",
+      "sha256": "072befbff88488ccc9bff56d565dd83e8cf8d5e08ae54e63125cb42736ef7a25",
+      "size": 61163,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024021000",
+      "source_name": "20261024021000_world.sql",
+      "path": "data/sql/world/20261024021000_world.sql",
+      "sha256": "abbc759156baec4fffef2b82708ce72fffece49b767e4df1aee9711543448b53",
+      "size": 83066,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024021100",
+      "source_name": "20261024021100_world.sql",
+      "path": "data/sql/world/20261024021100_world.sql",
+      "sha256": "35ab69054dc9ba48554c7c23032f172c886a7ee6d8a51b17c45e87953325ae62",
+      "size": 32530,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024030000",
+      "source_name": "20261024030000_world.sql",
+      "path": "data/sql/world/20261024030000_world.sql",
+      "sha256": "d947dc85705ab97f402d9daeba07d6f4b57c37400fbc66d3fab3c87481b29574",
+      "size": 236825,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024040000",
+      "source_name": "20261024040000_world.sql",
+      "path": "data/sql/world/20261024040000_world.sql",
+      "sha256": "e5997303e578dafd50af0db8b50ac5ce53eac69e2ddfb1462745683198b6d2ab",
+      "size": 78078,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024050000",
+      "source_name": "20261024050000_world.sql",
+      "path": "data/sql/world/20261024050000_world.sql",
+      "sha256": "bbd2a6c52b5a154df0d363f9565fb61b0591cb6ee4885c624dfd2fb492f7f283",
+      "size": 75017,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024050100",
+      "source_name": "20261024050100_world.sql",
+      "path": "data/sql/world/20261024050100_world.sql",
+      "sha256": "163b74c642823afad62f6512914299168b142485da5c372fb3fd2645b6ac17eb",
+      "size": 39322,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024060000",
+      "source_name": "20261024060000_world.sql",
+      "path": "data/sql/world/20261024060000_world.sql",
+      "sha256": "a002fe322caada2e208232164cf75e85235f26118a39fef7f792cbe2fd173561",
+      "size": 61511,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024060100",
+      "source_name": "20261024060100_world.sql",
+      "path": "data/sql/world/20261024060100_world.sql",
+      "sha256": "82077eb33d704c31989de6c34e33c8e38d28836607ce86ef122947b7f35f5728",
+      "size": 252752,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024060200",
+      "source_name": "20261024060200_world.sql",
+      "path": "data/sql/world/20261024060200_world.sql",
+      "sha256": "9499e467fb3fb07967a334fe4f5e6865c30b6b8d5f2c3814cf83377a955f0272",
+      "size": 206690,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024060300",
+      "source_name": "20261024060300_world.sql",
+      "path": "data/sql/world/20261024060300_world.sql",
+      "sha256": "9b64a7f3b929fe1fe6f18a7f2399c922191ef6297cea717bb2ae4f7b083edb7a",
+      "size": 54808,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024060400",
+      "source_name": "20261024060400_world.sql",
+      "path": "data/sql/world/20261024060400_world.sql",
+      "sha256": "e03e297c2b8be5b0f3427b7fee64f24ed4147a07eddfbe9b08dab653d795abed",
+      "size": 73105,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024060500",
+      "source_name": "20261024060500_world.sql",
+      "path": "data/sql/world/20261024060500_world.sql",
+      "sha256": "7ff1de861dac88fefe3d83ae7b894f192ac68320ef9000636896323a892b86a4",
+      "size": 184765,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024060600",
+      "source_name": "20261024060600_world.sql",
+      "path": "data/sql/world/20261024060600_world.sql",
+      "sha256": "7e642d67adfa844d7be816773681575ccb05e30d9521814e0c800899df411559",
+      "size": 23095,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024060700",
+      "source_name": "20261024060700_world.sql",
+      "path": "data/sql/world/20261024060700_world.sql",
+      "sha256": "ece30428f92134be8a3109b1eb0fb42cc252bdbf78acd8d82f2bf7bd562aa5f4",
+      "size": 25582,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024060800",
+      "source_name": "20261024060800_world.sql",
+      "path": "data/sql/world/20261024060800_world.sql",
+      "sha256": "a166e174a300119bebd679997be75ee703ebd4723c6632a3bf9023d7f5cb014a",
+      "size": 67837,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024140000",
+      "source_name": "20261024140000_world.sql",
+      "path": "data/sql/world/20261024140000_world.sql",
+      "sha256": "69375123fe9992014cf2f5afd369e557fb8d90e3ba1751c529b5be72a73bc40f",
+      "size": 252177,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024150000",
+      "source_name": "20261024150000_world.sql",
+      "path": "data/sql/world/20261024150000_world.sql",
+      "sha256": "52fb3eb7598d43d3eab701f991bb57eccd729011aeb6dade512d856678fabeb8",
+      "size": 60626,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024150100",
+      "source_name": "20261024150100_world.sql",
+      "path": "data/sql/world/20261024150100_world.sql",
+      "sha256": "f352953bf273ba20877c58e808818973b26b563e2c53749e3c0c29f20c2966b4",
+      "size": 78806,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024150200",
+      "source_name": "20261024150200_world.sql",
+      "path": "data/sql/world/20261024150200_world.sql",
+      "sha256": "c68e28eefb788565574cdc180a0ef4c0fde7f6daf77217ee205540872a96508f",
+      "size": 32982,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024150300",
+      "source_name": "20261024150300_world.sql",
+      "path": "data/sql/world/20261024150300_world.sql",
+      "sha256": "ef989a4a05ecd5d78ae0d69dba493696ee478872b2633c0c8f7144ed503a74cc",
+      "size": 70034,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024150400",
+      "source_name": "20261024150400_world.sql",
+      "path": "data/sql/world/20261024150400_world.sql",
+      "sha256": "6600c7ed25d9aa5e47aa32ec069affe040ef53feda69b76d20e77eb2112d4b62",
+      "size": 205296,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024150500",
+      "source_name": "20261024150500_world.sql",
+      "path": "data/sql/world/20261024150500_world.sql",
+      "sha256": "e7b75fb5aee86fccc874dba932c582946df1863fbffea92c9d0a5a8e9fe11866",
+      "size": 55340,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024150600",
+      "source_name": "20261024150600_world.sql",
+      "path": "data/sql/world/20261024150600_world.sql",
+      "sha256": "5664b9179832287e61d785875950b9189409dea7585abbb652503dfd19aec76a",
+      "size": 54903,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024150800",
+      "source_name": "20261024150800_world.sql",
+      "path": "data/sql/world/20261024150800_world.sql",
+      "sha256": "a01458966ce26bc178845ea6cc363baa4f958e6eb7b51cc72568e12c5179b69a",
+      "size": 60929,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024150900",
+      "source_name": "20261024150900_world.sql",
+      "path": "data/sql/world/20261024150900_world.sql",
+      "sha256": "67bcda04f65a047bee005e1dd898622bb2771a0246d7e43cbfb6ceb318641e65",
+      "size": 23516,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024151000",
+      "source_name": "20261024151000_world.sql",
+      "path": "data/sql/world/20261024151000_world.sql",
+      "sha256": "eb8ddda82cfb9339b8a8e90191ed3b4adca152ce220d28b1b3e1756b11d7ace7",
+      "size": 66892,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024151100",
+      "source_name": "20261024151100_world.sql",
+      "path": "data/sql/world/20261024151100_world.sql",
+      "sha256": "fc66814f31bcd0cbfba5d14c57c7808763b959d35d512ecea2ed7b5912595f35",
+      "size": 250712,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024151200",
+      "source_name": "20261024151200_world.sql",
+      "path": "data/sql/world/20261024151200_world.sql",
+      "sha256": "de4f9d6cadac24f9ebb19895ad94aabd59063309cfb1b056a3d80ac2b5b1adaa",
+      "size": 87880,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024151300",
+      "source_name": "20261024151300_world.sql",
+      "path": "data/sql/world/20261024151300_world.sql",
+      "sha256": "755d347a3e72d94c9cd3ad08d5c4eedf0453d132db9d517fe787728f486a0dd4",
+      "size": 54498,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024151400",
+      "source_name": "20261024151400_world.sql",
+      "path": "data/sql/world/20261024151400_world.sql",
+      "sha256": "46c8b3fbaf2db7d4a5b9617d9a7b6cc49c3d4ac5592924aa824fcafffcd44b33",
+      "size": 257200,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024151500",
+      "source_name": "20261024151500_world.sql",
+      "path": "data/sql/world/20261024151500_world.sql",
+      "sha256": "4c226bfdb935377a0eba0eb54a860bfacf51ee2abce71de1c1165943541d8605",
+      "size": 100435,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024151600",
+      "source_name": "20261024151600_world.sql",
+      "path": "data/sql/world/20261024151600_world.sql",
+      "sha256": "2f8152ab74a9f5cc52d32d9c27fe073384ba262d47d918ba8024f12a422f2329",
+      "size": 232966,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024151700",
+      "source_name": "20261024151700_world.sql",
+      "path": "data/sql/world/20261024151700_world.sql",
+      "sha256": "9097fe82a992695521814a2126743dd4b095f961b22faad3afec0e31fba33eb2",
+      "size": 13983,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024151800",
+      "source_name": "20261024151800_world.sql",
+      "path": "data/sql/world/20261024151800_world.sql",
+      "sha256": "bdd488f0321124cbf6db89431415bcefdc4fd9d957cd75e277e04eb83576ccfb",
+      "size": 311814,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024151900",
+      "source_name": "20261024151900_world.sql",
+      "path": "data/sql/world/20261024151900_world.sql",
+      "sha256": "719d39b93f05f4caf9d4c3e419c9b9e3869bec510298a0b93f3fa3f0bc5e6d41",
+      "size": 258899,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024152100",
+      "source_name": "20261024152100_world.sql",
+      "path": "data/sql/world/20261024152100_world.sql",
+      "sha256": "e18aea184231b35e633eb85067cbc5795162cbbb0a046e994a9eab44435dc9a4",
+      "size": 59573,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024152200",
+      "source_name": "20261024152200_world.sql",
+      "path": "data/sql/world/20261024152200_world.sql",
+      "sha256": "9aa3acbe131e76dae6089499c5c8a9ca5501c5837a837aa0a7652bb06f82dd9a",
+      "size": 51555,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024152300",
+      "source_name": "20261024152300_world.sql",
+      "path": "data/sql/world/20261024152300_world.sql",
+      "sha256": "ec34108a4ed9d060affa4d4a6cffe572ce872367104eb3a0917ff17bdfdd8744",
+      "size": 32922,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024152400",
+      "source_name": "20261024152400_world.sql",
+      "path": "data/sql/world/20261024152400_world.sql",
+      "sha256": "998bc6cd71b0393d42dbf1b7c2d78f245a9246ac3818c6fa97cbec218fc8d945",
+      "size": 304359,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024152500",
+      "source_name": "20261024152500_world.sql",
+      "path": "data/sql/world/20261024152500_world.sql",
+      "sha256": "176685ca0b9b9a155c687f469968c7542947a5ad78625f650daeb37e0f72ef47",
+      "size": 122321,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024152600",
+      "source_name": "20261024152600_world.sql",
+      "path": "data/sql/world/20261024152600_world.sql",
+      "sha256": "9845f29230fdd877430e3c64284afdfee2d5cb8435c05a1abd9b872a99d814c6",
+      "size": 54427,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024152700",
+      "source_name": "20261024152700_world.sql",
+      "path": "data/sql/world/20261024152700_world.sql",
+      "sha256": "92ff3e62a310e5099009638ef2e53a5aa1615fef7b10b392193627ff23eea5c5",
+      "size": 61107,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024152800",
+      "source_name": "20261024152800_world.sql",
+      "path": "data/sql/world/20261024152800_world.sql",
+      "sha256": "26788ee2f3741355df593592111ed26ec0d6841e3706572768dbfdd022d00511",
+      "size": 54909,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024152900",
+      "source_name": "20261024152900_world.sql",
+      "path": "data/sql/world/20261024152900_world.sql",
+      "sha256": "96c2d80592ba9ab9c38193dde0fd201c8ec2117ee01f3d17a04503e349afe94c",
+      "size": 68469,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024153000",
+      "source_name": "20261024153000_world.sql",
+      "path": "data/sql/world/20261024153000_world.sql",
+      "sha256": "91314ce0d0b024f89fa4c5072312d7a209c717f8c986ed53b0b858284cf37656",
+      "size": 62821,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024153100",
+      "source_name": "20261024153100_world.sql",
+      "path": "data/sql/world/20261024153100_world.sql",
+      "sha256": "2c47a7f97b6552e75d042673df42d3fc46e8b0f105e10ed16cc80fa4843c9529",
+      "size": 60518,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024153200",
+      "source_name": "20261024153200_world.sql",
+      "path": "data/sql/world/20261024153200_world.sql",
+      "sha256": "50c17e97ff47b045ad63d700b6153426a7452495b95d9cd5f49e48dd488073e5",
+      "size": 302341,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024153300",
+      "source_name": "20261024153300_world.sql",
+      "path": "data/sql/world/20261024153300_world.sql",
+      "sha256": "39d39056eebdf5dff7e2465d6d323a500475e94be57bd9fba3eb1814f6144bdc",
+      "size": 39787,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024153400",
+      "source_name": "20261024153400_world.sql",
+      "path": "data/sql/world/20261024153400_world.sql",
+      "sha256": "530eeb5e13b46dcb5ca1e7dd9a1be9ed8c7fc7580e4dd71107401daf65f6173b",
+      "size": 57379,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024153500",
+      "source_name": "20261024153500_world.sql",
+      "path": "data/sql/world/20261024153500_world.sql",
+      "sha256": "c798b4a0573a57251784007f2cd5e67560c6bc88dfb6380b1398cc28d2e320da",
+      "size": 129135,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024153600",
+      "source_name": "20261024153600_world.sql",
+      "path": "data/sql/world/20261024153600_world.sql",
+      "sha256": "89161d6959e283bffa1d6f4d3285e3112c4c2578f1574bac32440040d9dd3298",
+      "size": 69544,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024153700",
+      "source_name": "20261024153700_world.sql",
+      "path": "data/sql/world/20261024153700_world.sql",
+      "sha256": "fdc518ac57607ddc457223a5a7f491f9b4c6b85621df547098e0f5d1ac80270b",
+      "size": 58686,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024153800",
+      "source_name": "20261024153800_world.sql",
+      "path": "data/sql/world/20261024153800_world.sql",
+      "sha256": "b9494bcc298723b5289051e4ce1dcf1e4f2fb7c256b4c015db9aa340345b478e",
+      "size": 63116,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024153900",
+      "source_name": "20261024153900_world.sql",
+      "path": "data/sql/world/20261024153900_world.sql",
+      "sha256": "bcf6a74d362f7c25fe60ca31ee57c822fc8762ec0756f30572ac26762b9e17dd",
+      "size": 1126,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024154000",
+      "source_name": "20261024154000_world.sql",
+      "path": "data/sql/world/20261024154000_world.sql",
+      "sha256": "e7375c018c2cc496fac1c81a4562a143c62dca8b0aa9666bbbc604f10ff845c1",
+      "size": 39599,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024154100",
+      "source_name": "20261024154100_world.sql",
+      "path": "data/sql/world/20261024154100_world.sql",
+      "sha256": "b762502d8ba1a4c234e83d7ca50c452b94df99cb8f69cb502ccbc916f5a34ba2",
+      "size": 306239,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024154200",
+      "source_name": "20261024154200_world.sql",
+      "path": "data/sql/world/20261024154200_world.sql",
+      "sha256": "364e65c7aa2ddc1e209807c2610504f081890179689d0df843142217ff7d8ddb",
+      "size": 84033,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024154300",
+      "source_name": "20261024154300_world.sql",
+      "path": "data/sql/world/20261024154300_world.sql",
+      "sha256": "649f3ab7e31e7d57c151ce200815a3ad91011315594114fedfc4be6f02660bc6",
+      "size": 89303,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024154400",
+      "source_name": "20261024154400_world.sql",
+      "path": "data/sql/world/20261024154400_world.sql",
+      "sha256": "2a45f083f468cd2d6f9c084bc2a087f4908e1d5c5e42fb9430614b515c621d41",
+      "size": 97835,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024154500",
+      "source_name": "20261024154500_world.sql",
+      "path": "data/sql/world/20261024154500_world.sql",
+      "sha256": "09c721ed6c68b5e573431d55791c47ed9253327e75ecb79aec30c039bfd7d555",
+      "size": 57733,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024154600",
+      "source_name": "20261024154600_world.sql",
+      "path": "data/sql/world/20261024154600_world.sql",
+      "sha256": "92cef7b392076fd8c170e21c85fe4241fc592cd797a45d78b509243f40a1fe35",
+      "size": 128266,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024154700",
+      "source_name": "20261024154700_world.sql",
+      "path": "data/sql/world/20261024154700_world.sql",
+      "sha256": "7ab8712b49e32c0e6e608572ece54518877f36caf10b79e6120d5a7377d53523",
+      "size": 68448,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261024154800",
+      "source_name": "20261024154800_world.sql",
+      "path": "data/sql/world/20261024154800_world.sql",
+      "sha256": "35ac7ac760b0aefc8ad3a9bf89dbc15b603cbc2c0f18b0024c5beb535caa2801",
+      "size": 58663,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025000100",
+      "source_name": "20261025000100_world.sql",
+      "path": "data/sql/world/20261025000100_world.sql",
+      "sha256": "045681e09a7b1868a2ca9dba560dabfb053d6bca10bbee35235149284a8e4d86",
+      "size": 89257,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025000200",
+      "source_name": "20261025000200_world.sql",
+      "path": "data/sql/world/20261025000200_world.sql",
+      "sha256": "1580fc9e6c0f0922f0600c0abc276283c9e4c10d7b3f549632b9db96579877c1",
+      "size": 75470,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025000300",
+      "source_name": "20261025000300_world.sql",
+      "path": "data/sql/world/20261025000300_world.sql",
+      "sha256": "feaf008d39b57cbb8299b62a9082d2c3906c37af241bb30bc8e62fd2093db8f7",
+      "size": 247138,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025000400",
+      "source_name": "20261025000400_world.sql",
+      "path": "data/sql/world/20261025000400_world.sql",
+      "sha256": "52b735f54b027da26b05984677d6c11066b9b49f58e2b8509b383e6d6b4ee301",
+      "size": 253533,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025000500",
+      "source_name": "20261025000500_world.sql",
+      "path": "data/sql/world/20261025000500_world.sql",
+      "sha256": "864de84a1f1c4d87b949bca79242cbc48449839f435ba952f7273767f50e6fe7",
+      "size": 129632,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025000600",
+      "source_name": "20261025000600_world.sql",
+      "path": "data/sql/world/20261025000600_world.sql",
+      "sha256": "869105e8c1f472a9d318f908c920bcacf6d65cee0375bfb9b8f80b3056fa2222",
+      "size": 52909,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025000700",
+      "source_name": "20261025000700_world.sql",
+      "path": "data/sql/world/20261025000700_world.sql",
+      "sha256": "98389b0157060aa2b5780210ac3411eb8b29a8575faa44cefc0ea4a66802940e",
+      "size": 89012,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025000800",
+      "source_name": "20261025000800_world.sql",
+      "path": "data/sql/world/20261025000800_world.sql",
+      "sha256": "c0bdf5db3a7566d968e0d1547d967229c409e14958eb45d4e11c2ec3dc671248",
+      "size": 72964,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025000900",
+      "source_name": "20261025000900_world.sql",
+      "path": "data/sql/world/20261025000900_world.sql",
+      "sha256": "500b661592323ac921d12e43ea3d1f2e192648cc166e3badd166777452847df4",
+      "size": 92802,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025001000",
+      "source_name": "20261025001000_world.sql",
+      "path": "data/sql/world/20261025001000_world.sql",
+      "sha256": "bd2f7d827e767487ff19b6281643bdff964685a03258320dfc10ab790761c891",
+      "size": 88690,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025001100",
+      "source_name": "20261025001100_world.sql",
+      "path": "data/sql/world/20261025001100_world.sql",
+      "sha256": "8549e066141f0fd71d8f204b5d8a70dd2f9dd604d97185469250710b320adfc5",
+      "size": 35939,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025001200",
+      "source_name": "20261025001200_world.sql",
+      "path": "data/sql/world/20261025001200_world.sql",
+      "sha256": "224767e27a8c81645293954b17ebc7ba51c244c96191f4892a271c9a319fd368",
+      "size": 72574,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025001300",
+      "source_name": "20261025001300_world.sql",
+      "path": "data/sql/world/20261025001300_world.sql",
+      "sha256": "74934c8adc48796a827f7950880e5afe4d69c9bb5855d89663a7a8d6dfd655eb",
+      "size": 96960,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025001400",
+      "source_name": "20261025001400_world.sql",
+      "path": "data/sql/world/20261025001400_world.sql",
+      "sha256": "935b408edf7c20bdd7aefd9f859a8540ff1acd60fcbec43db11b58dea73a1b4a",
+      "size": 34530,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025001500",
+      "source_name": "20261025001500_world.sql",
+      "path": "data/sql/world/20261025001500_world.sql",
+      "sha256": "5897270cd008489cb652ac22358a7aad1144e160361c3db2925f85386e4636e2",
+      "size": 35462,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025001600",
+      "source_name": "20261025001600_world.sql",
+      "path": "data/sql/world/20261025001600_world.sql",
+      "sha256": "35baff0fca9dddd72045f5125d075bc99578c8be7204a5a8a34c33310e20aa04",
+      "size": 89420,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025001700",
+      "source_name": "20261025001700_world.sql",
+      "path": "data/sql/world/20261025001700_world.sql",
+      "sha256": "490984da425eadb6565b75e86980ffbdaf1ac1b14c736913e1f3e5ab2172df54",
+      "size": 98325,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025001800",
+      "source_name": "20261025001800_world.sql",
+      "path": "data/sql/world/20261025001800_world.sql",
+      "sha256": "4de2033c336dbbf2fd55c8ef6d74b9998cede01bee8bb9085b7f4897dc22c715",
+      "size": 89651,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025001900",
+      "source_name": "20261025001900_world.sql",
+      "path": "data/sql/world/20261025001900_world.sql",
+      "sha256": "5b4387c7e2bd7cf9b46421ef6eab55d29db6228b505370ece0da6c3319f1f6cf",
+      "size": 89636,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025002000",
+      "source_name": "20261025002000_world.sql",
+      "path": "data/sql/world/20261025002000_world.sql",
+      "sha256": "e7ddb34600e080fefb9aacc8fb5cff13f455d5b4bdf4a8329ec88634e9a8bbc5",
+      "size": 90508,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025002100",
+      "source_name": "20261025002100_world.sql",
+      "path": "data/sql/world/20261025002100_world.sql",
+      "sha256": "c9be26b66748f2a0d0815a4b7f91a8f439a7e5961a1e6ca8c099f490a2ba0954",
+      "size": 95253,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025002200",
+      "source_name": "20261025002200_world.sql",
+      "path": "data/sql/world/20261025002200_world.sql",
+      "sha256": "678e17352bb60b5ad818337b190c7647c84f3597fa87f13f6c9092b40351ad4f",
+      "size": 131208,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025002300",
+      "source_name": "20261025002300_world.sql",
+      "path": "data/sql/world/20261025002300_world.sql",
+      "sha256": "326fd111f220cae3f4bec8e9965d1e7e8861b6e870075f8a6dc23ae82d01ec49",
+      "size": 4861,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025002400",
+      "source_name": "20261025002400_world.sql",
+      "path": "data/sql/world/20261025002400_world.sql",
+      "sha256": "c03fbaca07d90aca1acb329eabb395d2b0e44cbe706430f7479351608aacebe2",
+      "size": 65398,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025002500",
+      "source_name": "20261025002500_world.sql",
+      "path": "data/sql/world/20261025002500_world.sql",
+      "sha256": "1975d3e574a7bb618b197e405a1f54de7b14100f0d198864ab30fd87eb0297b0",
+      "size": 90491,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025002600",
+      "source_name": "20261025002600_world.sql",
+      "path": "data/sql/world/20261025002600_world.sql",
+      "sha256": "2136e3a554c40bb7325005b22c02dddffbaa3533e7c1ca678dd03f215b353bee",
+      "size": 29627,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025002700",
+      "source_name": "20261025002700_world.sql",
+      "path": "data/sql/world/20261025002700_world.sql",
+      "sha256": "60c3e5825754e0cb1b6ef58066454aa52e179f6e3171af339d8b817c2a22d22d",
+      "size": 39633,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025002800",
+      "source_name": "20261025002800_world.sql",
+      "path": "data/sql/world/20261025002800_world.sql",
+      "sha256": "7ab7c482441c2461e15bf5db5b03181ea523b0dda8bb8faf1fe34ce15d10ec35",
+      "size": 33012,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025002900",
+      "source_name": "20261025002900_world.sql",
+      "path": "data/sql/world/20261025002900_world.sql",
+      "sha256": "c9ec534b5fe3cbf46037938944ba8fd6326579c0b58d9795235d9fef9895677a",
+      "size": 32101,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025003000",
+      "source_name": "20261025003000_world.sql",
+      "path": "data/sql/world/20261025003000_world.sql",
+      "sha256": "2d759a24a8b0b201b79e4cd7d03b0f4878a6531e5aa5d4d4ac15b4e7b719379a",
+      "size": 65757,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025003100",
+      "source_name": "20261025003100_world.sql",
+      "path": "data/sql/world/20261025003100_world.sql",
+      "sha256": "8b2b918b0007d742f838cb2129f1d71bf792747f58ee5c9dbe36ce3a75b8121d",
+      "size": 90367,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261025003200",
+      "source_name": "20261025003200_world.sql",
+      "path": "data/sql/world/20261025003200_world.sql",
+      "sha256": "fc2260221fc88ac6871160ba995790763519621e00678b6f24ae75056c361246",
+      "size": 33075,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261026120000",
+      "source_name": "20261026120000_world.sql",
+      "path": "data/sql/world/20261026120000_world.sql",
+      "sha256": "057059081e5fff6e17a6213acf704491af6a9d8e079e417f28054f3ebdca1993",
+      "size": 2146,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261026130000",
+      "source_name": "20261026130000_world.sql",
+      "path": "data/sql/world/20261026130000_world.sql",
+      "sha256": "4f7b097947ef5dbbd72743652ceb580afaeea3ff891ae3252bbed4bc3e521d7e",
+      "size": 5654,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261027120000",
+      "source_name": "20261027120000_world.sql",
+      "path": "data/sql/world/20261027120000_world.sql",
+      "sha256": "7ae5bb4d4a521d5ac76cca71d023509066dc2b7a28e7c90c6df6fd5a3de9026a",
+      "size": 2574,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261028100000",
+      "source_name": "20261028100000_world.sql",
+      "path": "data/sql/world/20261028100000_world.sql",
+      "sha256": "4a6f025d7be1857fd31bc478c290bbdfa365dc588cc71fec237cca804f68138a",
+      "size": 36168,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261028110000",
+      "source_name": "20261028110000_world.sql",
+      "path": "data/sql/world/20261028110000_world.sql",
+      "sha256": "0c347bed188b065f389ada303c0c27a6f20a822655df6db94f734e2d8884c883",
+      "size": 114311,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261028120000",
+      "source_name": "20261028120000_world.sql",
+      "path": "data/sql/world/20261028120000_world.sql",
+      "sha256": "8ce9e88ec76483b7a989ac405b77756f0fbff96b078a9b3b8bee7a5f4d9813c2",
+      "size": 76675,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261028130000",
+      "source_name": "20261028130000_world.sql",
+      "path": "data/sql/world/20261028130000_world.sql",
+      "sha256": "46caa25d392d019c3346c8fc782ee10a77e7a966f6a92239d145ea208c5d827d",
+      "size": 84338,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261028150000",
+      "source_name": "20261028150000_world.sql",
+      "path": "data/sql/world/20261028150000_world.sql",
+      "sha256": "ab41824a9188a8047a75fc59696779dc0a4ef833124ac6d9b71484e0dd46d54b",
+      "size": 76768,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261028160000",
+      "source_name": "20261028160000_world.sql",
+      "path": "data/sql/world/20261028160000_world.sql",
+      "sha256": "91ce1fae4bb60112a96e876da0e14db40d09f4e3de692c041d07a31ea6c449e4",
+      "size": 22597,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261028170000",
+      "source_name": "20261028170000_world.sql",
+      "path": "data/sql/world/20261028170000_world.sql",
+      "sha256": "d38bc6c5bd9fd9177265a5384336b45c3e82f9a32c53e93e7cd032b5f80e98b3",
+      "size": 12325,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261028180000",
+      "source_name": "20261028180000_world.sql",
+      "path": "data/sql/world/20261028180000_world.sql",
+      "sha256": "2b2794dd752f13b120218f6a555cac3ac85da17098b4b966205f9a80d34a6952",
+      "size": 39550,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261028190000",
+      "source_name": "20261028190000_world.sql",
+      "path": "data/sql/world/20261028190000_world.sql",
+      "sha256": "7bf108bb7955100fb8657d4e00b739651bf38be31ac5308f4fce3a02a458a920",
+      "size": 106625,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261028200000",
+      "source_name": "20261028200000_world.sql",
+      "path": "data/sql/world/20261028200000_world.sql",
+      "sha256": "58792d8c64cc3fd2394499da0cb6922f145af1be2a8082d1959f314d7da5932e",
+      "size": 100976,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261028210000",
+      "source_name": "20261028210000_world.sql",
+      "path": "data/sql/world/20261028210000_world.sql",
+      "sha256": "6741a321e474a4817650397c9116b06540611397535d983b4fe40294168126ba",
+      "size": 29988,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261028220000",
+      "source_name": "20261028220000_world.sql",
+      "path": "data/sql/world/20261028220000_world.sql",
+      "sha256": "05fa78f8f024fbb693d7476dd8a754b0de2197a78f71730be7c5b51d8220b00d",
+      "size": 38640,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261029120000",
+      "source_name": "20261029120000_world.sql",
+      "path": "data/sql/world/20261029120000_world.sql",
+      "sha256": "cb3da0fd9c6c5ebeff935ddeb734507cee87fbf99cee3a5ef0cfd305338e76be",
+      "size": 37790,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261029150000",
+      "source_name": "20261029150000_world.sql",
+      "path": "data/sql/world/20261029150000_world.sql",
+      "sha256": "5c1c5caca84737eb0a6ab84fe2956152d997b90cb944f4df9edb2b4303c699a9",
+      "size": 687,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261030160000",
+      "source_name": "20261030160000_world.sql",
+      "path": "data/sql/world/20261030160000_world.sql",
+      "sha256": "2cf7b15f3fbde8453b491fe599d05edf8bb4f470d90c4dfbf26ba79ca13bf681",
+      "size": 2233,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261030200000",
+      "source_name": "20261030200000_world.sql",
+      "path": "data/sql/world/20261030200000_world.sql",
+      "sha256": "e347958fd633f602e088220913d759192c1c0124d95d6a3d61376833fee8123d",
+      "size": 93754,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261031010000",
+      "source_name": "20261031010000_world.sql",
+      "path": "data/sql/world/20261031010000_world.sql",
+      "sha256": "a10fd1777dee3c01273f323c430f38ed943fda7db9030db39de3b0b329196175",
+      "size": 95000,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261031030000",
+      "source_name": "20261031030000_world.sql",
+      "path": "data/sql/world/20261031030000_world.sql",
+      "sha256": "1d158cb17c68188191d729177abcdf7c82fda4659446ce6580f1d3bd60e910c8",
+      "size": 111174,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261101010000",
+      "source_name": "20261101010000_world.sql",
+      "path": "data/sql/world/20261101010000_world.sql",
+      "sha256": "3f8df0d1c73e98ad7ed4b5ae1f7592caad4e4a9998f096352517eac9ee8ff182",
+      "size": 110687,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261101020000",
+      "source_name": "20261101020000_world.sql",
+      "path": "data/sql/world/20261101020000_world.sql",
+      "sha256": "331756a6697bd90c16692d9930bba65d7588b00886c4138acb166dbca91c4121",
+      "size": 2377,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261101030000",
+      "source_name": "20261101030000_world.sql",
+      "path": "data/sql/world/20261101030000_world.sql",
+      "sha256": "60bf300c4298f9824acf3bce03101c902928dd84122c1df41bfc1a18141e4bc9",
+      "size": 110572,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261101040000",
+      "source_name": "20261101040000_world.sql",
+      "path": "data/sql/world/20261101040000_world.sql",
+      "sha256": "b9a80f5f2fe740fce7a080bee86168280a18c98080e32198032ad2d29d4e57da",
+      "size": 2729,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261101050000",
+      "source_name": "20261101050000_world.sql",
+      "path": "data/sql/world/20261101050000_world.sql",
+      "sha256": "f05cdd3670a9c21f2cba7c765efe4574510917c0a8a856d16ec6690db4729788",
+      "size": 2771,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261101060000",
+      "source_name": "20261101060000_world.sql",
+      "path": "data/sql/world/20261101060000_world.sql",
+      "sha256": "9f69fdbab611c5e23556b2f9e8d31db6c69adef466166016d7563809ccc521f9",
+      "size": 110375,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261101070000",
+      "source_name": "20261101070000_world.sql",
+      "path": "data/sql/world/20261101070000_world.sql",
+      "sha256": "9dfd90d0d4f93694e17bb3a2f3d86ff91e49d3204ab68ea5b2b1910e6324dd14",
+      "size": 3141,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261101075500",
+      "source_name": "20261101075500_world.sql",
+      "path": "data/sql/world/20261101075500_world.sql",
+      "sha256": "0d2196c4ed794fe89692a5c3d22b6286b8888fbbc495faa7403711fd2e4c7c20",
+      "size": 3702,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261101080000",
+      "source_name": "20261101080000_world.sql",
+      "path": "data/sql/world/20261101080000_world.sql",
+      "sha256": "22b7ff38645e8c9e3d88e6960b9c6485faeb4194c1fd069a28dffae6e17772c1",
+      "size": 7401,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261101093000",
+      "source_name": "20261101093000_world.sql",
+      "path": "data/sql/world/20261101093000_world.sql",
+      "sha256": "157a30dd3b63994df4b463377a19b5c987b368e11338a28d29700b79fa63d51b",
+      "size": 110618,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261101234600",
+      "source_name": "20261101234600_world.sql",
+      "path": "data/sql/world/20261101234600_world.sql",
+      "sha256": "73173f67a5c76faf063302744d68b3c94128c46ea931c2ee911974e0844d90a3",
+      "size": 2161,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261102113000",
+      "source_name": "20261102113000_world.sql",
+      "path": "data/sql/world/20261102113000_world.sql",
+      "sha256": "bad291ad6dfe32307bd69722de850882833e943c563f6a98a33e841bbab51439",
+      "size": 698,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261102190000",
+      "source_name": "20261102190000_world.sql",
+      "path": "data/sql/world/20261102190000_world.sql",
+      "sha256": "e30866599558cbe7fca7b59c04adc91e878ca7ce33aed615b79723c67e1a7739",
+      "size": 40154,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261102200000",
+      "source_name": "20261102200000_world.sql",
+      "path": "data/sql/world/20261102200000_world.sql",
+      "sha256": "31970b02be49384baecfa407694b29ea5f75ff700b38680786ea357dc0b0edcd",
+      "size": 2411,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261102210000",
+      "source_name": "20261102210000_world.sql",
+      "path": "data/sql/world/20261102210000_world.sql",
+      "sha256": "d50252fa87ec42fb7eeb099d8988b081bcdb9b05c973cf038ddfa916c5b4aa4a",
+      "size": 3016,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261103010000",
+      "source_name": "20261103010000_world.sql",
+      "path": "data/sql/world/20261103010000_world.sql",
+      "sha256": "1f4c7650b4cc46e9beb9f21610495462b3fe48ffb226806dd5f0153e35c77be0",
+      "size": 4359,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261103020000",
+      "source_name": "20261103020000_world.sql",
+      "path": "data/sql/world/20261103020000_world.sql",
+      "sha256": "3c5690762f6fd338c31a886d687e4946acde01d2aaffa024ab4f813ab5e209fe",
+      "size": 8742,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261103050000",
+      "source_name": "20261103050000_world.sql",
+      "path": "data/sql/world/20261103050000_world.sql",
+      "sha256": "f4c641a11023b3c6c00e2ec3a9acefc0d828427bc1926afd0c3ef288bdbefbc0",
+      "size": 115886,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261103060000",
+      "source_name": "20261103060000_world.sql",
+      "path": "data/sql/world/20261103060000_world.sql",
+      "sha256": "e706ec973a016b164c33b3e96fc3ae3dd3206c640c5b2e4f95d3d4a2a0d102c2",
+      "size": 1172,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261103180000",
+      "source_name": "20261103180000_world.sql",
+      "path": "data/sql/world/20261103180000_world.sql",
+      "sha256": "58446a79a23c693bea6ead9628a7cae48c7cf6d6d04716b846d30d5bb85b5827",
+      "size": 77311,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261104010000",
+      "source_name": "20261104010000_world.sql",
+      "path": "data/sql/world/20261104010000_world.sql",
+      "sha256": "13920cbe7a924d1df2bdda66f24830bf9e32022d1c42f002758b829972866ebc",
+      "size": 2564,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261104020000",
+      "source_name": "20261104020000_world.sql",
+      "path": "data/sql/world/20261104020000_world.sql",
+      "sha256": "d4b7c55b0a24e264704d7fd8c82e95777688206ffbe15d263d2ae1ac0fc86ded",
+      "size": 3967,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261104030000",
+      "source_name": "20261104030000_world.sql",
+      "path": "data/sql/world/20261104030000_world.sql",
+      "sha256": "7858f0ef0dc8a7f57974af70646cba1ad9944efbf50c2fdda202d2884a08624f",
+      "size": 1188109,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261104040000",
+      "source_name": "20261104040000_world.sql",
+      "path": "data/sql/world/20261104040000_world.sql",
+      "sha256": "0d7e8c485a939c2098bae79b21e6ac45c3a4c29f3a8e544d8ee8f322d9105602",
+      "size": 1912,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261104050000",
+      "source_name": "20261104050000_world.sql",
+      "path": "data/sql/world/20261104050000_world.sql",
+      "sha256": "548637a1dee799d524142e1199aceae05a1604800d6a2fcffef812d7a256ae32",
+      "size": 77919,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261104150000",
+      "source_name": "20261104150000_world.sql",
+      "path": "data/sql/world/20261104150000_world.sql",
+      "sha256": "1da4f141d389a9ef9ba7a019378f247cd6ab7fe2347a58532748de4bd31ef501",
+      "size": 4878,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261104150200",
+      "source_name": "20261104150200_world.sql",
+      "path": "data/sql/world/20261104150200_world.sql",
+      "sha256": "ae861aa574b457e28af180bb08b0ff7237a65c93d6f2c71575b3c3be641b52ae",
+      "size": 2018,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261104160000",
+      "source_name": "20261104160000_world.sql",
+      "path": "data/sql/world/20261104160000_world.sql",
+      "sha256": "69847af9fb984c95eb5f01ce61dbdc2c8f16ffeda92ed9dc604a01957cc5e013",
+      "size": 812835,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261104170000",
+      "source_name": "20261104170000_world.sql",
+      "path": "data/sql/world/20261104170000_world.sql",
+      "sha256": "870dbddbf6087d98c1d100c080f82b37a4bbf99ddeae5db3d479f53fe90cd414",
+      "size": 528,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105100000",
+      "source_name": "20261105100000_world.sql",
+      "path": "data/sql/world/20261105100000_world.sql",
+      "sha256": "f8b850a47bb2700234dbb041898c17c5354747b1c3e260db9f997946e1e23d55",
+      "size": 2374,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105100500",
+      "source_name": "20261105100500_world.sql",
+      "path": "data/sql/world/20261105100500_world.sql",
+      "sha256": "b0936aa61e38eeb1cbf354015847721d5df8006b17ca05d5ae6f8e01678574e4",
+      "size": 77762,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105101000",
+      "source_name": "20261105101000_world.sql",
+      "path": "data/sql/world/20261105101000_world.sql",
+      "sha256": "57272899146f806493ac4cb59362a663175727784fcf93bbbf822076be0ec5c2",
+      "size": 78187,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105130000",
+      "source_name": "20261105130000_world.sql",
+      "path": "data/sql/world/20261105130000_world.sql",
+      "sha256": "0a91ab2b9eeaccec9a79564100416be06333769ba9ff793f4c75d063cf687133",
+      "size": 314140,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105140000",
+      "source_name": "20261105140000_world.sql",
+      "path": "data/sql/world/20261105140000_world.sql",
+      "sha256": "7e0e690f3d900ad8f4b5bcede64b3dd531e89dbb8cdfae96597ce8693007e9e3",
+      "size": 78967,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105150000",
+      "source_name": "20261105150000_world.sql",
+      "path": "data/sql/world/20261105150000_world.sql",
+      "sha256": "01bbac09cb1a89e1cfef9263312b61a440dbfebeb421c92a65881d70da46ec8b",
+      "size": 3715,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105170000",
+      "source_name": "20261105170000_world.sql",
+      "path": "data/sql/world/20261105170000_world.sql",
+      "sha256": "1d13287b375dbd160fa0dc5068c1bf60d62d5c5d96b38f794aa7cdf70e45e25b",
+      "size": 75526,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105180000",
+      "source_name": "20261105180000_world.sql",
+      "path": "data/sql/world/20261105180000_world.sql",
+      "sha256": "8b87ae3421fbfd550f7b9bbc3f27940d9848d376a577adfb19e490e6002f85dd",
+      "size": 833,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105190000",
+      "source_name": "20261105190000_world.sql",
+      "path": "data/sql/world/20261105190000_world.sql",
+      "sha256": "5543103f3189c463a36356b28705f6b8974795686a74779803f0fa6b6cddd02a",
+      "size": 1950,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105210000",
+      "source_name": "20261105210000_world.sql",
+      "path": "data/sql/world/20261105210000_world.sql",
+      "sha256": "13d53be2859c96c5b21efd4610bfe6d6062d3365aca7f80f6e9a577e88c3ddff",
+      "size": 1891,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105230000",
+      "source_name": "20261105230000_world.sql",
+      "path": "data/sql/world/20261105230000_world.sql",
+      "sha256": "c1303343b79fe80e9b30008b6f6e341580d9855a8eab4212f249752c2bc598e3",
+      "size": 72336,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105233000",
+      "source_name": "20261105233000_world.sql",
+      "path": "data/sql/world/20261105233000_world.sql",
+      "sha256": "0dadae3fcdfebc5da980dec9872b31e8183e6786f52de57652d85a2162aea11c",
+      "size": 2115,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261105234000",
+      "source_name": "20261105234000_world.sql",
+      "path": "data/sql/world/20261105234000_world.sql",
+      "sha256": "dd9949181d63d0eff71dcb14c68807abb11661af1609e7c1f4da2ab1bb0e2257",
+      "size": 1343,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261106010000",
+      "source_name": "20261106010000_world.sql",
+      "path": "data/sql/world/20261106010000_world.sql",
+      "sha256": "acb3123cc6ce6c333fbf0ef9dda6d0ef105f5b27d3e5cac187fdd181659b9262",
+      "size": 72390,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261106030000",
+      "source_name": "20261106030000_world.sql",
+      "path": "data/sql/world/20261106030000_world.sql",
+      "sha256": "da53b107cc82fa28aaa20cdc63b00874fe19e3587a155713bf364e7894c2e18c",
+      "size": 2438,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261106030100",
+      "source_name": "20261106030100_world.sql",
+      "path": "data/sql/world/20261106030100_world.sql",
+      "sha256": "6f772784d7c752cdc2f5863ec9a74c918c080fbef57818b72e6c2a400a803998",
+      "size": 72272,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261106120000",
+      "source_name": "20261106120000_world.sql",
+      "path": "data/sql/world/20261106120000_world.sql",
+      "sha256": "5fe9f8ee097e72f25ec9762bcd14a01d547af5cab1514cd7843568ace076572c",
+      "size": 3014,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261107100000",
+      "source_name": "20261107100000_world.sql",
+      "path": "data/sql/world/20261107100000_world.sql",
+      "sha256": "b9381d25d40e5fe1b9489ba932726a658988ff3c9fc77f2f5d0bf7b2752be653",
+      "size": 2055,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261107100200",
+      "source_name": "20261107100200_world.sql",
+      "path": "data/sql/world/20261107100200_world.sql",
+      "sha256": "5a76191ea2a2260bc34bd292eb0aa0a52e5f828bf5d009f4e19726b2a930c2d3",
+      "size": 1467,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261107110000",
+      "source_name": "20261107110000_world.sql",
+      "path": "data/sql/world/20261107110000_world.sql",
+      "sha256": "94da30949a975b935a3fee4148891509be72b495cf7d6634c490f3932e36195d",
+      "size": 1760,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261107120000",
+      "source_name": "20261107120000_world.sql",
+      "path": "data/sql/world/20261107120000_world.sql",
+      "sha256": "6acc4319889e6ec9a48b9f39a415797cb2b5298ecc4850d40e7583cb248529cc",
+      "size": 1472,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261107200000",
+      "source_name": "20261107200000_world.sql",
+      "path": "data/sql/world/20261107200000_world.sql",
+      "sha256": "5fce29b8036f8032eb76f93b5a950217ba9f0a1dfc5d04e94e10c4132a9953c7",
+      "size": 1165,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261107230000",
+      "source_name": "20261107230000_world.sql",
+      "path": "data/sql/world/20261107230000_world.sql",
+      "sha256": "104d827b57e659a6bfd373632009491b9a4dc6b6ecc76e0badd39964853ddac2",
+      "size": 3170,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261108100000",
+      "source_name": "20261108100000_world.sql",
+      "path": "data/sql/world/20261108100000_world.sql",
+      "sha256": "788047ab44add02fa632ffc7a9eaee1c46e061dbfc373ec519b29f0cbc7d9534",
+      "size": 2494,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261108120000",
+      "source_name": "20261108120000_world.sql",
+      "path": "data/sql/world/20261108120000_world.sql",
+      "sha256": "1963bf5c887647e11ae0e87848e28e972694245ce72cd797689ac5dc3ebd6ee0",
+      "size": 5755,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261108140000",
+      "source_name": "20261108140000_world.sql",
+      "path": "data/sql/world/20261108140000_world.sql",
+      "sha256": "e600f98ce6fbaf706b08f4d92f341e0ae3485c3f16700ac570c364e1345adf53",
+      "size": 1128,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261108220000",
+      "source_name": "20261108220000_world.sql",
+      "path": "data/sql/world/20261108220000_world.sql",
+      "sha256": "e91d62d51622e3fb878ec956dcdbd22715e2a45d5893197b0f5eae17d33764da",
+      "size": 1871,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261108233000",
+      "source_name": "20261108233000_world.sql",
+      "path": "data/sql/world/20261108233000_world.sql",
+      "sha256": "19e1d557aa3278b9efbaa6e992aaa732b0377fc9f57aa493ca54760f0826004a",
+      "size": 1226,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261109120000",
+      "source_name": "20261109120000_world.sql",
+      "path": "data/sql/world/20261109120000_world.sql",
+      "sha256": "3686beadde3baf68d2a7edfbf247656ac8a3700e3b6efcf255b540a96a951f09",
+      "size": 2480,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261109200000",
+      "source_name": "20261109200000_world.sql",
+      "path": "data/sql/world/20261109200000_world.sql",
+      "sha256": "b6c9e221e52301b8c9cec4944074e0f0719fac279a6b701a57f99eabede79069",
+      "size": 7343,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261109200100",
+      "source_name": "20261109200100_world.sql",
+      "path": "data/sql/world/20261109200100_world.sql",
+      "sha256": "5444f532b2348080cd7aaff86a87ede2c8cc340a8543ca90cc35fb77854d2949",
+      "size": 7116,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261110120000",
+      "source_name": "20261110120000_world.sql",
+      "path": "data/sql/world/20261110120000_world.sql",
+      "sha256": "f992e745ac995d1bfabc57163a6d2fc2224d050ac32de8e279f7740a94ec6582",
+      "size": 2913,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261110120100",
+      "source_name": "20261110120100_world.sql",
+      "path": "data/sql/world/20261110120100_world.sql",
+      "sha256": "a2ecf96c2cdc1f83efc95d2da192549b3b1c770560bdbeef5a04338e215cf3a9",
+      "size": 6777,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261110120200",
+      "source_name": "20261110120200_world.sql",
+      "path": "data/sql/world/20261110120200_world.sql",
+      "sha256": "7da98075bd784354b3829c3e9fd0e126f5cb91e8e776890c8f50e786f9104254",
+      "size": 1344,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261110120300",
+      "source_name": "20261110120300_world.sql",
+      "path": "data/sql/world/20261110120300_world.sql",
+      "sha256": "c8570ae79d7b68ee1f17cb3cb2bfb8b204169784ede0b00593381cfbaeee3e16",
+      "size": 107993,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261110130000",
+      "source_name": "20261110130000_world.sql",
+      "path": "data/sql/world/20261110130000_world.sql",
+      "sha256": "01a0430897082729a4b94406f568fc3eb7889b930fa3c444721f906ce4aa3e54",
+      "size": 1791,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261111090000",
+      "source_name": "20261111090000_world.sql",
+      "path": "data/sql/world/20261111090000_world.sql",
+      "sha256": "ad60e44182e3afb51735df7885743a20557e4110f80cf4091fd795bad5f0dbe9",
+      "size": 1161,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261111090100",
+      "source_name": "20261111090100_world.sql",
+      "path": "data/sql/world/20261111090100_world.sql",
+      "sha256": "ba1cb53763c4a298bac60f75de7e16f63613592e85d674b7cff7d39c17cdfd70",
+      "size": 6498,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261111100000",
+      "source_name": "20261111100000_world.sql",
+      "path": "data/sql/world/20261111100000_world.sql",
+      "sha256": "362e4d9a8c85b410ac770ab9eafda552a5d7e693b88220dab8e488b621a28f2e",
+      "size": 71978,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261111120000",
+      "source_name": "20261111120000_world.sql",
+      "path": "data/sql/world/20261111120000_world.sql",
+      "sha256": "dfad31c389e2ae0a75fe719e20247a3e9f33d51fdd42efa6ef6e75b9e6ca5732",
+      "size": 1509,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261111120100",
+      "source_name": "20261111120100_world.sql",
+      "path": "data/sql/world/20261111120100_world.sql",
+      "sha256": "2b406a8db0637a4896408b559ddbdf24fe924517d8546ddcbf9c1705e895ef89",
+      "size": 1873,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261111140000",
+      "source_name": "20261111140000_world.sql",
+      "path": "data/sql/world/20261111140000_world.sql",
+      "sha256": "83225467756ba79fd0cc1f5ee30dd96c0da17bdedfdd5d2096b94393a9762515",
+      "size": 1963,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261111160000",
+      "source_name": "20261111160000_world.sql",
+      "path": "data/sql/world/20261111160000_world.sql",
+      "sha256": "431379236b7164f409f4615ead2a107ab374ecf0c56aa2662035f76e85f5b055",
+      "size": 1212,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261111160100",
+      "source_name": "20261111160100_world.sql",
+      "path": "data/sql/world/20261111160100_world.sql",
+      "sha256": "d070840fd058e2b50a962cb4cbcaac43c577d51bb359eb3baa69d1b8b5a49bfc",
+      "size": 1645,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261112100000",
+      "source_name": "20261112100000_world.sql",
+      "path": "data/sql/world/20261112100000_world.sql",
+      "sha256": "0e5d6586c3a55149bd865263482b98fc51a9308b2830bee8a860717a3430b2ba",
+      "size": 2024,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261112200000",
+      "source_name": "20261112200000_world.sql",
+      "path": "data/sql/world/20261112200000_world.sql",
+      "sha256": "a66f8fd9162459c0059360e5e118d644343bf5e4e786d072db0e7bcc424eaa70",
+      "size": 3403,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261112200100",
+      "source_name": "20261112200100_world.sql",
+      "path": "data/sql/world/20261112200100_world.sql",
+      "sha256": "ea436defe76f288b2024901c6413cde745ce0cffeec92e574841d3f7edce2e5b",
+      "size": 1035,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261113200000",
+      "source_name": "20261113200000_world.sql",
+      "path": "data/sql/world/20261113200000_world.sql",
+      "sha256": "b9f105b71aae7b12531539dac975192eb26ded57f23e15f8f506aa250f480090",
+      "size": 1987,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261113203000",
+      "source_name": "20261113203000_world.sql",
+      "path": "data/sql/world/20261113203000_world.sql",
+      "sha256": "5acc922456bdca2ee4dd878f0401ee3874dcb1087e72783b51005c5596f5346f",
+      "size": 12095,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261113220000",
+      "source_name": "20261113220000_world.sql",
+      "path": "data/sql/world/20261113220000_world.sql",
+      "sha256": "3b08231852df929891c46059f32e466668c40f0d67d47550834a0b775122e263",
+      "size": 1763,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261114140000",
+      "source_name": "20261114140000_world.sql",
+      "path": "data/sql/world/20261114140000_world.sql",
+      "sha256": "b75aa37f1cb733a5f4978417ccb149027654cc63b911a446a3f5cef8f94c6eef",
+      "size": 71782,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261115180000",
+      "source_name": "20261115180000_world.sql",
+      "path": "data/sql/world/20261115180000_world.sql",
+      "sha256": "5ffceabca7db50ed740f0354a1e220fab89bf51b3d608ece971066a51f9fa3ab",
+      "size": 8454,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261124161500",
+      "source_name": "20261124161500_world.sql",
+      "path": "data/sql/world/20261124161500_world.sql",
+      "sha256": "a5752b05473b612928bf1528ea2077b0a7dd8f0805b066aa94b41c646a562b98",
+      "size": 276,
+      "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261215230000",
+      "source_name": "20261215230000_world.sql",
+      "path": "data/sql/world/20261215230000_world.sql",
+      "sha256": "fbffdded24b32d3e3bdf18b9dc9703c00d947cd7d4a59af7db7a01ea95999011",
+      "size": 1281,
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20260824090001",
+      "source_name": "20260824090001_char.sql",
+      "path": "data/sql/character/20260824090001_char.sql",
+      "sha256": "fdd5052a8366a32981722b13f74b434ac50afa8896f77355b49b28d87dfefd02",
+      "size": 2742,
+      "staged_name": "20260824090001_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20260824090002",
+      "source_name": "20260824090002_char.sql",
+      "path": "data/sql/character/20260824090002_char.sql",
+      "sha256": "480aea14267f3ac4f4e7ede09f9a5b3ff5f32498f30613051ee8a5c65e9010ee",
+      "size": 11401,
+      "staged_name": "20260824090002_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20260824090003",
+      "source_name": "20260824090003_char.sql",
+      "path": "data/sql/character/20260824090003_char.sql",
+      "sha256": "551da56ee12ab166a46f28055e265991999498fe656ff12332d9d297e4045984",
+      "size": 318,
+      "staged_name": "20260824090003_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20260902090000",
+      "source_name": "20260902090000_char.sql",
+      "path": "data/sql/character/20260902090000_char.sql",
+      "sha256": "cadb8bb23ce30612fd746143a6d27465ef6b66a54ae57973fc494dca476dc004",
+      "size": 820,
+      "staged_name": "20260902090000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20260906090000",
+      "source_name": "20260906090000_char.sql",
+      "path": "data/sql/character/20260906090000_char.sql",
+      "sha256": "7ec4808362300424b01b31295eff22bb26c10f0c8b5a9e610aad3199a39cbe64",
+      "size": 575,
+      "staged_name": "20260906090000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20260916090000",
+      "source_name": "20260916090000_char.sql",
+      "path": "data/sql/character/20260916090000_char.sql",
+      "sha256": "fd525b7fea381341f1c4ffadeef224f16cc696e69670dbd96529b7f9fc90478e",
+      "size": 211,
+      "staged_name": "20260916090000_characters.sql",
+      "status": "skipped",
+      "reason": "legacy pet-spell cleanup affects all non-hunter characters"
+    },
+    {
+      "database": "character",
+      "id": "20260924120000",
+      "source_name": "20260924120000_char.sql",
+      "path": "data/sql/character/20260924120000_char.sql",
+      "sha256": "dd94fa46744928a4001b84775a507825295b0313a496a2389bfad0f2bdfab8f0",
+      "size": 1843,
+      "staged_name": "20260924120000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20260925140000",
+      "source_name": "20260925140000_char.sql",
+      "path": "data/sql/character/20260925140000_char.sql",
+      "sha256": "1ae08282068f6bd52778c4abbef7fc0fdc977093744b73d53e86a2430c1fd5b4",
+      "size": 1847,
+      "staged_name": "20260925140000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20260925190000",
+      "source_name": "20260925190000_char.sql",
+      "path": "data/sql/character/20260925190000_char.sql",
+      "sha256": "cc3b97859606edeb69caa697afaba3d61cddd9aa3824fa80c8e41bb072b824ac",
+      "size": 2665,
+      "staged_name": "20260925190000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20260929100000",
+      "source_name": "20260929100000_char.sql",
+      "path": "data/sql/character/20260929100000_char.sql",
+      "sha256": "251928e8e14f8f9462c69afe832e508a7c2dade374ce055838bafb8b4274f3f9",
+      "size": 1684,
+      "staged_name": "20260929100000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261007120000",
+      "source_name": "20261007120000_char.sql",
+      "path": "data/sql/character/20261007120000_char.sql",
+      "sha256": "06c5500e135a64018cd11ed1069b2ea8357c4705a47fd6eaf59aa3be23b0f830",
+      "size": 1136,
+      "staged_name": "20261007120000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261012140000",
+      "source_name": "20261012140000_char.sql",
+      "path": "data/sql/character/20261012140000_char.sql",
+      "sha256": "a6c1e3688c693258abbcdcac5b8e809c7697208f80afe4404e5cf2b6d5512943",
+      "size": 873,
+      "staged_name": "20261012140000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261018120000",
+      "source_name": "20261018120000_char.sql",
+      "path": "data/sql/character/20261018120000_char.sql",
+      "sha256": "4de6f157f1fb694715e26f82299f982a4a3bd64edae3f6b975abb58304fbf27c",
+      "size": 2394,
+      "staged_name": "20261018120000_characters.sql",
+      "status": "skipped",
+      "reason": "legacy appearance repair only applies to imported bot characters"
+    },
+    {
+      "database": "character",
+      "id": "20261026120000",
+      "source_name": "20261026120000_char.sql",
+      "path": "data/sql/character/20261026120000_char.sql",
+      "sha256": "41d425002028b8bba8a3a0915de230f35f9df9af678949e1ad9d4fd58ed931d0",
+      "size": 969,
+      "staged_name": "20261026120000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261028120000",
+      "source_name": "20261028120000_char.sql",
+      "path": "data/sql/character/20261028120000_char.sql",
+      "sha256": "dc5823e5fd5b2dced22f9bde406221e5c6b1e73b50d6181f5c9e300c6fa9fe12",
+      "size": 1322,
+      "staged_name": "20261028120000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261028230000",
+      "source_name": "20261028230000_char.sql",
+      "path": "data/sql/character/20261028230000_char.sql",
+      "sha256": "4e242cefc282b4ae4776e33f2876a0d29b796d6f629981692df9367edfa800dc",
+      "size": 552,
+      "staged_name": "20261028230000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261028233000",
+      "source_name": "20261028233000_char.sql",
+      "path": "data/sql/character/20261028233000_char.sql",
+      "sha256": "ba45b7177a5eb8e099bebcba055f665dbf59f3d48140d8bf1a89f3e6b97788bc",
+      "size": 566,
+      "staged_name": "20261028233000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261029120000",
+      "source_name": "20261029120000_char.sql",
+      "path": "data/sql/character/20261029120000_char.sql",
+      "sha256": "1b8bd1a02b011fc9944fdd9a644e94a1f52210b396067d17e1caa3957021b301",
+      "size": 1934,
+      "staged_name": "20261029120000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261030120000",
+      "source_name": "20261030120000_char.sql",
+      "path": "data/sql/character/20261030120000_char.sql",
+      "sha256": "8f3342f93f71886f24d47b73fdf082874d9c25fcdcacf342f349bbdd978ff55b",
+      "size": 637,
+      "staged_name": "20261030120000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261030180000",
+      "source_name": "20261030180000_char.sql",
+      "path": "data/sql/character/20261030180000_char.sql",
+      "sha256": "9cc1cedc8140107b0d7068902a96535cc31a46c3e30c688afd6283d6552dd682",
+      "size": 1387,
+      "staged_name": "20261030180000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261030200000",
+      "source_name": "20261030200000_char.sql",
+      "path": "data/sql/character/20261030200000_char.sql",
+      "sha256": "b8abd8cb9e6507c93d799a7755919d443af037100ef6c64eafa5fd7918d8bad3",
+      "size": 776,
+      "staged_name": "20261030200000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261031081802",
+      "source_name": "20261031081802_char.sql",
+      "path": "data/sql/character/20261031081802_char.sql",
+      "sha256": "6c1e076bb7ae521b719db66ce13e7668ab302106d315b6c2c53d6d9eed7fdc38",
+      "size": 645,
+      "staged_name": "20261031081802_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261031120000",
+      "source_name": "20261031120000_char.sql",
+      "path": "data/sql/character/20261031120000_char.sql",
+      "sha256": "ec81e4d6bb3e841790415b7032dde8ee70e33e206674b7ef8f6b015b776e09f4",
+      "size": 5198,
+      "staged_name": "20261031120000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261031130000",
+      "source_name": "20261031130000_char.sql",
+      "path": "data/sql/character/20261031130000_char.sql",
+      "sha256": "e383cb7b464af58793b4425905d5cc63c1ec512979e8173b000e0ca89a2eddd4",
+      "size": 1111,
+      "staged_name": "20261031130000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261101090000",
+      "source_name": "20261101090000_char.sql",
+      "path": "data/sql/character/20261101090000_char.sql",
+      "sha256": "a6bbcfb69ed926cfb10ae5113afdb6e390d567a905fcb6686f4535bd9faafd57",
+      "size": 1250,
+      "staged_name": "20261101090000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261102150000",
+      "source_name": "20261102150000_char.sql",
+      "path": "data/sql/character/20261102150000_char.sql",
+      "sha256": "fb6027d381d73374ea02355bbe9b4a3229cb43b34f302ebb030c3d6e9411bfef",
+      "size": 623,
+      "staged_name": "20261102150000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261102180000",
+      "source_name": "20261102180000_char.sql",
+      "path": "data/sql/character/20261102180000_char.sql",
+      "sha256": "e5fd041824124005482bfd3dd922fe37b0e3cc8b94d4a693b5417faa27e39162",
+      "size": 992,
+      "staged_name": "20261102180000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261102190000",
+      "source_name": "20261102190000_char.sql",
+      "path": "data/sql/character/20261102190000_char.sql",
+      "sha256": "58e0b97c4475de8a6b5c5ade0704a894ba334255295b28c0e145ea6bf50796f0",
+      "size": 1897,
+      "staged_name": "20261102190000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261102200000",
+      "source_name": "20261102200000_char.sql",
+      "path": "data/sql/character/20261102200000_char.sql",
+      "sha256": "efeafb45bf2e48f58a3676943553d7cdc09e5245f0025db00bd4876307708624",
+      "size": 1811,
+      "staged_name": "20261102200000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261105150000",
+      "source_name": "20261105150000_char.sql",
+      "path": "data/sql/character/20261105150000_char.sql",
+      "sha256": "b527b922caaeaee566f16c4d16ae71ffdb71401382b926704d02cb5a3fb7deed",
+      "size": 480,
+      "staged_name": "20261105150000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261106090000",
+      "source_name": "20261106090000_char.sql",
+      "path": "data/sql/character/20261106090000_char.sql",
+      "sha256": "c6d49fcdce60c568594bff0cc43ad8315a3370b5fdb1c6394a4cc1b584a9a4a8",
+      "size": 692,
+      "staged_name": "20261106090000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261106100000",
+      "source_name": "20261106100000_char.sql",
+      "path": "data/sql/character/20261106100000_char.sql",
+      "sha256": "24668deb6da018239b19b76d0e36c9d2cc856e7c7e9462f16eb02f2efe8f0e91",
+      "size": 969,
+      "staged_name": "20261106100000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261106110000",
+      "source_name": "20261106110000_char.sql",
+      "path": "data/sql/character/20261106110000_char.sql",
+      "sha256": "4c2c991e1d9411f17fe28ed9e144b3cbdfbae2fa8f193b2b5e6fc7d83b0bace0",
+      "size": 687,
+      "staged_name": "20261106110000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261108120000",
+      "source_name": "20261108120000_char.sql",
+      "path": "data/sql/character/20261108120000_char.sql",
+      "sha256": "c1d99a02f9d71391f99bf25a8e4a6fb38413eca72b4e22446a357683e2de66df",
+      "size": 667,
+      "staged_name": "20261108120000_characters.sql",
+      "status": "skipped",
+      "reason": "old Turtle migration ledger cleanup has no VMaNGOS equivalent"
+    },
+    {
+      "database": "character",
+      "id": "20261116160000",
+      "source_name": "20261116160000_char.sql",
+      "path": "data/sql/character/20261116160000_char.sql",
+      "sha256": "8fba824234b1e3b40728f0d264550266191e55961f35668c3275350a38815573",
+      "size": 696,
+      "staged_name": "20261116160000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261116160100",
+      "source_name": "20261116160100_char.sql",
+      "path": "data/sql/character/20261116160100_char.sql",
+      "sha256": "d10f14f7d8668a7951b58186fae1f1f1a5e87743fdfbe4366636770970e26005",
+      "size": 121,
+      "staged_name": "20261116160100_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261116170000",
+      "source_name": "20261116170000_char.sql",
+      "path": "data/sql/character/20261116170000_char.sql",
+      "sha256": "b20bf06f485c02756b14fcd7cf2402eb8b225a6f1eefb68f957dc660d028eca5",
+      "size": 991,
+      "staged_name": "20261116170000_characters.sql",
+      "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261125120000",
+      "source_name": "20261125120000_char.sql",
+      "path": "data/sql/character/20261125120000_char.sql",
+      "sha256": "ff0e4d81d73374bf01c863b6d90e6820a033997b3a6b3de93563c99cda39e9de",
+      "size": 950,
+      "staged_name": "20261125120000_characters.sql",
+      "status": "active"
+    }
+  ]
+}

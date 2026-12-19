@@ -77,7 +77,7 @@ DEAD_FILES = (
 DEAD_TREE_BASELINE = 10
 
 def is_dead(ref):
-    base = ref.rsplit('/', 1)[-1]
+    base = ref.replace('\\', '/').rsplit('/', 1)[-1]
     return base in DEAD_FILES
 
 

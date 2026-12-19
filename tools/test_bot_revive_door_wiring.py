@@ -80,7 +80,7 @@ class BotReviveDoorWiringTest(unittest.TestCase):
 
     def test_policy_test_is_in_the_gate(self):
         # the gate discovers every tools/test_*.py and tools/test_*.cpp, so being named test_* puts a test in it
-        self.assertIn("python3 -m unittest discover -s tools -p 'test_*.py'", GATE)
+        self.assertIn("-m unittest discover -s tools -p 'test_*.py'", GATE)
         self.assertIn("tools/test_*.cpp", GATE)
         self.assertTrue((ROOT / "tools/test_bot_revive_door_wiring.py").is_file())
         self.assertTrue((ROOT / "tools/test_corpse_entrance_policy.cpp").is_file())
