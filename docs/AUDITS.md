@@ -255,6 +255,10 @@ No `FIXME` or `XXX` markers observed; `HACK` hits are spell/talent identifiers (
 
 ## Audit timeline (newest first)
 
+### 2026-12-19 — Skipped TortoiseBots character migration compatibility audit
+- Criticality: Medium
+- Three baseline-skipped character migrations were checked against the VMaNGOS schema and live data. 20260916090000 uses valid columns but was a legacy untouched-character repair; 20261018120000 references non-existent playerBytes/playerBytes2 columns; 20261108120000 targets original-host migrations.Module/Hash columns absent on VMaNGOS. Neither old ledger cleanup nor original skipped files were edited; three VMaNGOS-compatible forward replacements were added and verified (disposable schema run + repack characters apply/register), with original skips preserved in the immutable manifest.
+
 ### 2026-12-19 — Governance, migration integrity and host compatibility policy audit
 - Criticality: High
 - Read-only discovery with 15 DeepSeek workers + lead; conflict register recorded in the governance audit section. Governance revision, skills/agents, immutable migration manifest/preflight hardening and policy/tracking/host-contract checkers are implemented in the working tree; independent review and final verification/commit pending. Source review and docs/policy checks only; no SQL, build, runtime, core, or config changes; 359 module SQL files SHA-256 unchanged.

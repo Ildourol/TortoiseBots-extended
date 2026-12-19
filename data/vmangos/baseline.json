@@ -7,7 +7,7 @@
     "sha256": "a86ee3e6ae7748e15bc72be10c1d07ca0c2d96fff86ce91490c01510a7bdbb47"
   },
   "migration_sha256": {
-    "character": "13e8c6f104e88337fec6caab41ca260ea92074113ef67c863a7a8611f264bf52",
+    "character": "075ecb3a00a34af1346f6ef1c227a27ea6ae784846a1ce72af75e9bee65a0183",
     "world": "ed01559b7d3854eca9b3cdcc0aa7c2c91c96158ae2d5e27e821fd79681782dd2"
   },
   "skip_character_migrations": {

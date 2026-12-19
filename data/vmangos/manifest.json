@@ -3275,6 +3275,39 @@
       "size": 950,
       "staged_name": "20261125120000_characters.sql",
       "status": "active"
+    },
+    {
+      "database": "character",
+      "id": "20261219165500",
+      "source_name": "20261219165500_char.sql",
+      "path": "data/sql/character/20261219165500_char.sql",
+      "sha256": "d5e993f7881e1be4302a548f8c73e6ebc7700144eed32b1733a12f89b3afc474",
+      "size": 2039,
+      "staged_name": "20261219165500_characters.sql",
+      "status": "active",
+      "origin": "vmangos-forward-replacement"
+    },
+    {
+      "database": "character",
+      "id": "20261219165600",
+      "source_name": "20261219165600_char.sql",
+      "path": "data/sql/character/20261219165600_char.sql",
+      "sha256": "075d7003ef3c0df941f94d6f6122c0c5b2a3eef8ced3fef516232f884d785881",
+      "size": 775,
+      "staged_name": "20261219165600_characters.sql",
+      "status": "active",
+      "origin": "vmangos-forward-replacement"
+    },
+    {
+      "database": "character",
+      "id": "20261219165700",
+      "source_name": "20261219165700_char.sql",
+      "path": "data/sql/character/20261219165700_char.sql",
+      "sha256": "ebd8a1375882d2ab6680c99c4d7476927ccbccc39e3eaa24c4d9fe064df5547a",
+      "size": 2403,
+      "staged_name": "20261219165700_characters.sql",
+      "status": "active",
+      "origin": "vmangos-forward-replacement"
     }
   ]
 }

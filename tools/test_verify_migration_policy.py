@@ -31,7 +31,7 @@ class MigrationPolicyTests(unittest.TestCase):
     def test_clean_baseline_passes(self):
         errors, report = self._run()
         self.assertEqual(errors, [])
-        self.assertEqual(report["manifest_entries"], 359)
+        self.assertEqual(report["manifest_entries"], 362)
         self.assertEqual(report["changed"], [])
 
     def test_changed_immutable_sql_fails_even_if_profile_digest_refreshed(self):
