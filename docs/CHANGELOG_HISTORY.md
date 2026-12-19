@@ -21,10 +21,10 @@ relates_to:
 | Field | Observed state |
 | :--- | :--- |
 | Target repository | `Ildourol/TortoiseBots-extended` — `github.com/Ildourol/TortoiseBots-extended` |
-| Branch / HEAD | `vmangos-bots` at `61e6256ba76f0e9a9355923eb29e34968e00c78c` (`61e6256ba`), observed 2026-12-18 |
-| Fork range | `origin/main..vmangos-bots`: base `1fa226756` (2026-12-10) → `61e6256ba` (2026-12-18) = **42 commits** |
-| Current upstream | `origin/vmangos-bots` = local HEAD (`+0 -0`); `origin/main` = `1fa226756` (original TortoiseBots baseline) |
-| Last history update | 2026-12-18 — AhBot auction map/pointer guards (#497) and Pathfinding MoveMap guards (#373) |
+| Branch / HEAD | `vmangos-bots` at baseline `7be147628f4aa5a6543456b7fd694719e13c2340` (`7be147628`), observed 2026-12-18; governance revision and administrative tracking commits follow on the same branch (tracking-only commits are exempt from self-recording) |
+| Fork range | `origin/main..vmangos-bots`: base `1fa226756` (2026-12-10) → `7be147628` (2026-12-18) = **43 commits** at baseline; `origin/vmangos-bots` = `61e6256ba` (`7be147628` was one local tracking commit ahead at audit start) |
+| Current upstream | `origin/main` = `1fa226756` (original TortoiseBots baseline); do not claim live HEAD/upstream equality from recorded fields |
+| Last history update | 2026-12-19 — governance policy revision and conflict-register audit recorded |
 
 ### Commits by normalized source category
 
@@ -49,6 +49,13 @@ relates_to:
 | `ileboi` / `ileboii` | `Turtle wow core\vmangos-ileboi-playerbots` | `github.com/ileboii/core` — `vmangos-ike3-playerbots` | `27fad4e80` |
 
 ## Timeline (newest first)
+
+### 2026-12-19 — Governance, migration integrity and host compatibility policy revision
+- **Source:** local `Ildourol` governance work; read-only DeepSeek baseline and review audits (15 workers + lead).
+- **Scope:** root `AGENTS.md` policy revision; aligned `CONTRIBUTING.md`, `AGENTIC_GUIDELINES.md`, `README.md`, `docs/developers/{architecture,donor-hierarchy,host-api,vmangos-port,vmangos-port-issue}.md`, `docs/server/install.md`; six skills and six agent definitions under `.agents/`; immutable `data/vmangos/manifest.json` (359 entries); hardened `tools/prepare_vmangos_migrations.py`/`tools/test_vmangos_port.py`; new `tools/verify_migration_policy.py`/`tools/verify_policy_docs.py` and negative-fixture tests; updated `tools/verify_penqle_host_contract.sh`, `tools/verify_all.sh`, `tools/verify_action_trigger_wiring.py` (Windows path separator) and `tools/test_bot_revive_door_wiring.py`; master conflict register/plan updates.
+- **Landed commits:** `e927b5d7f` — `docs(agents): revise governance, host and migration policy`; `99b87ef9a` — `build(verify): harden migration preflight and policy checks`. Independent review findings were fixed before commit.
+- **Verification (source/doc only):** OKF 65 nodes; policy/tracking; migration-policy manifest (359 entries, 0 changed/removed/renamed, snapshot SHA match, core baseline drift reported); preflight (35 character migrations staged, 3 skipped, drift reported); 21 policy-doc, 14 migration-policy and 16 port unit tests; host contract active-vmangos and original layouts pass (wrong layout/missing core fail closed); wiring `live-missing=0 dead-tree=9`; 359 module SQL files SHA-256 unchanged. Not run: builds, SQL execution, runtime/in-game, Docker/live actions.
+- **Note:** this governance entry is tracked once; the administrative tracking commit that records `e927b5d7f`/`99b87ef9a` is exempt from self-recording.
 
 ### 2026-12-18 — AhBot and Pathfinding safety fixes
 
@@ -140,7 +147,6 @@ relates_to:
 | 2026-12-16 | `0610ec79c` | `Local` | Fix vMaNGOS bot movement, spells and account queries |
 | 2026-12-16 | `fe7ffdd6e` | `Local` | Align dashboard armory queries with vMaNGOS schemas |
 | 2026-12-17 | `d6a15c5dd` | Local | docs: consolidate plans, audits, and history masters |
-
 | 2026-12-17 | `f2f393748` | `Local` | docs: update Layout Lock trackers and automatic doc-update rules |
 | 2026-12-17 | `13ab2e970` | `Local` | docs: enforce strict 1:1 commit-by-commit rule in AGENTS.md |
 | 2026-12-17 | `a8814d57f` | `Local` | docs: add Criticality column to plans and audits |
@@ -149,6 +155,9 @@ relates_to:
 | 2026-12-18 | `00d99af2b` | `Local` | AhBot: fix post-buyout/mail UAFs and null item proto guard (#497) |
 | 2026-12-18 | `f98fa47da` | `Local` | AhBot: guard direct AuctionHouse map scans (#497) |
 | 2026-12-18 | `61e6256ba` | `Local` | Pathfinding: guard direct MoveMap navmesh/query calls (#373) |
+| 2026-12-19 | `e927b5d7f` | `Local` | docs(agents): revise governance, host and migration policy |
+| 2026-12-19 | `99b87ef9a` | `Local` | build(verify): harden migration preflight and policy checks |
+
 ## Verification summary (observed records only)
 
 - **2026-12-16 movement/responsive fixes:** prior docs record VMaNGOS migration preflight, seven port contract tests passing, integrated VMaNGOS Release x64 build of `mangosd` + `realmd` compiled/linked with static TortoiseBots and 17 other static modules, and CLI smoke checks. No live database or in-game behaviour was exercised; `runtime/GuildOrderSearchPolicy.h:118` missing-return warning existed in that build.
@@ -156,6 +165,7 @@ relates_to:
 - **2026-12-16 build isolation / ComfyCraft**: earlier docs record wiring checks for Charge guard and CMake isolation; detailed per-commit build logs are not stored here.
 - **2026-12-17 tracking revamp:** docs-only change; verification limited to OKF/document validation and `git diff --check` (run at completion). No component code built or executed for this change.
 - **2026-12-18 AhBot/pathfinding safety fixes:** implementation committed only; no compile, link, test, or runtime verification recorded for `00d99af2b`, `f98fa47da`, `61e6256ba`.
+- **2026-12-19 governance revision (`e927b5d7f`, `99b87ef9a`):** source/doc-only verification: OKF 65 nodes; `verify_policy_docs.py`; `verify_migration_policy.py --core` (359 manifest entries, 0 changed/removed/renamed, 10 cross-stream overlaps, snapshot SHA match, core HEAD `2ae216115` dirty differs from baseline `f75436b16` reported); preflight 35 staged/3 skipped; 21 policy-doc + 14 migration-policy + 16 port tests pass; host contract active and original layouts pass, wrong layout/missing `--core` fail closed; wiring `live-missing=0 dead-tree=9`; 359 module SQL files SHA-256 unchanged. Not run: builds, SQL, runtime/in-game, Docker/live actions; full `verify_all.sh` still stops at pre-existing config-default drifts and unrelated baseline Python units.
 
 ## How to update this file
 
