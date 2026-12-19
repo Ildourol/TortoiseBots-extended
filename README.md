@@ -8,6 +8,8 @@
 
 An independent, native PlayerBots module for **Tortoise WoW 1.18.1** ([`tortoise-wow`](https://github.com/tortoise-wow/tortoise-wow), `main` branch). Bot AI, combat strategies, and lifecycle management live entirely inside this module as decoupled C++ headless sessions with no game client; the core compiles and runs cleanly without it.
 
+> **Local fork (`Ildourol/TortoiseBots-extended`, `vmangos-bots` branch):** the active host is the custom Turtle 1.18.1 VMaNGOS core `Ildourol/core`. The upstream quick-build below targets the original Tortoise host; for local VMaNGOS setup, the build matrix, migration staging and snapshot rules, follow [`docs/developers/vmangos-port.md`](docs/developers/vmangos-port.md) and [`AGENTS.md`](AGENTS.md).
+
 > [!TIP]
 > **New here? Start with [Getting Started](docs/play/getting-started.md)** — client setup, [TortoiseBotsManager](https://gitlab.com/tortoisebots/TortoiseBotsManager) (`/tbm`), bringing alts into your party, and the [feature table](docs/play/features.md).
 
@@ -18,9 +20,10 @@ An independent, native PlayerBots module for **Tortoise WoW 1.18.1** ([`tortoise
 - **Combat, dungeons & PvP:** Nine-class rotations with Turtle 1.18.1 custom abilities, LoS pullback pulls, CC discipline, wipe recovery, LFT backfill, and WSG/AB/AV matchmaking.
 - **Observability:** Live 2D browser map, Prometheus metrics, structured CSV logs, and in-game `/tbm` panel.
 
-## Quick Build
+## Quick Build (original Turtle host / upstream)
 
-Inside your `tortoise-wow` (`main` branch) checkout:
+Inside your `tortoise-wow` (`main` branch) checkout (for the local VMaNGOS host
+use the commands in [`docs/developers/vmangos-port.md`](docs/developers/vmangos-port.md)):
 
 ```bash
 git clone https://gitlab.com/tortoisebots/TortoiseBots.git modules/TortoiseBots
@@ -28,7 +31,7 @@ cmake -B build -DMODULES=static -DMODULE_TORTOISEBOTS=static
 cmake --build build -j"$(nproc)"
 ```
 
-Install copies `aiplayerbot.conf.dist` next to `mangosd.conf` and creates `aiplayerbot.conf` and `modules/tortoise_bots.conf` on first install only. Module SQL in `data/sql/world` and `data/sql/character` is applied automatically on startup.
+Install copies `aiplayerbot.conf.dist` next to `mangosd.conf` and creates `aiplayerbot.conf` and `modules/tortoise_bots.conf` on first install only. On the original Turtle host, module SQL in `data/sql/world` and `data/sql/character` is applied automatically on startup when its updater is enabled. On the active VMaNGOS host, the module runner skips `TortoiseBots`, so follow the staging and `characters.module_migrations` procedure in [`docs/developers/vmangos-port.md`](docs/developers/vmangos-port.md).
 
 ## Documentation
 

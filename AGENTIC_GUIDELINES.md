@@ -7,6 +7,28 @@ pull request answers for it.
 Agents working in this repository also follow [`AGENTS.md`](AGENTS.md); people
 follow [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## Scope: local fork vs upstream contribution
+
+The review, issue/PR and fresh-session workflow below is the default for
+**upstream contributions** to TortoiseBots (`gitlab.com/tortoisebots/TortoiseBots`).
+Local work in `Ildourol/TortoiseBots-extended` follows `AGENTS.md` and the
+procedures under `.agents/skills/` and `.agents/agents/`:
+
+- A maintainer task in the active T3 thread or an approved
+  `docs/PLANS.md`/`docs/AUDITS.md` entry is the local specification and approval
+  boundary; no remote issue, PR or push is required or allowed without explicit
+  instruction.
+- One T3 orchestration may run discovery, scoped worker implementation,
+  integration and an independent final review (fresh context for high-risk
+  changes); do not add repeated confirmations or split every step into a new
+  thread when the maintainer did not ask for it.
+- Evidence-first rules, read-only audit scope, optionality, bot-alive policy,
+  migration immutability and the local verification gate come from `AGENTS.md`.
+
+For upstream PRs, keep the workflow below unchanged: every step ends with a
+short text the submitter reads and corrects, each step starts in a fresh agent
+session, and the PR description is written by the person submitting it.
+
 ## Ground rules
 
 1. **Own the code.** Read and understand every line before you open the pull

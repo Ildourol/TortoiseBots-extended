@@ -11,11 +11,17 @@ relates_to:
 
 # HOST_API — current TortoiseBots host contract
 
-**Target:** Tortoise WoW 1.18.1 core
-
-The custom VMaNGOS host uses the [VMaNGOS port guide](vmangos-port.md) and its
-own source and snapshot preflight. It retains the headless lifetime contract
-and decodes synthesized packets into the target's typed handlers.
+**Targets:** the active custom Turtle 1.18.1 VMaNGOS host (`Ildourol/core`,
+`...\Turtle wow core\core`) and, as a supported compatibility target for shared
+paths, the original Turtle 1.18.1 host (`tortoise-wow-original-dev`, read-only
+AGPL-3.0 reference). The active host uses the [VMaNGOS port guide](vmangos-port.md)
+and its own source/snapshot preflight; it retains the headless lifetime
+contract and decodes synthesized packets into the target's typed handlers via
+`host/BotOpcode.h::HandleBotOpcode` (never raw `WorldPacket` to typed handlers,
+no hand-edited generated handlers; `vmangos-compat/VmangosSessionHandlers.h` and
+`gen_session_handlers.py` are donor-only and do not exist in Extended). The
+active host has no pdump character lock (`CharacterLocked` is compatibility-only)
+and no 5-second out-of-world reaper was found in `HeadlessSessionMgr`/`WorldSession`.
 **Purpose:** describe the implemented generic core/module boundary used by TortoiseBots.
 
 This file describes the current contract. Historical Phase 1 discovery and design
@@ -39,14 +45,32 @@ reintroduce `WorldSession::GetBot()`, `WorldSession::SetBot()`, `m_bot`,
 `sPlayerBotMgr`, `PlayerBotEntry`, or scattered bot checks in normal gameplay
 code.
 
-## 2. Compatible baseline
+## 2. Compatible baselines (host-specific)
 
-The supported core target is merged upstream `main`, not a candidate branch:
+Active VMaNGOS host (`Ildourol/core`, observed `main` `2ae216115`; baseline pin
+in `data/vmangos/baseline.json` is `f75436b16`, and the checkout is dirty/ahead —
+report drift, never treat latest HEAD as tested): its source/snapshot gate is
+`python tools/prepare_vmangos_migrations.py --core <active-core>` plus
+`bash tools/verify_penqle_host_contract.sh --core <active-core> --host vmangos`
+(headless/transport tokens under `src/game/Server/`, participant primitives,
+module CMake phases and the legacy/`BUILD_PLAYERBOTS` mutual-exclusion guard).
+The current script defaults to `--host auto` (detecting active `Server/` vs
+original root layout and failing closed on missing/ambiguous layout); the
+historical original-only Penqle script targeted the original Turtle layout
+below only and is not a valid active-host gate.
+
+Original Turtle host (read-only reference; `tortoise-wow/tortoise-wow`,
+AGPL-3.0) — supported compatibility target for shared paths:
 
 ```text
 Core: tortoise-wow/tortoise-wow main @ 5fafe43b
       ("Merging headless session and module API expansion")
 ```
+
+Its pre-build source gate is `bash tools/verify_penqle_host_contract.sh --core
+<original-core> --host original` (checks `src/game/` root layout tokens and
+source-wide legacy coupling scan). The historical upstream baseline notes below
+describe that original host contract.
 
 Every generic seam in this contract is merged upstream. The [#411](https://github.com/tortoise-wow/tortoise-wow/pull/411) and [#416](https://github.com/tortoise-wow/tortoise-wow/pull/416)
 candidates were superseded and closed; their combined surface landed through the
@@ -124,11 +148,15 @@ World::StopHeadlessSession(characterGuid, save)
 World::GetHeadlessSessionState(characterGuid)
 ```
 
-Start performs account, character, lock, ownership, duplicate, and live-player
-validation before constructing or dispatching anything. Stop hides pending
+Start performs account, character, ownership, duplicate, and live-player
+validation before constructing or dispatching anything (the active VMaNGOS host
+has no pdump character lock; `CharacterLocked` is kept for module compatibility;
+the original Turtle host still checks `IsCharacterLocked`). Stop hides pending
 cancellation, logout, deletion, and character-online cleanup. State hides the
 pending/active maps and reports `NotFound`, `Pending`, `Loading`, or `Active`.
-An active Headless session whose materialized player remains out of world for five seconds, while neither loading nor teleporting, is stopped and its character-online state is cleared. This generic recovery prevents a failed map or instance transfer from blocking a later Network reclaim.
+Source review found no 5-second out-of-world reaper in the active or original
+`HeadlessSessionMgr`/`WorldSession`; do not document or rely on one without
+observed source evidence.
 
 Headless sessions never enter the account-keyed Network map and never own
 `LoginDatabase` account `online` or `current_realm` state.
@@ -613,16 +641,21 @@ modules/TortoiseBots/
 `src/TortoiseBotsModule.cpp` is intentionally the only loader-recursed source.
 The broader source graph is registered by `TortoiseBots.cmake`.
 
-Normal native selection:
+Native selection on the active VMaNGOS host (actual CMake options; there is no
+`BUILD_LEGACY_PLAYERBOTS` option):
 
 ```text
-BUILD_LEGACY_PLAYERBOTS=OFF
-MODULES=static
-MODULE_TORTOISEBOTS=static
+-DMODULES=disabled -DMODULE_TORTOISEBOTS=static -DBUILD_PLAYERBOTS=OFF -DTORTOISEBOTS_DASHBOARD_DOWNLOAD=OFF
 ```
 
-`BUILD_LEGACY_PLAYERBOTS` controls the separate legacy escape hatch; it is not
-the native module selector.
+`BUILD_PLAYERBOTS` controls the separate legacy VMaNGOS PlayerBots escape
+hatch (default OFF); it is not the native module selector. `BUILD_PLAYERBOTS=ON`
+combined with TortoiseBots enabled is rejected at configure by design. A
+genuinely bot-free build is `-DMODULES=disabled -DBUILD_PLAYERBOTS=OFF`; the
+legacy-enabled build is a separate compatibility test, not the bot-free proof.
+All-modules builds use `-DMODULES=static -DMODULE_TORTOISEBOTS=static` with the
+same OFF flags. `TORTOISEBOTS_DASHBOARD_DOWNLOAD` defaults ON and downloads the
+dashboard during configure; pass OFF for isolated builds.
 
 Static module compile definitions, include paths and the compatibility PCH are
 applied from this repository's `TortoiseBots.cmake` through the core's module
@@ -1021,10 +1054,15 @@ Before adding another core seam, establish that:
 
 1. the behavior cannot live entirely inside TortoiseBots;
 2. no current generic hook/API exposes it;
-3. the proposed seam is a real generic core concept, not a bot special case.
+3. the proposed seam is a real generic core concept, not a bot special case;
+4. owner approval is obtained in a separate authorized core task, with the
+   minimal seam, dependencies, both-host impact, expected tests and contract
+   fixture updates documented (no core edits from module-only tasks).
 
 If the design would make PlayerBots-specific checks spread through normal
-core gameplay code, redesign it.
+core gameplay code, redesign it. Preserve synchronous same-tick behavior when
+a caller reads the resulting state; only cross-thread input/chat/packets queue
+to the world-tick drain.
 
 ## Raid boss diagnostics (module only)
 

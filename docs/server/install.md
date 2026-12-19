@@ -70,9 +70,9 @@ On install:
 
 ### SQL Migrations
 
-Module database updates live in `data/sql/world/` and `data/sql/character/` of the module source tree. The core's automatic database updater reads these directories and applies new migrations at startup. No manual SQL patches needed.
+Module database updates live in `data/sql/world/` and `data/sql/character/` of the module source tree. On the **original Turtle host**, the automatic database updater reads these directories and applies pending migrations at startup when enabled. On the **active custom VMaNGOS host** (`Ildourol/core`), the core's `[ModuleSQL]` runner (disabled by default) explicitly skips `TortoiseBots`; character migrations must be staged outside both checkouts, applied in filename order, verified, and registered in `characters.module_migrations` as `<id>_char.sql` under module `TortoiseBots` (not `characters.migrations`). Follow the [port guide](../developers/vmangos-port.md) for the staged procedure and never replay original module world SQL on the converted snapshot.
 
-> Caution: the updater applies every pending migration file it finds, including ones older than your newest applied migration (for example after a crash, a stale container, or a restored database). If your world database holds custom or hand-applied rows, either set `Database.AutoUpdate.Enabled = 0` in `mangosd.conf` before restarting and apply migrations by hand, or keep a known-good backup and confirm the pending list first. See `CONTRIBUTING.md` (migrations are re-run when their content changes).
+> Caution: updater behavior differs by host. The original Turtle updater tracks content hashes and can re-run a changed file, and both hosts may apply pending files found in configured roots (for example after a crash, stale container or restored database). Neither makes DDL transactional, and content re-run is never permission to edit an applied migration: never edit, rename or delete an applied migration; add a new forward migration. If your world database holds custom or hand-applied rows, back it up and confirm the pending list first (or disable auto-update and apply reviewed migrations manually). See [`CONTRIBUTING.md`](../../CONTRIBUTING.md) and [`AGENTS.md`](../../AGENTS.md).
 
 ## Verifying Your Build Version
 
@@ -102,5 +102,5 @@ If the log shows `dev`, the build had no readable root `TORTOISEBOTS_VERSION.txt
    cmake --build build -j"$(nproc)"
    cmake --install build
    ```
-3. Restart `mangosd`. The core auto-updater applies new SQL migrations automatically, and your `aiplayerbot.conf` settings stay intact. If the database may hold custom content or a stale container may have rendered an old config, check the pending migrations first (or set `Database.AutoUpdate.Enabled = 0` and apply them by hand).
+3. Restart `mangosd`. On the original Turtle host the auto-updater applies new SQL migrations automatically when enabled; on the active VMaNGOS host follow the staging/`module_migrations` procedure in the port guide, and your `aiplayerbot.conf` settings stay intact. If the database may hold custom content or a stale container may have rendered an old config, check the pending migrations first (or set `Database.AutoUpdate.Enabled = 0` and apply reviewed SQL by hand).
 4. If the update adds new settings, check `aiplayerbot.conf.dist` and merge the keys you want.

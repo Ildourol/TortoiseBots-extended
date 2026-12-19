@@ -4,13 +4,59 @@ Thanks for helping make PlayerBots better for Tortoise WoW. Bug reports,
 feature ideas, documentation improvements, testing, and code contributions are
 all welcome.
 
-## How work flows
+## Working on this fork (Kept local VMaNGOS workflow)
+
+This section governs local work in `Ildourol/TortoiseBots-extended` on the
+`vmangos-bots` integration branch; the **Upstream contribution to TortoiseBots**
+section below applies only when the maintainer explicitly directs a
+contribution upstream.
+
+- **Active host:** the custom Turtle 1.18.1 VMaNGOS core
+  `C:\Users\Admin\AntigravityProfiles\Projects Twow\Turtle wow core\core`
+  (`Ildourol/core`). The original Turtle host (`tortoise-wow-original-dev`) and
+  original module (`TortoiseBots-original-dev`) are read-only references.
+- **Local specification and approval:** the maintainer's task in the active T3
+  thread, or an approved entry in `docs/PLANS.md`/`docs/AUDITS.md`, is the local
+  specification and merge approval. A remote issue or PR is not required for
+  local work; do not create remote issues, PRs or pushes without explicit
+  instruction. Optional branches use `feat/<topic>`, `fix/<topic>` or
+  `docs/<topic>`; never push `origin/main` or upstream remotes.
+- **Agents:** follow [`AGENTS.md`](AGENTS.md) and the procedures under
+  `.agents/skills/` / `.agents/agents/`. One T3 orchestration may run the
+  authorized local stages with an independent final review for high-risk work.
+- **Verification:** use the minimum gate in `AGENTS.md` (OKF, policy,
+  migration-policy, unit tests and `git diff --check` for governance/docs);
+  compile/link, SQL, startup and in-game evidence stay distinct. For the
+  VMaNGOS build matrix, migration staging and snapshot rules, read
+  [`docs/developers/vmangos-port.md`](docs/developers/vmangos-port.md).
+- **Local database rules:** active module migrations live only in
+  `data/sql/world/` and `data/sql/character/` named
+  `YYYYMMDDHHMMSS_<world|char>.sql`. Applied, published, distributed, sealed or
+  unknown-status migrations are immutable: never edit, rename, delete or move
+  one; add a new forward migration. VMaNGOS tracks migrations by filename/ID,
+  not by content hash (the original Turtle host's content hash/re-run behavior
+  is original-host-only and never permission to edit an applied migration).
+  `TortoiseBots` is skipped by the active core's `[ModuleSQL]` runner; stage
+  character migrations through `tools/prepare_vmangos_migrations.py`, apply in
+  filename order, verify, then register them in `characters.module_migrations`
+  as `<id>_char.sql` under module `TortoiseBots` — never in
+  `characters.migrations`. MariaDB is the local deployment database; preserve
+  original-host portable SQL constraints on shared paths without requiring a
+  local MySQL installation.
+
+## Upstream contribution to TortoiseBots
+
+The workflow below applies when the maintainer explicitly directs a
+contribution to `gitlab.com/tortoisebots/TortoiseBots` (or its documented
+upstream mirrors). The upstream target host is the original
+[`tortoise-wow`](https://github.com/tortoise-wow/tortoise-wow) `main`
+(AGPL-3.0), not the local VMaNGOS fork.
 
 ```text
 issue  ->  your branch  ->  PR into dev (owner approves)  ->  dev into main (owner, release)
 ```
 
-1. **Every change has an issue.** Before a pull request, there is a
+1. **Every upstream change has an issue.** Before a pull request, there is a
    **Feature spec** issue (what it does, how a player turns it on, its
    default, what it does not cover) or a **Bug report**. A **Feature request**
    is an idea; it becomes work once someone writes the spec for it. Search the
@@ -45,14 +91,15 @@ can be short.
 
 Using an AI agent? Read [`AGENTIC_GUIDELINES.md`](AGENTIC_GUIDELINES.md).
 
-## Current core target
+## Upstream core target and PR branch
 
-TortoiseBots targets the `main` branch of
+Upstream TortoiseBots contributions target the `main` branch of
 [`tortoise-wow`](https://github.com/tortoise-wow/tortoise-wow). Build and test
-integration changes against `main`.
+upstream integration changes against `main`.
 
-Pull requests for this repository target TortoiseBots' `dev` branch (or a
-feature branch, see above), never `main`.
+Upstream pull requests target TortoiseBots' `dev` branch (or a feature branch,
+see above), never `main`. (Local fork work uses the section at the top of this
+file.)
 
 ## Project guidelines
 
@@ -62,13 +109,22 @@ feature branch, see above), never `main`.
 - Do not reintroduce direct bot coupling such as `WorldSession::GetBot()` or
   `m_bot` into normal core gameplay code.
 - Keep SQL migrations in the appropriate `data/sql/world` or `data/sql/character`
-  directory, use a timestamped filename, and comment non-obvious statements.
-- Migrations must run on both MySQL 8 and MariaDB: no MariaDB-only syntax like
-  `ADD COLUMN IF NOT EXISTS`. Use the `information_schema` + `PREPARE` pattern for
-  idempotent column changes. The updater re-runs a migration whose content changed
-  and has no `DELIMITER` support.
+  directory, use a timestamped `YYYYMMDDHHMMSS_<world|char>.sql` filename, and
+  comment non-obvious statements. Module SQL must not contain line-start
+  `DELIMITER` directives or `/*!...*/` statements (the active/core module
+  updaters do not support them). Never edit, rename or delete an applied
+  migration; add a new forward migration.
+- Preserve original-host portable SQL constraints on shared paths (no
+  MariaDB-only syntax such as `ADD COLUMN IF NOT EXISTS`; use the
+  `information_schema` + `PREPARE` pattern for idempotent column changes, and
+  design replay-safe statements where appropriate). The original Turtle
+  updater hashes file content and re-runs changed files, while the active
+  VMaNGOS host tracks IDs by filename; neither permits editing applied SQL, and
+  neither makes multi-statement SQL transactional across DDL.
 - If behavior is adapted from another project, name the source repository and
-  commit in the pull request description.
+  commit in the pull request description, retain notices, and record the donor
+  mapping in `docs/developers/data/donor-map.tsv` (new donors also in
+  `docs/developers/licensing-audit.md`).
 - Comment the code only where it cannot explain itself: a non-obvious reason,
   not a description of what the next line does. Leave issue and pull request
   numbers, "fixes ...", "ported from ..." and other history out of the code;
