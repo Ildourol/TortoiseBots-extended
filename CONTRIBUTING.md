@@ -12,7 +12,7 @@ section below applies only when the maintainer explicitly directs a
 contribution upstream.
 
 - **Active host:** the custom Turtle 1.18.1 VMaNGOS core
-  `C:\Users\Admin\AntigravityProfiles\Projects Twow\Turtle wow core\core`
+  `C:\Users\Admin\AntigravityProfiles\Projects Twow\development\core`
   (`Ildourol/core`). The original Turtle host (`tortoise-wow-original-dev`) and
   original module (`TortoiseBots-original-dev`) are read-only references.
 - **Local specification and approval:** the maintainer's task in the active T3
