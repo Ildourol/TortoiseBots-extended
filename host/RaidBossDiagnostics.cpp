@@ -14,7 +14,8 @@ namespace TortoiseBots {
 namespace {
 bool EngagedBoss(Creature* boss)
 {
-    return boss && boss->IsWorldBoss() && boss->GetMap() && boss->GetMap()->IsRaid() &&
+    Map* const map = boss ? boss->FindMap() : nullptr;
+    return boss && boss->IsWorldBoss() && map && map->IsRaid() &&
         boss->IsAlive() && boss->IsInCombat() && !boss->IsInEvadeMode();
 }
 
@@ -85,8 +86,9 @@ void RaidBossDiagnostics::OnUnitUpdate(Unit* unit, uint32 diff)
 
 void RaidBossDiagnostics::OnUnitExitCombat(Unit* unit)
 {
+    Map* const map = unit ? unit->FindMap() : nullptr;
     if (!unit || !unit->IsCreature() || !static_cast<Creature*>(unit)->IsWorldBoss() ||
-        !unit->GetMap() || !unit->GetMap()->IsRaid()) return;
+        !map || !map->IsRaid()) return;
     std::lock_guard<std::mutex> guard(mutex);
     clocks.erase(Identity(unit));
 }
@@ -102,13 +104,14 @@ void RaidBossDiagnostics::ObservePacket(WorldSession* session, WorldPacket const
     // worker or world thread, where player/AI lifetime is stable. Never route
     // asynchronous chat or channel packets through these object reads.
     Player* victim = session->GetPlayer();
-    if (!victim || !victim->IsInWorld() || !victim->GetMap()->IsRaid() ||
+    Map* const victimMap = victim ? victim->FindMap() : nullptr;
+    if (!victim || !victim->IsInWorld() || !victimMap || !victimMap->IsRaid() ||
         (!victim->GetGroup() && !PlayerbotAIStorage::Instance().GetAI(victim))) return;
 
     RaidBossLog::Damage damage;
     if (!RaidBossLog::ParseDamage(packet.contents(), packet.size(), damage) ||
         !RaidBossLog::VictimCopy(victim->GetObjectGuid().GetRawValue(), damage)) return;
-    Creature* boss = victim->GetMap()->GetCreature(ObjectGuid(damage.caster));
+    Creature* boss = victimMap->GetCreature(ObjectGuid(damage.caster));
     if (!EngagedBoss(boss)) return;
     // Only the victim's session copy: broadcasts to other players/bots do not duplicate rows.
     // This packet is emitted before application on the normal direct-damage path.

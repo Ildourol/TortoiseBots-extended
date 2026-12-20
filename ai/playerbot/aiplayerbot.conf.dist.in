@@ -7904,7 +7904,7 @@ AiPlayerbot.WorkerPool.Enabled = 1
 AiPlayerbot.WorkerPool.Threads = 0
 AiPlayerbot.WorkerPool.MaxAutoThreads = 8
 AiPlayerbot.WorkerPool.MinBatchSize = 4
-AiPlayerbot.WorkerPool.PrewarmCap = 256
+AiPlayerbot.WorkerPool.PrewarmCap = 64
 AiPlayerbot.WorkerPool.PrewarmCombatValues = 1
 AiPlayerbot.TravelWorkers = 5
 

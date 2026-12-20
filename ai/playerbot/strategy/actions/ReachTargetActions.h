@@ -1020,12 +1020,13 @@ namespace ai
     // `groundZ` set. One height query, and only for a pull's own reach.
     inline bool AirbornePullGround(Unit* target, float& groundZ)
     {
-        if (!target || !target->GetMap())
+        Map* const map = target ? target->FindMap() : nullptr;
+        if (!map)
             return false;
         float const x = target->GetPositionX();
         float const y = target->GetPositionY();
         float const z = target->GetPositionZ();
-        float const floor = target->GetMap()->GetHeight(x, y, z, true);
+        float const floor = map->GetHeight(x, y, z, true);
         if (floor <= INVALID_HEIGHT || !PullTargetAirborne(true, z, floor))
             return false;
         groundZ = floor;

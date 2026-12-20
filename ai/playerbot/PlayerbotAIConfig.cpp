@@ -1518,7 +1518,7 @@ bool PlayerbotAIConfig::Initialize()
     workerPoolThreads = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.WorkerPool.Threads", 0), 0, 32));
     workerPoolMaxAutoThreads = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.WorkerPool.MaxAutoThreads", 8), 1, 32));
     workerPoolMinBatchSize = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.WorkerPool.MinBatchSize", 4), 1, 256));
-    workerPoolPrewarmCap = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.WorkerPool.PrewarmCap", 256), 0, 4096));
+    workerPoolPrewarmCap = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.WorkerPool.PrewarmCap", 64), 0, 4096));
     workerPoolPrewarmCombatValues = config.GetBoolDefault("AiPlayerbot.WorkerPool.PrewarmCombatValues", true);
     travelWorkers = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.TravelWorkers", 5), 1, 32));
     if (generateFishLocations)

@@ -1038,7 +1038,7 @@ public:
 
             AiObjectContext* context = ai->GetAiObjectContext();
 
-            Map* map = bot->GetMap();
+            Map* map = bot->FindMap();
 
             if (map)
             {
@@ -1055,7 +1055,7 @@ public:
                 }
             }
 
-            if (bot->GetTerrain())
+            if (map)
             {
                 std::string name = WorldPosition(bot).GetAreaName(true, true);
                 std::string filter = name;

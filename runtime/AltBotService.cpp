@@ -168,9 +168,9 @@ AltBotLocation DescribeLocation(Player* bot)
     where.alive = bot->IsAlive();
     where.inBattleGround = bot->InBattleGround();
     where.onTransport = bot->GetTransport() != nullptr;
-    // bot->GetMap() is null only while the bot is between maps: fail closed
+    // FindMap() is null while the bot is between maps: fail closed
     // (no relocation) rather than guessing dungeon-ness from the map id.
-    if (Map const* map = bot->GetMap())
+    if (Map const* map = bot->FindMap())
     {
         where.instanceableMap = map->Instanceable();
         where.dungeonMap = map->IsDungeon();
@@ -330,7 +330,8 @@ void AltBotService::Update()
     for (ObjectGuid const& guid : stray)
     {
         Player* bot = sObjectAccessor.FindPlayer(guid);
-        if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        Map const* map = bot ? bot->FindMap() : nullptr;
+        if (!map || !map->IsDungeon())
             continue;
         if (!ShouldAltBotLeaveInstance(true, bot->IsInWorld(), bot->IsAlive(), bot->IsBeingTeleported(),
                 true, bot->GetGroup() != nullptr, !GroupAloneOnMap(bot)))
@@ -442,7 +443,8 @@ void AltBotService::DisplacePoolBot(Session& session, Player* alt)
         c.level = bot->GetLevel();
         c.grouped = bot->GetGroup() != nullptr;
         c.inCombat = bot->IsInCombat();
-        c.inInstance = bot->GetMap() && bot->GetMap()->Instanceable();
+        Map const* map = bot->FindMap();
+        c.inInstance = map && map->Instanceable();
         c.hasMaster = !record->masterGuid.IsEmpty();
         candidates.push_back(c);
         players.push_back(bot);

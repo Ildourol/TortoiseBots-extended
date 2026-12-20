@@ -986,7 +986,8 @@ void BotManager::SweepAbandonedInstanceBots(uint32_t diff)
         facts.inWorld = p && p->IsInWorld();
         facts.beingTeleported = p && p->IsBeingTeleported();
         facts.inBattleground = p && p->InBattleGround();
-        facts.onInstanceMap = p && p->GetMap() && (p->GetMap()->IsDungeon() || p->GetMap()->IsRaid());
+        Map const* currentMap = p ? p->FindMap() : nullptr;
+        facts.onInstanceMap = currentMap && (currentMap->IsDungeon() || currentMap->IsRaid());
         facts.randomOrAutonomous = rec.random || AltBotService::Instance().IsAutonomous(key);
         facts.inWorldLifecycle = rec.lifecycle == BotLifecycle::InWorld;
         facts.hired = HireLifecycle::Instance().IsHired(rec.characterGuid);
@@ -1870,7 +1871,7 @@ void BotManager::PrewarmSpatialCaches(std::vector<uint32_t> const& guids, size_t
             continue;
         PlayerbotAI* ai = entry.aiAdapter->GetAI();
         ::Player* bot = ai ? ai->GetBot() : nullptr;
-        if (!bot || !bot->IsInWorld() || bot->IsBeingTeleported() || !bot->GetMap())
+        if (!bot || !bot->IsInWorld() || bot->IsBeingTeleported() || !bot->FindMap())
             continue;
         uint64_t const mapKey = (static_cast<uint64_t>(bot->GetMapId()) << 32) | bot->GetInstanceId();
         buckets[mapKey].push_back(ai);
@@ -3227,7 +3228,7 @@ void BotManager::UpdatePacketBridgeTest(uint32_t diff)
             syntheticNetwork->SetPlayer(nullptr);
             delete syntheticNetwork;
 
-            Map* botMap = bot->GetMap();
+            Map* botMap = bot->FindMap();
             if (!botMap)
             {
                 sLog.outError("TortoiseBots: PacketBridgeTest missing bot map before stranded-session check");

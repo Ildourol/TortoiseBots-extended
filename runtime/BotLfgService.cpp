@@ -200,7 +200,8 @@ std::vector<BotLfgService::Scanned> BotLfgService::ScanCandidates()
         ObjectGuid guid = bot->GetObjectGuid();
         facts.lftQueued = sLFTMgr.IsQueued(guid) || sLFTMgr.IsInOffer(guid);
         facts.battleground = bot->InBattleGround() || bot->InBattleGroundQueue();
-        facts.onInstanceMap = bot->GetMap() && bot->GetMap()->Instanceable();
+        Map* const map = bot->FindMap();
+        facts.onInstanceMap = map && map->Instanceable();
         facts.alive = bot->IsAlive();
         facts.busy = bot->IsBeingTeleported() || bot->IsTaxiFlying() || bot->IsInCombat();
         facts.level = bot->GetLevel();

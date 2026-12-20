@@ -1069,7 +1069,8 @@ void RestoreCommanderThreatBackoff(uint64 botRaw)
 
 bool OnInstanceMap(Player* bot)
 {
-    return bot && bot->GetMap() && (bot->GetMap()->IsDungeon() || bot->GetMap()->IsRaid());
+    Map* const map = bot ? bot->FindMap() : nullptr;
+    return map && (map->IsDungeon() || map->IsRaid());
 }
 
 // Gives a bot that left the binding the open-world kit the binding took off
