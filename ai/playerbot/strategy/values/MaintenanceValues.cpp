@@ -272,7 +272,10 @@ bool ai::HasRewardableFinishedQuest(PlayerbotAI* ai)
 
 GuidPosition ai::NearbyServiceTarget(PlayerbotAI* ai)
 {
-    Player* bot = ai->GetBot();
+    Player* bot = ai ? ai->GetBot() : nullptr;
+    if (!bot || !bot->IsInWorld() || !bot->FindMap() || bot->IsBeingTeleported())
+        return GuidPosition();
+
     AiObjectContext* context = ai->GetAiObjectContext();
 
     //Random pool bots only, and only while idle: a bot with a player master or a

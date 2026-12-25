@@ -133,7 +133,10 @@ bool AcceptAllQuestsAction::WouldAcceptQuest(PlayerbotAI* ai, Player* bot, Quest
 //is true, so it cannot park itself at a giver whose quests are all blocked.
 bool AcceptAllQuestsAction::OffersAcceptableQuest(PlayerbotAI* ai, Player* bot, WorldObject* questGiver)
 {
-    if (!questGiver)
+    if (!bot || !bot->IsInWorld() || !bot->FindMap() || bot->IsBeingTeleported() || !bot->PlayerTalkClass)
+        return false;
+
+    if (!questGiver || !questGiver->IsInWorld() || questGiver->FindMap() != bot->FindMap())
         return false;
 
     bot->PrepareQuestMenu(questGiver->getObjectGuid());
