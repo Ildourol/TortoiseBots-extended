@@ -665,10 +665,11 @@ bool RollAction::RollOnItemInSlot(RollVote vote, ObjectGuid lootGuid, uint32 slo
 bool RollAction::RealPlayerMayNeed(ObjectGuid lootGuid, ItemQualifier& itemQualifier, ObjectGuid seenVoter, uint8 seenVote)
 {
     const ItemPrototype* proto = itemQualifier.GetProto();
-    if (!proto || !bot->GetGroup() || !bot->GetMap())
+    Map* const map = bot->FindMap();
+    if (!proto || !bot->GetGroup() || !map)
         return false;
 
-    Creature* lootTarget = bot->GetMap()->GetCreature(lootGuid);
+    Creature* lootTarget = map->GetCreature(lootGuid);
 
     bool const yieldUnseenUsable = TortoiseBots::HireLifecycle::Instance().IsHired(bot->GetObjectGuid()) &&
         ai->HasRealPlayerMaster();
@@ -699,14 +700,15 @@ bool RollAction::RealPlayerMayNeed(ObjectGuid lootGuid, ItemQualifier& itemQuali
 bool RollAction::ShouldWaitForPlayers(ObjectGuid lootGuid, uint32 slot)
 {
     Group* group = bot->GetGroup();
-    if (!group || !bot->GetMap())
+    Map* const map = bot->FindMap();
+    if (!group || !map)
         return false;
 
     if (TortoiseBots::HireLifecycle::Instance().IsHired(bot->GetObjectGuid()) && ai->HasRealPlayerMaster())
         return false;
 
     bool anyRealPlayer = false;
-    Creature* lootTarget = bot->GetMap()->GetCreature(lootGuid);
+    Creature* lootTarget = map->GetCreature(lootGuid);
     for (Player* member : ai->GetPlayersInGroup())
     {
         if (member == bot || !member->IsInWorld() || member->GetMapId() != bot->GetMapId())
@@ -762,7 +764,8 @@ bool RollAction::AllRealRollersVoted(ObjectGuid lootGuid, uint32 slot)
     Loot* loot = sLootMgr.GetLoot(bot, lootGuid);
     LootItem* item = (loot && slot < loot->items.size()) ? &loot->items[slot] : nullptr;
 
-    Creature* lootTarget = bot->GetMap() ? bot->GetMap()->GetCreature(lootGuid) : nullptr;
+    Map* const map = bot->FindMap();
+    Creature* lootTarget = map ? map->GetCreature(lootGuid) : nullptr;
     LootVoteMap seenVotes = AI_VALUE(LootVoteMap, "seen need rolls");
 
     for (Player* member : ai->GetPlayersInGroup())

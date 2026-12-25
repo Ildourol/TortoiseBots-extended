@@ -37,7 +37,8 @@ Unit* ai::RaidHealingAnchor(PlayerbotAI* ai)
     if (Player* assigned = PatchwerkHealingTarget(ai)) return assigned;
     Player* bot = ai->GetBot();
     Group* group = bot->GetGroup();
-    if (!group || !group->IsRaidGroup() || !bot->GetMap()->IsRaid() || !ai->IsHeal(bot) ||
+    Map* const botMap = bot->FindMap();
+    if (!group || !group->IsRaidGroup() || !botMap || !botMap->IsRaid() || !ai->IsHeal(bot) ||
         ai->HasStrategy("focus heal targets", BotState::BOT_STATE_COMBAT))
         return nullptr;
     for (Player* member : LiveGroupMembers(group))
@@ -57,7 +58,8 @@ bool RaidTankHealingValue::Calculate()
     if (bot->GetMapId() != 533) return false;
     if (PatchwerkHealingTarget(ai)) return true;
     Group* group = bot->GetGroup();
-    if (!group || !group->IsRaidGroup() || !bot->GetMap()->IsRaid() || !ai->IsHeal(bot))
+    Map* const botMap = bot->FindMap();
+    if (!group || !group->IsRaidGroup() || !botMap || !botMap->IsRaid() || !ai->IsHeal(bot))
         return false;
     // Get into healing range during the opening, even before the first hit.
     // Reach retains the player's stay order and all existing movement checks.

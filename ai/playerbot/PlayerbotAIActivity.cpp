@@ -168,7 +168,8 @@ ActivePiorityType PlayerbotAI::GetPriorityType()
     if (IsInRealGuild())
         return ActivePiorityType::PLAYER_GUILD;
 
-    if (bot->IsBeingTeleported() || !bot->IsInWorld() || !bot->GetMap()->HavePlayers())
+    Map* const botMap = bot->IsInWorld() ? bot->FindMap() : nullptr;
+    if (bot->IsBeingTeleported() || !botMap || !botMap->HavePlayers())
         return ActivePiorityType::IN_INACTIVE_MAP;
 
     return ActivePiorityType::IN_ACTIVE_AREA;

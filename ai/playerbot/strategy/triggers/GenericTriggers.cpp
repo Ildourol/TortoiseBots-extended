@@ -481,7 +481,8 @@ bool OutNumberedTrigger::IsActive()
         return false;
 
     // Don't trigger if the bot is a dungeon or raid
-    if (!bot->IsInWorld() || bot->IsBeingTeleported() || bot->GetMap()->IsDungeon() || bot->GetMap()->IsRaid())
+    Map* const botMap = bot->IsInWorld() ? bot->FindMap() : nullptr;
+    if (!botMap || bot->IsBeingTeleported() || botMap->IsDungeon() || botMap->IsRaid())
         return false;
 
     // Don't trigger if the bot is in a raid group
@@ -1474,8 +1475,9 @@ bool HasCcTargetTrigger::CcTargetPending()
     // (loose add on a healer/caster, unattacked, undotted) in dungeons.
     // Explicit marks still win: CcTargetValue returns the assigned target
     // first, so an assigned bot never falls through to its auto pick.
+    Map* const botMap = bot->IsInWorld() ? bot->FindMap() : nullptr;
     if (!ai->HasStrategy("auto cc", BotState::BOT_STATE_COMBAT) &&
-        bot->IsInWorld() && bot->GetMap() && bot->GetMap()->IsDungeon() && !bot->GetMap()->IsRaid())
+        botMap && botMap->IsDungeon() && !botMap->IsRaid())
     {
         Unit* rtiCcTarget = AI_VALUE(Unit*, "rti cc target");
         if (!rtiCcTarget)

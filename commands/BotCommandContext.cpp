@@ -279,7 +279,9 @@ static ai::PullCandidateFacts PullCandidateFactsFor(Player* requester, Player* b
         return facts;
     facts.inWorld = bot->IsInWorld();
     facts.alive = bot->IsAlive();
-    facts.sameMap = bot->GetMap() == requester->GetMap();
+    Map* const botMap = bot->FindMap();
+    Map* const reqMap = requester->FindMap();
+    facts.sameMap = botMap && reqMap && botMap == reqMap;
     facts.combatFlag = bot->IsInCombat();
     facts.hasVictim = bot->GetVictim() != nullptr;
     facts.hasAttackers = !bot->GetAttackers().empty();
@@ -589,9 +591,10 @@ Player* ResolveInterruptExecutor(BotCommandContext const& context, Unit* target,
         return nullptr;
     }
 
+    Map* const targetMap = target->FindMap();
     auto tryBot = [&](Player* bot) -> Player*
     {
-        if (!IsLiveHeadlessBot(bot) || bot->GetMap() != target->GetMap())
+        if (!IsLiveHeadlessBot(bot) || !targetMap || bot->FindMap() != targetMap)
             return nullptr;
 
         PlayerbotAI* ai = PlayerbotAIStorage::Instance().GetAI(bot);
@@ -705,8 +708,9 @@ static std::string FindCcAction(PlayerbotAI* ai, Unit* target, std::string const
         if (SpellEntry const* info = sServerFacade.LookupSpellInfo(context->GetValue<uint32>("spell id", spell)->Get()))
         {
             Player* bot = ai->GetBot();
+            Map* const botMap = bot->FindMap();
             if ((info->Attributes & SPELL_ATTR_OUTDOORS_ONLY) &&
-                !bot->GetMap()->GetTerrain()->IsOutdoors(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()))
+                (!botMap || !botMap->GetTerrain()->IsOutdoors(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ())))
             {
                 anyOutdoorsOnly = true;
                 outdoorsSpell = spell;

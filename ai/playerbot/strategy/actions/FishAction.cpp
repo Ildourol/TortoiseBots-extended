@@ -162,9 +162,10 @@ namespace
     // surface is only trusted when it sits above the lakebed under it.
     float FishableWaterLevelAt(Player* bot, float x, float y, float z)
     {
-        if (!bot || !bot->GetMap())
+        Map* const map = bot ? bot->FindMap() : nullptr;
+        if (!map)
             return INVALID_HEIGHT;
-        TerrainInfo const* terrain = bot->GetMap()->GetTerrain();
+        TerrainInfo const* terrain = map->GetTerrain();
         if (!terrain)
             return INVALID_HEIGHT;
         float ground = 0.0f;
@@ -192,7 +193,8 @@ namespace
 
 static WorldPosition FindNearbyWater(Player* bot, WorldPosition const& from, float searchRadius)
 {
-    if (!bot || !bot->GetMap() || !from)
+    Map* const map = bot ? bot->FindMap() : nullptr;
+    if (!map || !from)
         return WorldPosition();
     // Shared verdict first: another bot already searched this map cell.
     {
@@ -217,7 +219,7 @@ static WorldPosition FindNearbyWater(Player* bot, WorldPosition const& from, flo
             if (waterZ <= INVALID_HEIGHT)
                 continue;
             float const botZ = bot->GetPositionZ() + bot->GetCollisionHeight();
-            if (!bot->GetMap()->isInLineOfSight(bot->GetPositionX(), bot->GetPositionY(), botZ, checkX, checkY, waterZ))
+            if (!map->isInLineOfSight(bot->GetPositionX(), bot->GetPositionY(), botZ, checkX, checkY, waterZ))
                 continue;
             found.emplace_back(WorldPosition(bot->GetMapId(), checkX, checkY, waterZ));
         }
@@ -263,7 +265,8 @@ WorldPosition ai::FindNearbyFishingHole(PlayerbotAI* ai, Player* bot, float sear
 
 WorldPosition ai::GetShoreCastSpot(Player* bot, WorldPosition const& from, WorldPosition const& water)
 {
-    if (!bot || !bot->GetMap() || !from || !water)
+    Map* const map = bot ? bot->FindMap() : nullptr;
+    if (!map || !from || !water)
         return WorldPosition();
     float const dx = water.getX() - from.getX();
     float const dy = water.getY() - from.getY();
@@ -273,16 +276,16 @@ WorldPosition ai::GetShoreCastSpot(Player* bot, WorldPosition const& from, World
     if (!ai::FishingCastInRange(dist2d))
         return WorldPosition();
     // Dry land underfoot: the bot fishes from the bank, never from the swim.
-    TerrainInfo const* terrain = bot->GetMap()->GetTerrain();
+    TerrainInfo const* terrain = map->GetTerrain();
     if (terrain && terrain->IsInWater(from.getX(), from.getY(), from.getZ()))
         return WorldPosition();
-    float const ground = bot->GetMap()->GetHeight(from.getX(), from.getY(), from.getZ(), true);
+    float const ground = map->GetHeight(from.getX(), from.getY(), from.getZ(), true);
     if (ground <= INVALID_HEIGHT)
         return WorldPosition();
     if ((water.getZ() - 0.5f) > from.getZ() && (water.getZ() - 0.5f) > ground)
         return WorldPosition();
     float const botZ = bot->GetPositionZ() + bot->GetCollisionHeight();
-    if (!bot->GetMap()->isInLineOfSight(bot->GetPositionX(), bot->GetPositionY(), botZ, water.getX(), water.getY(), water.getZ()))
+    if (!map->isInLineOfSight(bot->GetPositionX(), bot->GetPositionY(), botZ, water.getX(), water.getY(), water.getZ()))
         return WorldPosition();
     WorldPosition spot(from);
     spot.setO(atan2(dy, dx));
@@ -291,7 +294,8 @@ WorldPosition ai::GetShoreCastSpot(Player* bot, WorldPosition const& from, World
 
 WorldPosition ai::StepTowardFishableWater(Player* bot, WorldPosition const& from, WorldPosition const& water, float searchRadius)
 {
-    if (!bot || !bot->GetMap() || !from || !water)
+    Map* const map = bot ? bot->FindMap() : nullptr;
+    if (!map || !from || !water)
         return WorldPosition();
     float const dx = water.getX() - from.getX();
     float const dy = water.getY() - from.getY();
@@ -307,7 +311,7 @@ WorldPosition ai::StepTowardFishableWater(Player* bot, WorldPosition const& from
         float const t = back / dist2d;
         float const sx = from.getX() + dx * t;
         float const sy = from.getY() + dy * t;
-        float const standZ = bot->GetMap()->GetHeight(sx, sy, from.getZ(), true);
+        float const standZ = map->GetHeight(sx, sy, from.getZ(), true);
         if (standZ <= INVALID_HEIGHT)
             continue;
         WorldPosition const stand(bot->GetMapId(), sx, sy, standZ);

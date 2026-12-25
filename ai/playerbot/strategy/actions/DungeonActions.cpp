@@ -569,15 +569,16 @@ bool RaidSpreadAction::isUseful()
 RaidSpreadAction::HoverCastHold RaidSpreadAction::HoverCastVerdict()
 {
     Unit* target = AI_VALUE(Unit*, "current target");
-    if (!target || !bot->GetMap())
+    Map* const map = bot->FindMap();
+    if (!target || !map)
         return HoverCastHold::None;
     bool const rangedDps = HoverReachTakerIsRangedDps(PlayerbotAI::IsTank(bot), PlayerbotAI::IsHeal(bot), ai->IsRanged(bot));
     float const tx = target->GetPositionX();
     float const ty = target->GetPositionY();
     float const tz = target->GetPositionZ();
-    float const groundZ = bot->GetMap()->GetHeight(tx, ty, tz, true);
+    float const groundZ = map->GetHeight(tx, ty, tz, true);
     bool const groundValid = groundZ > INVALID_HEIGHT + 1.0f;
-    bool const hovering = HoverReachApplies(true, bot->GetMap()->IsDungeon(), sServerFacade.IsHostileTo(bot, target),
+    bool const hovering = HoverReachApplies(true, map->IsDungeon(), sServerFacade.IsHostileTo(bot, target),
         bot->GetDistance(target), ATTACK_DISTANCE, groundValid, tz, groundZ);
     bool const inRange = bot->GetDistance(target, SizeFactor::CombatReach) <= ai->GetRange("spell") - sPlayerbotAIConfig.contactDistance &&
         bot->IsWithinLOSInMap(target, true);
@@ -659,8 +660,9 @@ bool RaidSpreadAction::Execute(Event& event)
         // gate here so explicit hold orders hold position, and owned bots (live
         // master OR owner record, for offline masters) do too outside raid
         // maps. Inside a raid companions spread like pool bots.
+        Map* const map = bot->FindMap();
         if (!ShouldRaidSurvivalSpread(sServerFacade.IsInCombat(bot), ai->HasRealPlayerMaster(),
-            ai->IsOwnedBot(), bot->GetMap() && bot->GetMap()->IsRaid(),
+            ai->IsOwnedBot(), map && map->IsRaid(),
             ShouldSpreadStayVeto(ai->HasStrategy("stay", BotState::BOT_STATE_COMBAT), spreadLive),
             ai->HasStrategy("follow", BotState::BOT_STATE_COMBAT),
             ai->HasStrategy("wait for attack", BotState::BOT_STATE_COMBAT),

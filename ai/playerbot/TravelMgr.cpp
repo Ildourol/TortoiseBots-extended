@@ -296,7 +296,8 @@ bool QuestRelationTravelDestination::IsActive(Player* bot, const PlayerTravelInf
 
     if (GetRelation() == 0)
     {
-        if (!bot->GetMap()->IsContinent() && (GetClosestPoint(bot)->GetMapId() != bot->GetMapId())) //This gives issues for bot->CanTakeQuest so stop here.
+        Map* const botMap = bot->FindMap();
+        if (!botMap || (!botMap->IsContinent() && (GetClosestPoint(bot)->GetMapId() != bot->GetMapId()))) //This gives issues for bot->CanTakeQuest so stop here.
             return false;
 
         if (forceThisQuest)

@@ -42,8 +42,9 @@ bool GrindTargetValue::IsAllowedInstanceTarget(PlayerbotAI* ai, Unit* target)
     Player* bot = ai->GetBot();
     Group* group = bot->GetGroup();
     Player* master = ai->GetMaster();
+    Map* const botMap = bot->IsInWorld() ? bot->FindMap() : nullptr;
     if (!group || !ai->HasRealPlayerMaster() || !master || master->GetGroup() != group ||
-        !bot->IsInWorld() || !bot->GetMap()->IsDungeon())
+        !botMap || !botMap->IsDungeon())
         return true;
 
     AiObjectContext* context = ai->GetAiObjectContext();

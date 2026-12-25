@@ -2643,7 +2643,8 @@ bool MovementAction::Follow(Unit* target, float distance, float angle)
 
     distance = distance <= target->GetObjectBoundingRadius() ? 0 : distance - target->GetObjectBoundingRadius();
 
-    if (bot->IsMounted() && !bot->IsInCombat() && bot->GetMap() && !bot->GetMap()->IsDungeon())
+    Map* const followMap = bot->FindMap();
+    if (bot->IsMounted() && !bot->IsInCombat() && followMap && !followMap->IsDungeon())
         distance += kMountedFollowSpacing;
 
     UpdateMovementState();
@@ -5581,7 +5582,8 @@ bool JumpAction::Execute(ai::Event &event)
 {
     // Audit fix 125: no automatic jumps inside dungeons/raids (strategies);
     // an explicit player `jump` command (event has an owner) still works.
-    if (!ai::JumpAllowedOnMap(bot->GetMap() && bot->GetMap()->IsDungeon(), event.GetOwner() != nullptr))
+    Map* const jumpMap = bot->FindMap();
+    if (!ai::JumpAllowedOnMap(jumpMap && jumpMap->IsDungeon(), event.GetOwner() != nullptr))
         return false;
 
     // don't jump while casting without real player command

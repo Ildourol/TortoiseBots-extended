@@ -393,6 +393,9 @@ bool PlayerbotAI::HasSeatedMeal(bool drink) const
 
 void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
 {
+    if (!bot || !bot->IsInWorld() || bot->IsBeingTeleported() || !bot->FindMap())
+        return;
+
     // The fight scan's one-slot cache lives for this update only: an explicit command runs outside it, on the same
     // thread and the same tick, after the maps may have despawned an add of the cached scan.
     ai::BossTacticsScanScope bossTacticsScan;
@@ -908,7 +911,8 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
             bot->StopMoving();
             if (snap == ai::TransportSnapStep::Board)
             {
-                bot->GetMap()->PlayerRelocation(bot, master->GetPositionX(), master->GetPositionY(), master->GetPositionZ(), master->GetOrientation());
+                if (Map* map = bot->FindMap())
+                    map->PlayerRelocation(bot, master->GetPositionX(), master->GetPositionY(), master->GetPositionZ(), master->GetOrientation());
                 master->GetTransport()->AddPassenger(bot);
                 bot->SendHeartBeat();
             }
@@ -958,7 +962,7 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
     // m_movementInfo.pos.z when FollowMovementGenerator stops directly.
     // Clamp small hover offsets back to terrain once per stop so observers
     // do not see stopped bots floating in the air.
-    if (bot->IsStopped() && bot->IsInWorld() && bot->GetMap() && !bot->GetTransport() &&
+    if (bot->IsStopped() && bot->IsInWorld() && bot->FindMap() && !bot->GetTransport() &&
         !bot->IsBeingTeleported() && !bot->IsInWater() && !bot->IsUnderwater() &&
         !bot->IsHovering() && !bot->IsLevitating() && !bot->IsWaterWalking() &&
         !bot->m_movementInfo.HasMovementFlag(MovementFlags(MOVEFLAG_SWIMMING | MOVEFLAG_JUMPING | MOVEFLAG_FALLINGFAR)))
@@ -1962,6 +1966,7 @@ bool PlayerbotAI::IsAutonomousCampEligible()
         }
     }
 
+    Map* const botMap = bot->FindMap();
     return TortoiseBots::IsBotEligibleForCamp(
         sPlayerbotAIConfig.campEnabled,
         sRandomBotFacade.IsRandomBot(bot),
@@ -1970,7 +1975,7 @@ bool PlayerbotAI::IsAutonomousCampEligible()
         hasRealPlayerInGroup,
         bot->GetLevel(),
         sPlayerbotAIConfig.campMinLevel,
-        bot->GetMap() && bot->GetMap()->IsDungeon(),
+        botMap && botMap->IsDungeon(),
         bot->InBattleGround());
 }
 
@@ -3765,7 +3770,8 @@ void PlayerbotAI::DoNextAction(bool min, bool forceActivity)
         // bot cannot path to a master on another map, so it would wait outside
         // forever (first entry, or after reviving outside from a wipe).
         // Bring it in like the summon on leaving a dungeon brings it out.
-        if (group && group == master->GetGroup() && master->GetMap()->IsDungeon() &&
+        Map* const masterMap = master->FindMap();
+        if (group && group == master->GetGroup() && masterMap && masterMap->IsDungeon() &&
             bot->GetMapId() != master->GetMapId() && HasActivePlayerMaster() &&
             HasStrategy("follow", BotState::BOT_STATE_NON_COMBAT) &&
             time(nullptr) >= m_dungeonCatchUpAt)
@@ -3896,7 +3902,7 @@ void PlayerbotAI::UpdatePortalFollow(Player* master, Group* group)
             return;
         }
 
-        Map* map = bot->GetMap();
+        Map* map = bot->FindMap();
         GameObject* portal = map ? map->GetGameObject(m_portalFollowGuid) : nullptr;
         if (!portal || !portal->IsInWorld() || portal->GetMapId() != m_portalFollowMap ||
             !sServerFacade.isSpawned(portal) || portal->GetGoState() != GO_STATE_READY ||
@@ -4156,11 +4162,14 @@ void PlayerbotAI::UpdatePartyFlight(Player* master, Group* group)
                     float destZ = fromEntry->z;
                     if (movement.taxiMaster)
                     {
-                        if (Creature* c = bot->GetMap()->GetCreature(movement.taxiMaster))
+                        if (Map* map = bot->FindMap())
                         {
-                            destX = c->GetPositionX();
-                            destY = c->GetPositionY();
-                            destZ = c->GetPositionZ();
+                            if (Creature* c = map->GetCreature(movement.taxiMaster))
+                            {
+                                destX = c->GetPositionX();
+                                destY = c->GetPositionY();
+                                destZ = c->GetPositionZ();
+                            }
                         }
                     }
 
@@ -5535,12 +5544,14 @@ void PlayerbotAI::UpdateCharmedAllyPetHold()
                                            ownCharmer.IsPlayer());
         if (!charmedAllyUp && bot->GetGroup())
         {
+            Map* const botMap = bot->FindMap();
             for (Player* member : LiveGroupMembers(bot->GetGroup()))
             {
                 if (!member)
                     continue;
+                Map* const memberMap = member->FindMap();
                 ObjectGuid const charmer = member->GetCharmerGuid();
-                if (MemberHoldsPetHold(member->IsAlive(), member->IsInWorld(), member->GetMap() == bot->GetMap(),
+                if (MemberHoldsPetHold(member->IsAlive(), member->IsInWorld(), botMap && memberMap && memberMap == botMap,
                                        !charmer.IsEmpty(), charmer.IsPlayer()))
                 {
                     charmedAllyUp = true;

@@ -98,7 +98,10 @@ bool PlayerConvenience::RequestSummon(Player* requester, Player* bot, Player* an
     float destX = origin->getPositionX() + std::cos(angle) * distance;
     float destY = origin->getPositionY() + std::sin(angle) * distance;
     float const originZ = origin->getPositionZ();
-    float const ground = origin->GetMap()->GetHeight(destX, destY, originZ, true);
+    Map* const originMap = origin->FindMap();
+    if (!originMap)
+        return false;
+    float const ground = originMap->GetHeight(destX, destY, originZ, true);
     bool const groundFound = ground > INVALID_HEIGHT;
     float destZ = groundFound ? ground + 0.05f : originZ;   // + 0.05f as UpdateGroundPositionZ
     bool const inLos = groundFound && origin->IsWithinLOS(destX, destY, destZ + bot->GetCollisionHeight(), true);
@@ -232,7 +235,7 @@ void PlayerConvenience::UpdateSummons(uint32 diff)
     auto cleanupPortal = [](SummonState& s, Player* master) {
         if (!s.portalGuid.IsEmpty())
         {
-            Map* map = master ? master->GetMap() : nullptr;
+            Map* map = master ? master->FindMap() : nullptr;
             if (map)
             {
                 if (GameObject* go = map->GetGameObject(s.portalGuid))

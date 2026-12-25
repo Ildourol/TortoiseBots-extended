@@ -104,8 +104,9 @@ JudgementUpkeepState ReadJudgementUpkeep(PlayerbotAI* ai, Player* bot, bool want
     CreatureInfo const* info = creature ? creature->GetCreatureInfo() : nullptr;
     bool const eliteOrBoss = info && (info->rank == CREATURE_ELITE_ELITE || info->rank == CREATURE_ELITE_RAREELITE ||
         info->rank == CREATURE_ELITE_WORLDBOSS);
-    bool const inInstance = bot->GetMap() && bot->GetMap()->IsDungeon();
-    bool const inFiveMan = inInstance && !bot->GetMap()->IsRaid();
+    Map* const botMap = bot->FindMap();
+    bool const inInstance = botMap && botMap->IsDungeon();
+    bool const inFiveMan = inInstance && !botMap->IsRaid();
     if (!eliteOrBoss && !inInstance)
         return state;
 
@@ -203,7 +204,8 @@ bool ProtPaladinSealTrigger::IsActive()
     Creature* const creature = target && target->IsCreature() ? static_cast<Creature*>(target) : nullptr;
     bool const targetIsBoss = creature &&
         (creature->IsWorldBoss() || ai::GetDungeonPlans().IsBossEntry(creature->GetMapId(), creature->GetEntry()));
-    bool const inFiveMan = bot->IsInWorld() && bot->GetMap() && bot->GetMap()->IsDungeon() && !bot->GetMap()->IsRaid();
+    Map* const botMap = bot->IsInWorld() ? bot->FindMap() : nullptr;
+    bool const inFiveMan = botMap && botMap->IsDungeon() && !botMap->IsRaid();
     bool const lowMana = AI_VALUE2(uint8, "mana", "self target") < sPlayerbotAIConfig.mediumMana;
     bool const knowsWisdom = ai->HasSpell("seal of wisdom");
 
@@ -279,7 +281,8 @@ bool GreaterBlessingTrigger::IsActive()
     Unit* target = GetTarget();
     if (target)
     {
-        if (!bot->GetMap()->IsDungeon() && !bot->GetMap()->IsBattleGround())
+        Map* const botMap = bot->FindMap();
+        if (!botMap || (!botMap->IsDungeon() && !botMap->IsBattleGround()))
             return false;
 
         std::vector<std::string> altBlessings;
@@ -451,7 +454,8 @@ bool BlessingOnPartyTrigger::IsActive()
 
 bool GreaterBlessingOnPartyTrigger::IsActive()
 {
-    if (!bot->GetMap()->IsDungeon() && !bot->GetMap()->IsBattleGround())
+    Map* const botMap = bot->FindMap();
+    if (!botMap || (!botMap->IsDungeon() && !botMap->IsBattleGround()))
         return false;
 
     Unit* target = FindBlessingCandidate(ai, bot, true);
