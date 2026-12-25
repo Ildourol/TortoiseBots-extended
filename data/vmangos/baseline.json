@@ -8,7 +8,7 @@
   },
   "migration_sha256": {
     "character": "075ecb3a00a34af1346f6ef1c227a27ea6ae784846a1ce72af75e9bee65a0183",
-    "world": "ed01559b7d3854eca9b3cdcc0aa7c2c91c96158ae2d5e27e821fd79681782dd2"
+    "world": "7d62e80a3b15490b377b80f6e48de43d70c66fe46857cb8a72d70bbd1304b737"
   },
   "skip_character_migrations": {
     "20260916090000_char.sql": "legacy pet-spell cleanup affects all non-hunter characters",

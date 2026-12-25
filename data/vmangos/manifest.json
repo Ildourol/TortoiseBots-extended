@@ -2933,8 +2933,8 @@
       "id": "20261225010300",
       "source_name": "20261225010300_world.sql",
       "path": "data/sql/world/20261225010300_world.sql",
-      "sha256": "d060e57a39ffc1b6b8742df4350859e4a4516ae8b1fce16a841862b52f89cd45",
-      "size": 11522,
+      "sha256": "6a314ad70edd2ed6661192e75b5fd183ab57dfcade9ff76afd8978b0d91b3547",
+      "size": 11362,
       "status": "active",
       "origin": "vmangos-forward-replacement"
     },
