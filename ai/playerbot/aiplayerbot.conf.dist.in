@@ -7886,11 +7886,11 @@ AiPlayerbot.HealDistance = 30
 # halving of the value above, which tied the two together for no good reason.
 AiPlayerbot.HealDistanceBg = 25
 
-# Travel/terrain lookups run inline on the world thread when disabled (safe).
+# Travel/terrain lookups run inline on the world thread when disabled (safe default).
 # Cores whose MMapManager does not support concurrent tile loading (e.g.
 # vmangos without MoveMap/GridMap locks) MUST keep this at 0. With MoveMap/GridMap
 # thread-safety enabled and Terrain.Preload.* = 1, set to 1 for parallel travel lookups.
-AiPlayerbot.AsyncTravelPartitions = 1
+AiPlayerbot.AsyncTravelPartitions = 0
 
 # Worker pool for parallel spatial cache pre-warming across disjoint map/instance buckets.
 # WorkerPool.Enabled: 1 = use worker threads, 0 = force single-threaded prewarm off.

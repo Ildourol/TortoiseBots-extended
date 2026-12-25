@@ -32,7 +32,11 @@ void BotLog::Initialize(const char* logFile, const char* logsDir, bool debugEnab
         fclose(m_file);
         m_file = nullptr;
     }
+#ifdef _WIN32
+    m_file = fopen(path.c_str(), "aN");
+#else
     m_file = fopen(path.c_str(), "a");
+#endif
     if (!m_file)
     {
         Log::Instance().outError("[BotLog] Failed to open bot log file: %s", path.c_str());

@@ -235,7 +235,11 @@ std::FILE* BotActionLog::Open(PlayerbotAI* ai)
     {
         path = BuildPath(bot, seq);
         if (path.empty()) return nullptr;
+#ifdef _WIN32
+        FILE* candidate = fopen(path.c_str(), "aN");
+#else
         FILE* candidate = fopen(path.c_str(), "a");
+#endif
         if (!candidate)
         {
             // Fallback: mangosd may have been launched from the layout root rather
@@ -245,7 +249,11 @@ std::FILE* BotActionLog::Open(PlayerbotAI* ai)
             std::string alt = path;
             if (alt.compare(0, std::strlen(prefix), prefix) == 0)
                 alt = alt.substr(3); // drop the "../"
+#ifdef _WIN32
+            candidate = fopen(alt.c_str(), "aN");
+#else
             candidate = fopen(alt.c_str(), "a");
+#endif
             if (candidate) path = alt;
         }
         if (!candidate)

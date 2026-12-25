@@ -1513,7 +1513,7 @@ bool PlayerbotAIConfig::Initialize()
     autoShareConjuredOnTrade = config.GetBoolDefault("AiPlayerbot.AutoShareConjuredOnTrade", true);
     generateTravelNodes = config.GetBoolDefault("AiPlayerbot.GenerateTravelNodes", true);
     generateFishLocations = config.GetBoolDefault("AiPlayerbot.GenerateFishLocations", false);
-    asyncTravelPartitions = config.GetBoolDefault("AiPlayerbot.AsyncTravelPartitions", true);
+    asyncTravelPartitions = config.GetBoolDefault("AiPlayerbot.AsyncTravelPartitions", false);
     workerPoolEnabled = config.GetBoolDefault("AiPlayerbot.WorkerPool.Enabled", true);
     workerPoolThreads = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.WorkerPool.Threads", 0), 0, 32));
     workerPoolMaxAutoThreads = static_cast<uint32>(std::clamp(config.GetIntDefault("AiPlayerbot.WorkerPool.MaxAutoThreads", 8), 1, 32));
@@ -1837,7 +1837,11 @@ static void CompressLogPiece(std::string const& piece)
 {
     std::thread([piece]()
     {
+#ifdef _WIN32
+        FILE* in = fopen(piece.c_str(), "rbN");
+#else
         FILE* in = fopen(piece.c_str(), "rb");
+#endif
         if (!in)
             return;
         gzFile out = gzopen((piece + ".gz").c_str(), "wb6");
@@ -1927,7 +1931,14 @@ bool PlayerbotAIConfig::openLogLocked(std::string const& fileName, char const* m
             return false;
         }
     }
+#ifdef _WIN32
+    std::string openMode = mode ? mode : "a";
+    if (openMode.find('N') == std::string::npos)
+        openMode.push_back('N');
+    file = fopen(path.c_str(), openMode.c_str());
+#else
     file = fopen(path.c_str(), mode);
+#endif
 
     // fopen fails whenever the logs directory does not exist yet, which on a
     // fresh install it usually does not. This used to mark the file open all the

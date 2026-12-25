@@ -537,13 +537,85 @@ void DashboardLauncher::Worker(LaunchConfig cfg)
     HANDLE hNullIn = CreateFileA("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
         &sa, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
 
-    STARTUPINFOA si{};
-    si.cb = sizeof(si);
-    si.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
-    si.wShowWindow = SW_HIDE;
-    si.hStdInput = (hNullIn != INVALID_HANDLE_VALUE) ? hNullIn : GetStdHandle(STD_INPUT_HANDLE);
-    si.hStdOutput = (hLog != INVALID_HANDLE_VALUE) ? hLog : GetStdHandle(STD_OUTPUT_HANDLE);
-    si.hStdError = si.hStdOutput;
+    HANDLE hStdIn = (hNullIn != INVALID_HANDLE_VALUE) ? hNullIn : GetStdHandle(STD_INPUT_HANDLE);
+    HANDLE hStdOut = (hLog != INVALID_HANDLE_VALUE) ? hLog : GetStdHandle(STD_OUTPUT_HANDLE);
+
+    // Restrict inherited handles to only the dashboard's stdin/stdout/stderr
+    // redirects so CRT log/CSV handles opened elsewhere in mangosd are never
+    // leaked into the child process (which blocks log rotation on Windows).
+    HANDLE inheritList[2]{};
+    DWORD inheritCount = 0;
+    auto addInheritable = [&](HANDLE h) {
+        if (!h || h == INVALID_HANDLE_VALUE)
+            return;
+        for (DWORD i = 0; i < inheritCount; ++i)
+        {
+            if (inheritList[i] == h)
+                return;
+        }
+        DWORD flags = 0;
+        if (GetHandleInformation(h, &flags) && (flags & HANDLE_FLAG_INHERIT))
+            inheritList[inheritCount++] = h;
+    };
+    addInheritable(hStdIn);
+    addInheritable(hStdOut);
+
+    STARTUPINFOEXA siEx{};
+    siEx.StartupInfo.cb = sizeof(STARTUPINFOA);
+    siEx.StartupInfo.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
+    siEx.StartupInfo.wShowWindow = SW_HIDE;
+    siEx.StartupInfo.hStdInput = hStdIn;
+    siEx.StartupInfo.hStdOutput = hStdOut;
+    siEx.StartupInfo.hStdError = hStdOut;
+
+    std::vector<char> attrBuf;
+    LPPROC_THREAD_ATTRIBUTE_LIST attrList = nullptr;
+    DWORD creationFlags = CREATE_NO_WINDOW;
+    BOOL inheritHandles = FALSE;
+
+    if (inheritCount > 0)
+    {
+        SIZE_T attrSize = 0;
+        InitializeProcThreadAttributeList(nullptr, 1, 0, &attrSize);
+        if (attrSize == 0)
+        {
+            sLog.outError("TortoiseBots: failed to size proc-thread attribute list for dashboard '%s' (error=%lu)",
+                binPath.c_str(), static_cast<unsigned long>(GetLastError()));
+            if (hLog != INVALID_HANDLE_VALUE)
+                CloseHandle(hLog);
+            if (hNullIn != INVALID_HANDLE_VALUE)
+                CloseHandle(hNullIn);
+            return;
+        }
+        attrBuf.resize(attrSize);
+        attrList = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(attrBuf.data());
+        if (!InitializeProcThreadAttributeList(attrList, 1, 0, &attrSize))
+        {
+            sLog.outError("TortoiseBots: failed to initialize proc-thread attribute list for dashboard '%s' (error=%lu)",
+                binPath.c_str(), static_cast<unsigned long>(GetLastError()));
+            if (hLog != INVALID_HANDLE_VALUE)
+                CloseHandle(hLog);
+            if (hNullIn != INVALID_HANDLE_VALUE)
+                CloseHandle(hNullIn);
+            return;
+        }
+        if (!UpdateProcThreadAttribute(attrList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
+                inheritList, inheritCount * sizeof(HANDLE), nullptr, nullptr))
+        {
+            sLog.outError("TortoiseBots: failed to update proc-thread handle list for dashboard '%s' (error=%lu)",
+                binPath.c_str(), static_cast<unsigned long>(GetLastError()));
+            DeleteProcThreadAttributeList(attrList);
+            if (hLog != INVALID_HANDLE_VALUE)
+                CloseHandle(hLog);
+            if (hNullIn != INVALID_HANDLE_VALUE)
+                CloseHandle(hNullIn);
+            return;
+        }
+        siEx.StartupInfo.cb = sizeof(siEx);
+        siEx.lpAttributeList = attrList;
+        creationFlags |= EXTENDED_STARTUPINFO_PRESENT;
+        inheritHandles = TRUE;
+    }
 
     std::string cmdLine = "\"" + binPath + "\"";
     for (auto const& arg : args)
@@ -560,13 +632,15 @@ void DashboardLauncher::Worker(LaunchConfig cfg)
         cmdBuf.data(),
         nullptr,
         nullptr,
-        TRUE,
-        CREATE_NO_WINDOW,
+        inheritHandles,
+        creationFlags,
         envBlock.data(),
         binDir.c_str(),
-        &si,
+        &siEx.StartupInfo,
         &pi);
 
+    if (attrList)
+        DeleteProcThreadAttributeList(attrList);
     if (hLog != INVALID_HANDLE_VALUE)
         CloseHandle(hLog);
     if (hNullIn != INVALID_HANDLE_VALUE)

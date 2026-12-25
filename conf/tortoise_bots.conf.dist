@@ -42,7 +42,7 @@ TortoiseBots.LogLevel = 1
 # Cores whose MMapManager does not support concurrent tile loading (e.g.
 # vmangos) MUST keep this at 0 to avoid a worker-thread SIGSEGV; set 1 only on
 # cores with concurrent terrain support.
-# AiPlayerbot.AsyncTravelPartitions = 0
+AiPlayerbot.AsyncTravelPartitions = 0
 
 # Observability telemetry UDP emitter (non-blocking emission to tortoise-observability daemon).
 # Default 1 (on). Set to 0 to stop sending dashboard data.
