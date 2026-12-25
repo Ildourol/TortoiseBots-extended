@@ -502,6 +502,7 @@ if(TORTOISE_MODULE_CMAKE_PHASE STREQUAL "POST_TARGETS")
       "${TORTOISEBOTS_ROOT}/ai/playerbot/strategy/values"
       "${TORTOISEBOTS_ROOT}/host"
       "${TORTOISEBOTS_ROOT}/runtime"
+      "${CMAKE_BINARY_DIR}/generated"
       "${CMAKE_SOURCE_DIR}/src/game/Objects"
       "${CMAKE_SOURCE_DIR}/src/game/Maps"
       "${CMAKE_SOURCE_DIR}/src/game/Maps/Pool"
