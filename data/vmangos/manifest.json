@@ -65,7 +65,8 @@
       "path": "data/sql/world/20260918120000_world.sql",
       "sha256": "d008942fd3dbbfae0b02c7a513ba70d983d8b4bc9e2ca3c0db36bacfd098c098",
       "size": 38567,
-      "status": "active"
+      "status": "skipped",
+      "reason": "uses original host creature_template and creature columns; superseded by 20261225010000_world.sql"
     },
     {
       "database": "world",
@@ -164,7 +165,8 @@
       "path": "data/sql/world/20260928100000_world.sql",
       "sha256": "9bcc5f955f93d235483624847344704cadf77ff3df8c36ba68ca324ca51ea0f8",
       "size": 48810,
-      "status": "active"
+      "status": "skipped",
+      "reason": "uses original host creature_template and creature columns; superseded by 20261225010000_world.sql"
     },
     {
       "database": "world",
@@ -173,7 +175,8 @@
       "path": "data/sql/world/20261005090000_world.sql",
       "sha256": "8c234207ed0fb30a0654ae6f7b1f32a4f95b77412fd7d74407386785cd3e5231",
       "size": 25969,
-      "status": "active"
+      "status": "skipped",
+      "reason": "uses original host creature_template columns for credit entries; superseded by 20261225010100_world.sql"
     },
     {
       "database": "world",
@@ -236,7 +239,8 @@
       "path": "data/sql/world/20261013090000_world.sql",
       "sha256": "8bf2966f16607f01592517938d567c446f9885c8a3c00015d8a7882f59a556d9",
       "size": 16292,
-      "status": "active"
+      "status": "skipped",
+      "reason": "uses original host creature_template columns for credit entries; superseded by 20261225010200_world.sql"
     },
     {
       "database": "world",
@@ -2630,7 +2634,8 @@
       "path": "data/sql/world/20261108120000_world.sql",
       "sha256": "1963bf5c887647e11ae0e87848e28e972694245ce72cd797689ac5dc3ebd6ee0",
       "size": 5755,
-      "status": "active"
+      "status": "skipped",
+      "reason": "old Turtle migration ledger cleanup has no VMaNGOS equivalent; superseded by 20261225010300_world.sql"
     },
     {
       "database": "world",
@@ -2892,6 +2897,46 @@
       "sha256": "fbffdded24b32d3e3bdf18b9dc9703c00d947cd7d4a59af7db7a01ea95999011",
       "size": 1281,
       "status": "active"
+    },
+    {
+      "database": "world",
+      "id": "20261225010000",
+      "source_name": "20261225010000_world.sql",
+      "path": "data/sql/world/20261225010000_world.sql",
+      "sha256": "94dea8949e901dc0d91bba0ab677c3c946a9b9491480020074fae73e8ae945f8",
+      "size": 59588,
+      "status": "active",
+      "origin": "vmangos-forward-replacement"
+    },
+    {
+      "database": "world",
+      "id": "20261225010100",
+      "source_name": "20261225010100_world.sql",
+      "path": "data/sql/world/20261225010100_world.sql",
+      "sha256": "0d205047117bfe0929adbc0a0670cb6c4130e1d4d3cd1b5813375b13f5aca01a",
+      "size": 27440,
+      "status": "active",
+      "origin": "vmangos-forward-replacement"
+    },
+    {
+      "database": "world",
+      "id": "20261225010200",
+      "source_name": "20261225010200_world.sql",
+      "path": "data/sql/world/20261225010200_world.sql",
+      "sha256": "0f93755422363030095fd0f1131c66c46dac74b9bcad1b06ba420c80549dc0a9",
+      "size": 18630,
+      "status": "active",
+      "origin": "vmangos-forward-replacement"
+    },
+    {
+      "database": "world",
+      "id": "20261225010300",
+      "source_name": "20261225010300_world.sql",
+      "path": "data/sql/world/20261225010300_world.sql",
+      "sha256": "d060e57a39ffc1b6b8742df4350859e4a4516ae8b1fce16a841862b52f89cd45",
+      "size": 11522,
+      "status": "active",
+      "origin": "vmangos-forward-replacement"
     },
     {
       "database": "character",

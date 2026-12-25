@@ -16,19 +16,14 @@ contribution upstream.
   (`Ildourol/core`). The original Turtle host (`tortoise-wow-original-dev`) and
   original module (`TortoiseBots-original-dev`) are read-only references.
 - **Local specification and approval:** the maintainer's task in the active T3
-  thread, or an approved entry in `docs/PLANS.md`/`docs/AUDITS.md`, is the local
-  specification and merge approval. A remote issue or PR is not required for
-  local work; do not create remote issues, PRs or pushes without explicit
-  instruction. Optional branches use `feat/<topic>`, `fix/<topic>` or
-  `docs/<topic>`; never push `origin/main` or upstream remotes.
-- **Agents:** follow [`AGENTS.md`](AGENTS.md) and the procedures under
-  `.agents/skills/` / `.agents/agents/`. One T3 orchestration may run the
-  authorized local stages with an independent final review for high-risk work.
-- **Verification:** use the minimum gate in `AGENTS.md` (OKF, policy,
-  migration-policy, unit tests and `git diff --check` for governance/docs);
-  compile/link, SQL, startup and in-game evidence stay distinct. For the
-  VMaNGOS build matrix, migration staging and snapshot rules, read
-  [`docs/developers/vmangos-port.md`](docs/developers/vmangos-port.md).
+  thread is the local specification and merge approval. A remote issue or PR is
+  not required for local work; do not create remote issues, PRs or pushes
+  without explicit instruction. Optional branches use `feat/<topic>`,
+  `fix/<topic>` or `docs/<topic>`; never push `origin/main` or upstream remotes.
+- **Verification:** verify SQL, build/runtime behavior as requested, and
+  `git diff --check` for formatting/whitespace; compile/link, SQL, startup and
+  in-game evidence stay distinct. See [README.md](README.md) for the VMaNGOS
+  build and database setup overview.
 - **Local database rules:** active module migrations live only in
   `data/sql/world/` and `data/sql/character/` named
   `YYYYMMDDHHMMSS_<world|char>.sql`. Applied, published, distributed, sealed or
@@ -37,10 +32,10 @@ contribution upstream.
   not by content hash (the original Turtle host's content hash/re-run behavior
   is original-host-only and never permission to edit an applied migration).
   `TortoiseBots` is skipped by the active core's `[ModuleSQL]` runner; stage
-  character migrations through `tools/prepare_vmangos_migrations.py`, apply in
-  filename order, verify, then register them in `characters.module_migrations`
-  as `<id>_char.sql` under module `TortoiseBots` — never in
-  `characters.migrations`. MariaDB is the local deployment database; preserve
+  migrations according to [data/vmangos/manifest.json](data/vmangos/manifest.json),
+  apply in filename order, verify, then register them in
+  `module_migrations` under module `TortoiseBots` — never in
+  core `migrations`. MariaDB is the local deployment database; preserve
   original-host portable SQL constraints on shared paths without requiring a
   local MySQL installation.
 
@@ -89,8 +84,6 @@ issue  ->  your branch  ->  PR into dev (owner approves)  ->  dev into main (own
 Small fixes and documentation changes still need their issue, but the issue
 can be short.
 
-Using an AI agent? Read [`AGENTIC_GUIDELINES.md`](AGENTIC_GUIDELINES.md).
-
 ## Upstream core target and PR branch
 
 Upstream TortoiseBots contributions target the `main` branch of
@@ -122,9 +115,8 @@ file.)
   VMaNGOS host tracks IDs by filename; neither permits editing applied SQL, and
   neither makes multi-statement SQL transactional across DDL.
 - If behavior is adapted from another project, name the source repository and
-  commit in the pull request description, retain notices, and record the donor
-  mapping in `docs/developers/data/donor-map.tsv` (new donors also in
-  `docs/developers/licensing-audit.md`).
+  commit in the pull request description and retain notices in
+  [`NOTICE.md`](NOTICE.md).
 - Comment the code only where it cannot explain itself: a non-obvious reason,
   not a description of what the next line does. Leave issue and pull request
   numbers, "fixes ...", "ported from ..." and other history out of the code;
@@ -170,8 +162,7 @@ contribution, you agree that:
 - code copied or ported from another project (porting is welcome) keeps its original copyright and licence notice, is
   compatible with AGPL-3.0 (code from an AGPL-only donor stays AGPL-only),
   and its source repository and commit are named in
-  the pull request (a new donor project also goes in
-  [`docs/developers/licensing-audit.md`](docs/developers/licensing-audit.md)).
+  the pull request and [`NOTICE.md`](NOTICE.md).
 
 Do not submit code whose licence forbids this (proprietary, "non-commercial
 only", GPL-2.0-only without an "or later" grant, or no licence at all).

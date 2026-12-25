@@ -14,5 +14,12 @@
     "20260916090000_char.sql": "legacy pet-spell cleanup affects all non-hunter characters",
     "20261018120000_char.sql": "legacy appearance repair only applies to imported bot characters",
     "20261108120000_char.sql": "old Turtle migration ledger cleanup has no VMaNGOS equivalent"
+  },
+  "skip_world_migrations": {
+    "20260918120000_world.sql": "uses original host creature_template and creature columns; superseded by 20261225010000_world.sql",
+    "20260928100000_world.sql": "uses original host creature_template and creature columns; superseded by 20261225010000_world.sql",
+    "20261005090000_world.sql": "uses original host creature_template columns for credit entries; superseded by 20261225010100_world.sql",
+    "20261013090000_world.sql": "uses original host creature_template columns for credit entries; superseded by 20261225010200_world.sql",
+    "20261108120000_world.sql": "old Turtle migration ledger cleanup has no VMaNGOS equivalent; superseded by 20261225010300_world.sql"
   }
 }

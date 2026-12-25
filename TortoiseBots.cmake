@@ -176,15 +176,15 @@ if(TORTOISE_MODULE_CMAKE_PHASE STREQUAL "DISCOVERY")
       endif()
       file(REMOVE_RECURSE "${_tb_dash_dir}/download")
       if(NOT _tb_dash_ok)
-        message(WARNING "TortoiseBots: could not download the dashboard program; put ${_tb_dash_name} next to mangosd by hand (see docs/server/dashboard.md)")
+        message(WARNING "TortoiseBots: could not download the dashboard program; put ${_tb_dash_name} next to mangosd by hand")
       endif()
     endif()
     if(EXISTS "${_tb_dash_dir}/${_tb_dash_name}")
       install(PROGRAMS "${_tb_dash_dir}/${_tb_dash_name}" DESTINATION "${BIN_DIR}")
     endif()
   endif()
-  # Zone maps the player generated from their own client (gen_zone_maps.py) go
-  # next to mangosd too: the autostarted dashboard serves maps/ next to itself.
+  # Optional zone maps placed in tools/observability/maps go next to mangosd
+  # so the autostarted dashboard can serve maps/ next to itself.
   if(EXISTS "${TORTOISEBOTS_ROOT}/tools/observability/maps")
     install(DIRECTORY "${TORTOISEBOTS_ROOT}/tools/observability/maps/"
       DESTINATION "${BIN_DIR}/maps" FILES_MATCHING PATTERN "*.webp")
