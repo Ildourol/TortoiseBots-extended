@@ -90,14 +90,26 @@ public:
             double const rest = std::max(m_restEmaMs, restMs);
             if (tickMs > shrinkAboveMs && rest + m_floorMs <= shrinkAboveMs)
             {
-                // Multiplicative retreat, so a 250 ms tick cuts much harder
-                // than a 60 ms one over consecutive ticks.
-                m_poolUs = ClampScaled(m_poolUs, kShrinkFactor, m_poolCeilingUs);
-                m_combatUs = ClampScaled(m_combatUs, kShrinkFactor, m_combatCeilingUs);
+                if (m_consecutiveOverTicks < kShrinkConfirmTicks)
+                    ++m_consecutiveOverTicks;
+                if (m_consecutiveOverTicks >= kShrinkConfirmTicks)
+                {
+                    // Multiplicative retreat, so a 250 ms tick cuts much harder
+                    // than a 60 ms one over consecutive ticks.
+                    m_poolUs = ClampScaled(m_poolUs, kShrinkFactor, m_poolCeilingUs);
+                    m_combatUs = ClampScaled(m_combatUs, kShrinkFactor, m_combatCeilingUs);
+                }
+                else
+                {
+                    // Require a second consecutive over-budget tick so a single
+                    // SLOWBOT spike does not collapse budgets while bots are due.
+                    m_held = true;
+                }
             }
             else
             {
                 // Core-bound (or already back under): hold the budgets.
+                m_consecutiveOverTicks = 0;
                 m_held = true;
             }
         }
@@ -108,6 +120,7 @@ public:
             // include in-target readings: a healthy world tick rests at the
             // target cadence, and holding there would make every shrink
             // permanent. At the ceiling the clamp makes this a no-op.
+            m_consecutiveOverTicks = 0;
             m_poolUs = ClampAdd(m_poolUs, kGrowStepUs, m_poolCeilingUs);
             m_combatUs = ClampAdd(m_combatUs, kGrowStepUs, m_combatCeilingUs);
         }
@@ -129,13 +142,16 @@ private:
     // Deadband half-width above the target: only readings above
     // target + deadband shrink the budget; everything at or below reclaims.
     static constexpr uint32_t kDeadbandMs = 10;
-    // Shrink factor per over-target tick (x0.7: ~3 ticks to halve).
+    // Consecutive shrink-eligible over-target ticks required before cutting:
+    // prevents a single SLOWBOT spike from collapsing budgets.
+    static constexpr uint8_t kShrinkConfirmTicks = 2;
+    // Shrink factor per confirmed over-target tick (x0.7).
     static constexpr double kShrinkFactor = 0.7;
     // Grow step per under-target tick (reclaim a halving in ~7 ticks).
     static constexpr uint64_t kGrowStepUs = 1000;
-    // Absolute floor: below ~2 ms a pass serves ~nobody and the rotation
-    // still pays the scan, so stop shrinking there.
-    static constexpr uint64_t kFloorUs = 2000;
+    // Absolute floor: keep at least 4 ms per bucket (clamped to ceiling) so
+    // heavy spikes cannot starve the due queue down to ~2 ms.
+    static constexpr uint64_t kFloorUs = 4000;
 
     static uint64_t ClampScaled(uint64_t value, double factor, uint64_t ceiling)
     {
@@ -158,6 +174,7 @@ private:
     double m_restEmaMs;
     // Pool + combat floor in ms: the least a cut can leave the pool turns.
     double m_floorMs;
+    uint8_t m_consecutiveOverTicks = 0;
     bool m_held = false;
 };
 

@@ -2464,10 +2464,13 @@ void BotManager::CheckNewPetSpawn(::Player* bot, ::PlayerbotAI* ai)
     ObjectGuid const petGuid = bot->GetPetGuid();
     if (!IsUncheckedPet(petGuid.GetRawValue(), ai->lastSpawnCheckedPetGuid))
         return;
+    Map* const botMap = bot->FindMap();
+    if (!botMap)
+        return;
     // Map lookup, not Player::GetPet: that one clears the owner's pet guid
     // when the pet is not on the map yet.
-    Pet* pet = bot->GetMap()->GetPet(petGuid);
-    if (!pet || !pet->IsInWorld() || pet->GetMap() != bot->GetMap())
+    Pet* pet = botMap->GetPet(petGuid);
+    if (!pet || !pet->IsInWorld() || pet->FindMap() != botMap)
         return; // not placed yet: checked on a later turn
     ai->lastSpawnCheckedPetGuid = petGuid.GetRawValue();
 
@@ -2853,13 +2856,14 @@ void BotManager::UpdateBots(uint32_t diff)
         uint32_t const keepoutScans = ai::PossibleTriggersValue::hazardSnapshotRefreshCount.exchange(0, std::memory_order_relaxed);
         // Lookups due a refresh after the world update's refresh budget was spent (stale reuse or live list only).
         uint32_t const keepoutBudgetMiss = ai::PossibleTriggersValue::hazardSnapshotBudgetMissCount.exchange(0, std::memory_order_relaxed);
-        TB_LOG_BASIC("TortoiseBots: BOTPERF passUs=%llu playerBots=%u ownedBots=%u masterBots=%u poolBots=%u poolProcessed=%u due=%u budgetHit=%u maxUs=%llu ticks=%u poolBudgetUs=%llu combatBudgetUs=%llu turnLateAvgMs=%u turnLateMaxMs=%u turns=%u usPerTurn=%u coreMs=%u combatTurns=%u combatLateAvgMs=%u otherTurns=%u otherLateAvgMs=%u routeReuse=%u routeRebuild=%u keepoutScans=%u keepoutBudgetMiss=%u",
+        TB_LOG_BASIC("TortoiseBots: BOTPERF passUs=%llu playerBots=%u ownedBots=%u masterBots=%u poolBots=%u poolProcessed=%u due=%u budgetHit=%u maxUs=%llu ticks=%u poolBudgetUs=%llu combatBudgetUs=%llu adaptiveHeld=%u turnLateAvgMs=%u turnLateMaxMs=%u turns=%u usPerTurn=%u coreMs=%u combatTurns=%u combatLateAvgMs=%u otherTurns=%u otherLateAvgMs=%u routeReuse=%u routeRebuild=%u keepoutScans=%u keepoutBudgetMiss=%u",
             static_cast<unsigned long long>(m_perfPassUsSum / m_perfPassCount),
             playerBots, ownedAccountBots, masterBots, poolBots, poolProcessed,
             static_cast<uint32_t>(m_dueTurns.size()), budgetHit ? 1u : 0u,
             static_cast<unsigned long long>(m_perfPassUsMax), m_perfPassCount,
             static_cast<unsigned long long>(m_adaptiveBudget.PoolUs()),
             static_cast<unsigned long long>(m_adaptiveBudget.CombatUs()),
+            m_adaptiveBudget.Held() ? 1u : 0u,
             m_perfTurns ? static_cast<uint32_t>(m_perfLateMsSum / m_perfTurns) : 0u, m_perfLateMsMax,
             m_perfTurns, m_perfTurns ? static_cast<uint32_t>(m_perfTurnLoopUsSum / m_perfTurns) : 0u,
             static_cast<uint32_t>(coreMs),
