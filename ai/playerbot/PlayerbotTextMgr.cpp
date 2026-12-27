@@ -113,11 +113,11 @@ int32 PlayerbotTextMgr::GetLocalePriority()
     int32 topLocale = -1;
     uint32 tempCheck = 0;
 
-    // if no real players online, reset top locale
+    // if no real players online, reset top locale and fall back to default English (-1; 0 is koKR)
     if (!sWorld.GetActiveSessionCount())
     {
         ResetLocalePriority();
-        return 0;
+        return -1;
     }
 
     for (uint8 i = 1; i < MAX_LOCALE; ++i)
