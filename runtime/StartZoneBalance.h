@@ -3,15 +3,16 @@
 // Even distribution of new random bots across the six racial starting zones.
 //
 // After a pool reset the level-1 pool piles up in Valley of Trials/Durotar
-// (orc + troll + relocated goblins), Elwynn (human + relocated high elves)
-// and Dun Morogh (dwarf + gnome) while Tirisfal, Mulgore and Teldrassil sit
+// (orc + troll + relocated goblins), Elwynn (human + high elves counted
+// toward it) and Dun Morogh (dwarf + gnome) while Tirisfal, Mulgore and Teldrassil sit
 // nearly empty, so the crowded valleys run out of mobs. When
 // AiPlayerbot.RandomBotEvenStartZones=1 the auto-create race pick goes to a
-// valid race from the least-populated start zone. Goblins and high elves are
-// rolled like orcs and humans, but then start in the emptiest start zone of
-// their faction (any of the three), and that is the zone they are counted
-// for. With explicit zone weights, or with the spread off, they keep Valley
-// of Trials and Northshire. 0 keeps the old uniform random race.
+// valid race from the least-populated start zone. Goblins are rolled like
+// orcs and humans, but then start in the emptiest start zone of their
+// faction (any of the three), and that is the zone they are counted for.
+// High elves keep their own Thalassian Highlands (5225) start. With explicit
+// zone weights, or with the spread off, goblins keep Valley of Trials. 0
+// keeps the old uniform random race.
 //
 // Header-only and free of core/database types on purpose (same precedent as
 // PoolResetPolicy.h/HunterPetPolicy.h): spawn coordinates are the core's own
@@ -65,12 +66,12 @@ inline int StartZoneIndexForRace(uint32_t race)
     }
 }
 
-// Goblins and high elves have no mainland start zone of their own (their
-// custom islands have no way to the mainland), so any start zone of their
-// faction works for them.
+// Goblins have no mainland start zone of their own (their custom island has
+// no way to the mainland), so any start zone of their faction works for them.
+// High Elves keep their own Thalassian Highlands (5225) start.
 inline bool IsFlexibleStartRace(uint32_t race)
 {
-    return race == 9 || race == 10;
+    return race == 9;
 }
 
 // The emptiest of a faction's three start zones (Horde 0-2, Alliance 3-5).

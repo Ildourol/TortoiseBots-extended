@@ -380,8 +380,17 @@ AiPlayerbot.LowLevelVendorMaxDistance = 600
 # visit before yielding to the next visit (the pick resumes where it stopped,
 # accepting the same target, just spread across visits). Bounds the worst-case
 # single-bot update so one 11 s pick no longer lands whole in a world tick.
-# 0 = no slicing (the whole pick runs in one visit). Default 4000 (4 ms).
-AiPlayerbot.TravelPickBudgetUs = 4000
+# 0 = no slicing (the whole pick runs in one visit). Default 2000 (2 ms).
+AiPlayerbot.TravelPickBudgetUs = 2000
+
+# Per-bot travel route cache window in milliseconds. A cached route that ends
+# short of its destination (partial navmesh or missing node route) is reused
+# for this long before rebuilding. 0 disables reuse. Default 16000 (16 s).
+AiPlayerbot.TravelRouteCacheMs = 16000
+
+# Maximum distance in yards a bot may move from where a cached route was
+# planned before the route is rebuilt. Default 50.0.
+AiPlayerbot.TravelRouteCacheStartRadius = 50.0
 
 # Bot-only drop-rate boost for green (uncommon) and blue (rare) items. Masterless
 # random pool bots roll each quality-2/3 entry of a creature's loot template one extra
@@ -3774,8 +3783,8 @@ AiPlayerbot.TargetWorldTickMs = 100
 # (free move center/range, can free move: followers restart when the master
 # runs off) and grind target keep the old rule.
 # Everything else (travel, quest, vendor, group, ...) may react
-# up to twice as late. Off until an A/B run shows the gain is worth it.
-AiPlayerbot.ValueRefreshAtInterval = 0
+# up to twice as late. Default 1.
+AiPlayerbot.ValueRefreshAtInterval = 1
 
 # Bounded failure backoff for autonomous background work (issue #84).
 # Repeated failures wait base, 2x, 4x, 8x, 16x up to the max before the

@@ -1027,7 +1027,7 @@ std::atomic<uint32_t> MovementAction::routeRebuildCount{ 0 };
 TravelPath MovementAction::ResolveMovePath(const WorldPosition& startPosition, const WorldPosition& endPosition, Unit* mover, LastMovement& lastMove)
 {
     float totalDistance = startPosition.distance(endPosition);
-    float maxDistChange = totalDistance * 0.1f;
+    float maxDistChange = std::max(15.0f, totalDistance * 0.1f);
 
     // Last long path still leads to roughly the same destination.
     if (!lastMove.lastPath.empty() && lastMove.lastPath.GetBack().distance(endPosition) < maxDistChange)
@@ -1062,7 +1062,8 @@ TravelPath MovementAction::ResolveMovePath(const WorldPosition& startPosition, c
                     startPosition.GetMapId(), startPosition.getX(), startPosition.getY(), startPosition.getZ(),
                     endPosition.GetMapId(), endPosition.getX(), endPosition.getY(), endPosition.getZ(),
                     lastMove.lastPath.GetPath().size(),
-                    lastBack.GetMapId(), lastBack.getX(), lastBack.getY(), lastBack.getZ()) == TravelRouteCacheVerdict::Reuse)
+                    lastBack.GetMapId(), lastBack.getX(), lastBack.getY(), lastBack.getZ(),
+                    sPlayerbotAIConfig.travelRouteCacheMs, sPlayerbotAIConfig.travelRouteCacheStartRadius) == TravelRouteCacheVerdict::Reuse)
             {
                 // The rebuild also left its verdict for the TravelMoveFailed row and the
                 // off-graph rescue; replay it.

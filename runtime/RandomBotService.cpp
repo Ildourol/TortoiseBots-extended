@@ -661,9 +661,10 @@ RandomBotService::AutoCreateCharResult RandomBotService::TryCreateCharacterOnAcc
         CharacterCreateOutcome outcome = CharacterCreation::CreateCharacter(accountId, info);
         if (outcome.result == CHAR_CREATE_SUCCESS)
         {
-            // A goblin or high elf can start in any start zone of its
-            // faction: the emptiest one when the even spread is on and no
-            // explicit zone weights are set, else Valley of Trials/Northshire.
+            // A goblin can start in any start zone of its faction: the
+            // emptiest one when the even spread is on and no explicit zone
+            // weights are set, else Valley of Trials. High elves keep their
+            // playercreateinfo start in Thalassian Highlands (5225).
             int startZone = StartZoneIndexForRace(race);
             if (IsFlexibleStartRace(race) && sPlayerbotAIConfig.randomBotEvenStartZones &&
                 !sPlayerbotAIConfig.randomBotStartZoneWeightsValid)

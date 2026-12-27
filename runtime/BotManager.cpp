@@ -380,9 +380,10 @@ bool MisplacedBotEligible(::Player* bot, int32& areaLevelOut, std::string* why =
         return no("dungeon crew");
 
     // Isolated custom starting zones (Alah'Thalas 2040, Thalassian Highlands 5225, Blackstone Island 5536)
-    // lack walking paths/transports to the mainland; random bots here are always hopelessly misplaced.
+    // lack walking paths/transports to the mainland; random bots here are always hopelessly misplaced,
+    // except High Elf bots below level 10 whose home zone is Thalassian Highlands (5225).
     if (!sPlayerbotAIConfig.allowIsolatedCustomStartingZones &&
-        (PlayerbotAIConfig::IsIsolatedCustomZone(bot->GetAreaId()) || PlayerbotAIConfig::IsIsolatedCustomZone(bot->GetZoneId())))
+        PlayerbotAIConfig::IsDisallowedIsolatedZone(bot->GetZoneId(), bot->GetAreaId(), bot->GetRace(), bot->GetLevel()))
     {
         areaLevelOut = 50;
         return true;
@@ -795,7 +796,7 @@ bool BotManager::RelocateHopelessBot(::Player* bot)
         return false;
     uint32 minDeaths = ((bot->GetLevel() < 10 && areaLevel >= 20) ||
         (!sPlayerbotAIConfig.allowIsolatedCustomStartingZones &&
-         (PlayerbotAIConfig::IsIsolatedCustomZone(bot->GetAreaId()) || PlayerbotAIConfig::IsIsolatedCustomZone(bot->GetZoneId())))) ? 1 : 2;
+         PlayerbotAIConfig::IsDisallowedIsolatedZone(bot->GetZoneId(), bot->GetAreaId(), bot->GetRace(), bot->GetLevel()))) ? 1 : 2;
     // A hostile-town loop counts its own deaths: an XP tick between two guard
     // deaths resets "death count" but not the loop.
     bool const townLoop = sPlayerbotAIConfig.avoidHostileTowns &&
@@ -925,7 +926,7 @@ void BotManager::SweepStrandedBots(uint32_t diff)
         if (stranded)
         {
             if (!sPlayerbotAIConfig.allowIsolatedCustomStartingZones &&
-                (PlayerbotAIConfig::IsIsolatedCustomZone(p->GetAreaId()) || PlayerbotAIConfig::IsIsolatedCustomZone(p->GetZoneId())))
+                PlayerbotAIConfig::IsDisallowedIsolatedZone(p->GetZoneId(), p->GetAreaId(), p->GetRace(), p->GetLevel()))
             {
                 RelocateStrandedBot(p);
                 m_strandedSince.erase(key);
@@ -1350,20 +1351,49 @@ void BotManager::OnPlayerLogin(::Player* player)
     // counts goblins toward Durotar and high elves toward Elwynn when it picks
     // the race, so landing them anywhere else unbalanced the spread it made
     // (live 2026-10-09: the high elves sent to Dun Morogh/Teldrassil left
-    // Elwynn with humans only).
+    // Elwynn with humans only). High Elf bots below level 10 are the exception:
+    // they belong in their own Thalassian Highlands (5225), not Northshire.
     if (record.random && !sPlayerbotAIConfig.allowIsolatedCustomStartingZones)
     {
         uint32 zoneId = player->GetZoneId();
         uint32 areaId = player->GetAreaId();
         if (PlayerbotAIConfig::IsIsolatedCustomZone(zoneId) || PlayerbotAIConfig::IsIsolatedCustomZone(areaId))
         {
-            bool horde = player->GetTeam() == HORDE;
-            StartZoneSpawn const* spawn = horde ? &kStartZoneSpawns[0] : &kStartZoneSpawns[3];
-            player->TeleportTo(spawn->map, spawn->x, spawn->y, spawn->z, spawn->o);
-            player->SetHomebindToLocation(WorldLocation(spawn->map, spawn->x, spawn->y, spawn->z, spawn->o), spawn->area);
-            player->SaveToDB();
-            TB_LOG_DETAIL("TortoiseBots: normalized %s bot %s spawn from isolated zone %u to %s",
-                horde ? "Horde" : "Alliance", player->GetName(), zoneId, spawn->name);
+            if (player->GetRace() == RACE_HIGH_ELF && player->GetLevel() < 10)
+            {
+                PlayerInfo const* highElfInfo = sObjectMgr.GetPlayerInfo(RACE_HIGH_ELF, player->GetClass());
+                WorldLocation const highElfStart =
+                    highElfInfo && highElfInfo->areaId == 5225
+                        ? WorldLocation(highElfInfo->mapId, highElfInfo->positionX, highElfInfo->positionY, highElfInfo->positionZ, highElfInfo->orientation)
+                        : WorldLocation(0, 3212.63f, -2501.44f, 111.71f, 0.79f);
+                bool changed = false;
+                if (zoneId != 5225 && areaId != 5225)
+                {
+                    player->TeleportTo(highElfStart.mapId, highElfStart.x, highElfStart.y, highElfStart.z, highElfStart.o);
+                    changed = true;
+                }
+                if (player->GetHomeBindAreaId() != 5225)
+                {
+                    player->SetHomebindToLocation(highElfStart, 5225);
+                    changed = true;
+                }
+                if (changed)
+                {
+                    player->SaveToDB();
+                    TB_LOG_DETAIL("TortoiseBots: kept High Elf bot %s in Thalassian Highlands (5225) instead of normalizing isolated zone %u",
+                        player->GetName(), zoneId);
+                }
+            }
+            else
+            {
+                bool horde = player->GetTeam() == HORDE;
+                StartZoneSpawn const* spawn = horde ? &kStartZoneSpawns[0] : &kStartZoneSpawns[3];
+                player->TeleportTo(spawn->map, spawn->x, spawn->y, spawn->z, spawn->o);
+                player->SetHomebindToLocation(WorldLocation(spawn->map, spawn->x, spawn->y, spawn->z, spawn->o), spawn->area);
+                player->SaveToDB();
+                TB_LOG_DETAIL("TortoiseBots: normalized %s bot %s spawn from isolated zone %u to %s",
+                    horde ? "Horde" : "Alliance", player->GetName(), zoneId, spawn->name);
+            }
         }
     }
 

@@ -4,6 +4,7 @@
 #include "Timer.h"
 #include "playerbot/ServerFacade.h"
 #include "playerbot/GuidPosition.h"
+#include <algorithm>
 #include <ctime>
 #include <cmath>
 #include <mutex>
@@ -140,6 +141,8 @@ namespace
     // Shared per-map-cell water verdicts (30 min): the radial search is ~88
     // probes with terrain/LOS queries each, so a cell a bot already searched
     // never pays it again - whichever bot comes next reads the verdict.
+    constexpr std::size_t FISH_WATER_CACHE_MAX_ENTRIES = 4096;
+
     std::unordered_map<std::uint64_t, FishWaterCacheEntry>& FishWaterCache()
     {
         static std::unordered_map<std::uint64_t, FishWaterCacheEntry> cache;
@@ -149,6 +152,33 @@ namespace
     {
         static std::mutex mutex;
         return mutex;
+    }
+
+    void StoreFishWaterCache(std::uint64_t cellKey, WorldPosition const& water, bool hasWater, uint32 nowMs)
+    {
+        std::lock_guard<std::mutex> lock(FishWaterCacheMutex());
+        auto& cache = FishWaterCache();
+        if (cache.find(cellKey) == cache.end() && cache.size() >= FISH_WATER_CACHE_MAX_ENTRIES)
+        {
+            for (auto it = cache.begin(); it != cache.end();)
+                it = ai::FishingWaterCacheFresh(it->second.cachedAtMs, nowMs) ? std::next(it) : cache.erase(it);
+
+            if (cache.size() >= FISH_WATER_CACHE_MAX_ENTRIES)
+            {
+                // Drop the oldest half by age (unsigned subtraction handles ms wrap).
+                std::vector<std::pair<uint32, std::uint64_t>> ages;
+                ages.reserve(cache.size());
+                for (auto const& kv : cache)
+                    ages.emplace_back(static_cast<uint32>(nowMs - kv.second.cachedAtMs), kv.first);
+
+                std::size_t const dropCount = ages.size() / 2;
+                std::nth_element(ages.begin(), ages.begin() + dropCount, ages.end(),
+                    [](auto const& a, auto const& b) { return a.first > b.first; });
+                for (std::size_t i = 0; i < dropCount; ++i)
+                    cache.erase(ages[i].second);
+            }
+        }
+        cache[cellKey] = { water, nowMs, hasWater };
     }
 
     std::uint64_t FishCellOf(WorldPosition const& pos)
@@ -228,15 +258,11 @@ static WorldPosition FindNearbyWater(Player* bot, WorldPosition const& from, flo
     }
     if (found.empty())
     {
-        std::lock_guard<std::mutex> lock(FishWaterCacheMutex());
-        FishWaterCache()[FishCellOf(from)] = { WorldPosition(), WorldTimer::getMSTime(), false };
+        StoreFishWaterCache(FishCellOf(from), WorldPosition(), false, WorldTimer::getMSTime());
         return WorldPosition();
     }
     WorldPosition const pick = found.size() == 1 ? found[0] : found[found.size() / 2];
-    {
-        std::lock_guard<std::mutex> lock(FishWaterCacheMutex());
-        FishWaterCache()[FishCellOf(from)] = { pick, WorldTimer::getMSTime(), true };
-    }
+    StoreFishWaterCache(FishCellOf(from), pick, true, WorldTimer::getMSTime());
     return pick;
 }
 

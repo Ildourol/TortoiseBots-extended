@@ -1480,23 +1480,78 @@ bool ai::SharedRouteIsSurvivable(Player* bot, WorldPosition* position, std::stri
         std::string blocker;
         time_t expires;
     };
+    struct RouteKey
+    {
+        uint32 botGuidLow;
+        uint32 botLevel;
+        bool avoidTowns;
+        uint32 startMap;
+        int32 startX;
+        int32 startY;
+        uint32 endMap;
+        int32 endX;
+        int32 endY;
+
+        bool operator==(RouteKey const& other) const
+        {
+            return botGuidLow == other.botGuidLow &&
+                botLevel == other.botLevel &&
+                avoidTowns == other.avoidTowns &&
+                startMap == other.startMap &&
+                startX == other.startX &&
+                startY == other.startY &&
+                endMap == other.endMap &&
+                endX == other.endX &&
+                endY == other.endY;
+        }
+    };
+    struct RouteKeyHash
+    {
+        size_t operator()(RouteKey const& k) const noexcept
+        {
+            size_t h = 14695981039346656037ULL;
+            auto mix = [&h](uint64 v)
+            {
+                h ^= static_cast<size_t>(v);
+                h *= 1099511628211ULL;
+            };
+            mix(k.botGuidLow);
+            mix(k.botLevel);
+            mix(k.avoidTowns ? 1 : 0);
+            mix(k.startMap);
+            mix(static_cast<uint32>(k.startX));
+            mix(static_cast<uint32>(k.startY));
+            mix(k.endMap);
+            mix(static_cast<uint32>(k.endX));
+            mix(static_cast<uint32>(k.endY));
+            return h;
+        }
+    };
+    static constexpr size_t ROUTE_CACHE_MAX_ENTRIES = 16384;
     static std::mutex cacheMutex;
-    static std::unordered_map<std::string, Verdict> cache;
+    static std::unordered_map<RouteKey, Verdict, RouteKeyHash> cache;
 
     PlayerbotAI* botAi = PlayerbotAIStorage::Instance().GetAI(bot);
     bool const avoidTowns = avoidTownsOverride < 0
         ? (sPlayerbotAIConfig.avoidHostileTowns && botAi && !botAi->HasRealPlayerMaster())
         : (avoidTownsOverride != 0 && sPlayerbotAIConfig.avoidHostileTowns);
 
-    std::ostringstream key;
-    key << bot->GetGUIDLow() << ':' << bot->GetLevel() << ':' << avoidTowns << ':'
-        << start.getMapId() << ':' << int32(std::floor(start.getX() / 200.0f)) << ':' << int32(std::floor(start.getY() / 200.0f)) << ':'
-        << position->getMapId() << ':' << int32(std::floor(position->getX() / 25.0f)) << ':' << int32(std::floor(position->getY() / 25.0f));
+    RouteKey const key{
+        bot->GetGUIDLow(),
+        bot->GetLevel(),
+        avoidTowns,
+        start.getMapId(),
+        int32(std::floor(start.getX() / 200.0f)),
+        int32(std::floor(start.getY() / 200.0f)),
+        position->getMapId(),
+        int32(std::floor(position->getX() / 25.0f)),
+        int32(std::floor(position->getY() / 25.0f))
+    };
 
     time_t const now = time(nullptr);
     {
         std::lock_guard<std::mutex> lock(cacheMutex);
-        auto it = cache.find(key.str());
+        auto it = cache.find(key);
         if (it != cache.end() && it->second.expires > now)
         {
             blocker = it->second.blocker;
@@ -1506,14 +1561,14 @@ bool ai::SharedRouteIsSurvivable(Player* bot, WorldPosition* position, std::stri
 
     bool const ok = RouteIsSurvivableUncached(bot, start, position, blocker, avoidTowns);
     std::lock_guard<std::mutex> lock(cacheMutex);
-    if (cache.size() > 50000)
+    if (cache.find(key) == cache.end() && cache.size() >= ROUTE_CACHE_MAX_ENTRIES)
     {
         for (auto it = cache.begin(); it != cache.end();)
             it = it->second.expires <= now ? cache.erase(it) : std::next(it);
-        if (cache.size() > 50000)
+        if (cache.size() >= ROUTE_CACHE_MAX_ENTRIES)
             cache.clear();
     }
-    cache[key.str()] = { ok, ok ? std::string() : blocker, now + 300 };
+    cache[key] = { ok, ok ? std::string() : blocker, now + 300 };
     return ok;
 }
 
@@ -1687,7 +1742,7 @@ ai::TravelPickOutcome ChooseTravelTargetAction::SetBestTargetSliced(Player* requ
                     AreaTableEntry const* area = position->GetArea();
                     uint32 zoneId = area ? (area->ZoneId ? area->ZoneId : area->Id) : 0;
                     if (!sPlayerbotAIConfig.allowIsolatedCustomStartingZones &&
-                        (PlayerbotAIConfig::IsIsolatedCustomZone(zoneId) || (area && PlayerbotAIConfig::IsIsolatedCustomZone(area->Id))))
+                        PlayerbotAIConfig::IsDisallowedIsolatedZone(zoneId, area ? area->Id : 0, bot->GetRace(), bot->GetLevel()))
                     {
                         ai->TellDebug(requester, "Skipping " + destination->GetTitle() + " - custom starting zone", "debug travel");
                         ++rejects["customzone"];

@@ -444,11 +444,31 @@ public:
     std::string randomBotNamesFile;
     // Whether random bots are allowed in custom isolated starting zones
     // (Blackstone Island 5536, Thalassian Highlands 5225, Alah'Thalas 2040).
-    // Default false (blocked and normalized to mainland starting zones).
+    // Default false (blocked and normalized to mainland starting zones;
+    // High Elf bots below level 10 keep Thalassian Highlands 5225).
     bool allowIsolatedCustomStartingZones = false;
     static bool IsIsolatedCustomZone(uint32 zoneOrAreaId)
     {
         return zoneOrAreaId == 5536 || zoneOrAreaId == 5225 || zoneOrAreaId == 2040;
+    }
+    // High Elf bots below level 10 are native to Thalassian Highlands (5225)
+    // and stay there even when isolated custom starting zones are otherwise
+    // blocked. Higher-level High Elves and the other custom zones (2040, 5536)
+    // keep the normal AllowIsolatedCustomStartingZones rule.
+    static bool IsAllowedIsolatedStartingZone(uint32 zoneOrAreaId, uint32 race, uint32 level)
+    {
+        return race == RACE_HIGH_ELF && level < 10 && zoneOrAreaId == 5225;
+    }
+    // True when the isolated custom starting zone rule refuses a location in
+    // zoneId/areaId for this bot (callers still gate on
+    // !sPlayerbotAIConfig.allowIsolatedCustomStartingZones). Sub-areas carry
+    // their parent zone in zoneId, so both ids are checked.
+    static bool IsDisallowedIsolatedZone(uint32 zoneId, uint32 areaId, uint32 race, uint32 level)
+    {
+        if (!IsIsolatedCustomZone(zoneId) && !IsIsolatedCustomZone(areaId))
+            return false;
+        return !IsAllowedIsolatedStartingZone(zoneId, race, level) &&
+               !IsAllowedIsolatedStartingZone(areaId, race, level);
     }
     // Relocate a random bot that keeps dying where its level cannot survive:
     // after a successful rez, if the validated zone level exceeds bot level + 5
@@ -543,7 +563,11 @@ public:
     // Per-visit microseconds a travel-destination pick may spend scanning
     // candidates before yielding to the next visit (issue #642). 0 = no
     // slicing (the whole pick runs in one visit, the old behavior).
-    uint32 travelPickBudgetUs = 4000;
+    uint32 travelPickBudgetUs = 2000;
+    // Per-bot travel route cache window (ms) and start-position drift radius (yards)
+    // used by MovementAction::ResolveMovePath (TravelRouteCachePolicy.h).
+    uint32 travelRouteCacheMs = 16000;
+    float travelRouteCacheStartRadius = 50.0f;
     // Bot-only green/blue drop boost. Masterless pool bots roll each quality-2/3
     // entry of a creature's loot template one extra time per kill, at
     // (multiplier - 1) x the entry's DB chance, so the expected number of
@@ -1404,7 +1428,7 @@ public:
     // half of it (fight-sensing and interval 0/1 values keep today's rule).
     // Mirrored into ai::gValueRefreshAtInterval (strategy/ValueRefreshPolicy.h)
     // so the per-read check does no config lookup.
-    bool valueRefreshAtInterval = false;
+    bool valueRefreshAtInterval = true;
     // Issue #84: bounded failure backoff tuning. Zero base/max disables.
     uint32 failedActionRetryBaseMs;
     uint32 failedActionRetryMaxMs;

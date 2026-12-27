@@ -439,7 +439,10 @@ TravelNodePath* TravelNode::buildPath(TravelNode* endNode, Unit* bot, bool postP
     returnNodePath->setComplete(canPath);
 
     if (canPath && !hasLinkTo(endNode))
+    {
         setLinkTo(endNode);
+        sTravelNodeMap.clearRouteCache();
+    }
 
     if (!returnNodePath->GetCalculated())
     {
@@ -472,6 +475,8 @@ void TravelNode::removeLinkTo(TravelNode* node, bool removePaths) {
         paths.clear();
         routes.clear();
     }
+
+    sTravelNodeMap.clearRouteCache();
 }
 
 std::vector<TravelNode*> TravelNode::getNodeMap(bool importantOnly, std::vector<TravelNode*> ignoreNodes, bool mapOnly)
@@ -1589,6 +1594,7 @@ TravelNode* TravelNodeMap::addNode(WorldPosition pos, std::string preferedName, 
 
     m_nodes.push_back(newNode);
     m_map_nodes[pos.GetMapId()].push_back(newNode);
+    clearRouteCache();
 
     return newNode;
 }
@@ -1621,6 +1627,7 @@ void TravelNodeMap::removeNode(TravelNode* node)
 
     m_nodes.erase(std::remove(m_nodes.begin(), m_nodes.end(), nullptr), m_nodes.end());
     m_map_nodes[mapId].erase(std::remove(m_map_nodes[mapId].begin(), m_map_nodes[mapId].end(), nullptr), m_map_nodes[mapId].end());
+    clearRouteCache();
 }
 
 void TravelNodeMap::fullLinkNode(TravelNode* startNode, Unit* bot)
@@ -1641,9 +1648,18 @@ void TravelNodeMap::fullLinkNode(TravelNode* startNode, Unit* bot)
     }
 
     startNode->setLinked(true);
+    clearRouteCache();
 }
 
-std::vector<TravelNode*> TravelNodeMap::getNodes(WorldPosition pos, float range, uint32 transportEntry)
+void TravelNodeMap::clearRouteCache()
+{
+    std::lock_guard<std::mutex> lock(m_routeCacheMtx);
+    ++m_routeCacheEpoch;
+    m_routeCache.clear();
+    m_routeCacheLru.clear();
+}
+
+std::vector<TravelNode*> TravelNodeMap::getNodes(WorldPosition pos, float range, uint32 transportEntry, size_t maxResults)
 {
     // Score each candidate once, then sort by the cached key. The old code
     // re-ran the portal-aware distance() (with a vector alloc per call) on
@@ -1663,7 +1679,14 @@ std::vector<TravelNode*> TravelNodeMap::getNodes(WorldPosition pos, float range,
         scored.emplace_back(node, dist * dist);
     }
 
-    std::sort(scored.begin(), scored.end(), [](auto& i, auto& j) { return i.second < j.second; });
+    auto const cmp = [](auto& i, auto& j) { return i.second < j.second; };
+    if (maxResults > 0 && maxResults < scored.size())
+    {
+        std::partial_sort(scored.begin(), scored.begin() + maxResults, scored.end(), cmp);
+        scored.resize(maxResults);
+    }
+    else
+        std::sort(scored.begin(), scored.end(), cmp);
 
     std::vector<TravelNode*> retVec;
     retVec.reserve(scored.size());
@@ -1699,11 +1722,56 @@ TravelNodeRoute TravelNodeMap::getRoute(TravelNode* start, TravelNode* goal, Uni
 {
     float unitSpeed = unit ? unit->GetSpeed(MOVE_RUN) : 7.0f;
 
-    if (start == goal)
+    if (!start || !goal || start == goal)
         return TravelNodeRoute();
 
     if(!start->hasRouteTo(goal))
         return TravelNodeRoute();
+
+    // Only pure static queries (unit == nullptr) are cached: any Player bot
+    // carries per-bot dynamic state (routeSeed jitter, gold, taxi mask, level,
+    // faction, speed/swimSpeed, hearthstone/teleport portals, area-trigger
+    // refusals/conditions, tram rule) and non-Player units may vary unitSpeed.
+    bool const useStaticRouteCache = (unit == nullptr);
+    uint64 cacheEpoch = 0;
+    StaticRouteCacheKey const cacheKey{ start, goal };
+    if (useStaticRouteCache)
+    {
+        std::lock_guard<std::mutex> lock(m_routeCacheMtx);
+        cacheEpoch = m_routeCacheEpoch;
+        auto it = m_routeCache.find(cacheKey);
+        if (it != m_routeCache.end())
+        {
+            m_routeCacheLru.splice(m_routeCacheLru.begin(), m_routeCacheLru, it->second.lruIt);
+            return TravelNodeRoute(it->second.nodes, {});
+        }
+    }
+
+    auto const storeStaticRoute = [&](std::vector<TravelNode*> const& path)
+    {
+        if (!useStaticRouteCache)
+            return;
+
+        std::lock_guard<std::mutex> lock(m_routeCacheMtx);
+        if (m_routeCacheEpoch != cacheEpoch)
+            return;
+
+        auto it = m_routeCache.find(cacheKey);
+        if (it != m_routeCache.end())
+        {
+            it->second.nodes = path;
+            m_routeCacheLru.splice(m_routeCacheLru.begin(), m_routeCacheLru, it->second.lruIt);
+            return;
+        }
+
+        while (m_routeCache.size() >= STATIC_ROUTE_CACHE_MAX_ENTRIES && !m_routeCacheLru.empty())
+        {
+            m_routeCache.erase(m_routeCacheLru.back());
+            m_routeCacheLru.pop_back();
+        }
+        m_routeCacheLru.push_front(cacheKey);
+        m_routeCache.emplace(cacheKey, StaticRouteCacheEntry{ path, m_routeCacheLru.begin() });
+    };
 
     //Basic A* algoritm
     std::unordered_map<TravelNode*, TravelNodeStub> m_stubs;
@@ -1889,6 +1957,7 @@ TravelNodeRoute TravelNodeMap::getRoute(TravelNode* start, TravelNode* goal, Uni
             }
 
             std::reverse(path.begin(), path.end());
+            storeStaticRoute(path);
 
             return TravelNodeRoute(path, portNodes);
         }
@@ -1945,6 +2014,7 @@ TravelNodeRoute TravelNodeMap::getRoute(TravelNode* start, TravelNode* goal, Uni
         start->getName().c_str(), goal->getName().c_str());
 
     for (auto node : portNodes) delete node;
+    storeStaticRoute({});
 
     return TravelNodeRoute();
 }
@@ -1998,7 +2068,7 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
         transportEntry = unit->GetTransport()->GetEntry();
 
     std::vector<WorldPosition> newStartPath;
-    std::vector<TravelNode*> startNodes = getNodes(startPos, -1, transportEntry), endNodes = getNodes(endPos);
+    std::vector<TravelNode*> startNodes = getNodes(startPos, -1, transportEntry, 5), endNodes = getNodes(endPos, -1, 0, 5);
 
     if (startNodes.empty() || endNodes.empty())
     {
@@ -2241,7 +2311,7 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
     bool const skipDirectProbe = (startPos.GetMapId() == endPos.GetMapId() && startPos.sqDistance2d(endPos) > (300.0f * 300.0f));
     if (!skipDirectProbe)
     {
-        beginPath = endPos.GetPathFromPath({ startPos }, unit, 40);
+        beginPath = endPos.GetPathFromPath({ startPos }, unit, 10);
 
         if (endPos.isPathTo(beginPath,sPlayerbotAIConfig.spellDistance)) //If we can get within spell distance a longer route won't help.
             return TravelPath(beginPath);
@@ -2585,6 +2655,7 @@ void TravelNodeMap::generateAreaTriggerNodes()
             TravelNodePath travelPath(0.1f, 3.0f, (uint8)TravelNodePathType::areaTrigger, i, true);
             travelPath.setPath({ *inNode->getPosition(), *outNode->getPosition() });
             inNode->setPathTo(outNode, travelPath);
+            clearRouteCache();
         }
     }
 }
@@ -2626,6 +2697,7 @@ void TravelNodeMap::generatePortalNodes()
         TravelNodePath travelPath(0.1f, 3.0f, (uint8)TravelNodePathType::staticPortal, go.GetEntry(), true);
         travelPath.setPath({ *inNode->getPosition(), *outNode->getPosition() });
         inNode->setPathTo(outNode, travelPath);
+        clearRouteCache();
     }
 
     //Portal spell destinations.
@@ -2688,6 +2760,7 @@ void TravelNodeMap::makeDockNode(TravelNode* node, WorldPosition pos, std::strin
             travelPath.setPath({ pos, exitPos });
             node->setPathTo(exitNode, travelPath, true);
             node->setLinked(true);
+            clearRouteCache();
         }
     }
 }
@@ -2756,6 +2829,7 @@ void TravelNodeMap::generateTransportNodes()
                             TravelNodePath travelPath(0.1f, 0.0, (uint8)TravelNodePathType::transport, entry, true);
                             travelPath.setPathAndCost(ppath, moveSpeed);
                             prevNode->setPathTo(node, travelPath);
+                            clearRouteCache();
                             ppath.clear();
                             ppath.push_back(pos);
                         }
@@ -2788,6 +2862,7 @@ void TravelNodeMap::generateTransportNodes()
                                 travelPath.setPathAndCost(ppath, moveSpeed);
 
                                 prevNode->setPathTo(node, travelPath);
+                                clearRouteCache();
                             }
                         }
                     }
@@ -2845,6 +2920,7 @@ void TravelNodeMap::addManualNodes()
     TravelNode* otherNode;
     otherNode = sTravelNodeMap.addNode(WorldPosition(1, -3628.08f, 919.55f, 137.84f), "c2-Dire Maul", true, false);
     node->setPathTo(otherNode);
+    clearRouteCache();
 
     node = sTravelNodeMap.addNode(WorldPosition(1, -588.53f, -2037.69f, 57.60f), "c1-Wailing Caverns", true, false);
 
@@ -3028,7 +3104,10 @@ bool LinkTravelNodesDetour(TravelNode* startNode, TravelNode* endNode)
         back->setPath(backPath);
         back->setComplete(canPath);
         if (canPath)
+        {
             endNode->setLinkTo(startNode);
+            sTravelNodeMap.clearRouteCache();
+        }
     }
     TravelNodePath* backNodePath = endNode->GetPathTo(startNode);
 
@@ -3056,7 +3135,10 @@ bool LinkTravelNodesDetour(TravelNode* startNode, TravelNode* endNode)
     forward->setComplete(canPath);
 
     if (canPath && !startNode->hasLinkTo(endNode))
+    {
         startNode->setLinkTo(endNode);
+        sTravelNodeMap.clearRouteCache();
+    }
 
     if (!forward->GetCalculated())
         forward->calculateCost(true);
@@ -3438,6 +3520,7 @@ void TravelNodeMap::generateTaxiPaths()
 
         startNode->setPathTo(endNode, travelPath);
     }
+    clearRouteCache();
 }
 
 void TravelNodeMap::removeLowNodes()
@@ -3598,6 +3681,7 @@ void TravelNodeMap::calculatePathCostsSync()
     }
 
     sLog.outString(">> Calculated cost for %u paths.", calculated);
+    clearRouteCache();
 }
 
 void TravelNodeMap::generatePaths(bool helpers)
@@ -4100,6 +4184,7 @@ void TravelNodeMap::loadNodeStore()
             }
         }
     }
+    clearRouteCache();
 }
 
 void TravelNodeMap::calcMapOffset()

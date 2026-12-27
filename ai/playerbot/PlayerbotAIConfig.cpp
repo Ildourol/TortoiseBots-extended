@@ -801,7 +801,7 @@ bool PlayerbotAIConfig::Initialize()
     targetWorldTickMs = (uint32)config.GetIntDefault("AiPlayerbot.TargetWorldTickMs", 100);
     if (targetWorldTickMs > 1000) targetWorldTickMs = 1000;
 
-    valueRefreshAtInterval = config.GetBoolDefault("AiPlayerbot.ValueRefreshAtInterval", false);
+    valueRefreshAtInterval = config.GetBoolDefault("AiPlayerbot.ValueRefreshAtInterval", true);
     ai::gValueRefreshAtInterval.store(valueRefreshAtInterval, std::memory_order_relaxed);
 
     // Issue #84: donor Shyalya defaults (base 250ms doubling to 2s cap,
@@ -988,7 +988,9 @@ bool PlayerbotAIConfig::Initialize()
     lowLevelVendorBatchMinCount = static_cast<uint32>(config.GetIntDefault("AiPlayerbot.LowLevelVendorBatchMinCount", 3));
     lowLevelVendorBatchMinBagSpace = static_cast<uint32>(config.GetIntDefault("AiPlayerbot.LowLevelVendorBatchMinBagSpace", 25));
     lowLevelVendorMaxDistance = config.GetFloatDefault("AiPlayerbot.LowLevelVendorMaxDistance", 600.0f);
-    travelPickBudgetUs = (uint32)config.GetIntDefault("AiPlayerbot.TravelPickBudgetUs", 4000);
+    travelPickBudgetUs = (uint32)config.GetIntDefault("AiPlayerbot.TravelPickBudgetUs", 2000);
+    travelRouteCacheMs = (uint32)std::max(0, config.GetIntDefault("AiPlayerbot.TravelRouteCacheMs", 16000));
+    travelRouteCacheStartRadius = std::max(0.0f, config.GetFloatDefault("AiPlayerbot.TravelRouteCacheStartRadius", 50.0f));
     botLootRateUncommon = config.GetFloatDefault("AiPlayerbot.BotLootRateUncommon", 1.0f);
     botLootRateRare = config.GetFloatDefault("AiPlayerbot.BotLootRateRare", 1.0f);
     randomBotLftEnabled = config.GetBoolDefault("AiPlayerbot.RandomBotLftEnabled", true);

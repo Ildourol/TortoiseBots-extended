@@ -38,7 +38,7 @@ namespace ai
     // A cached route is trusted this long. A fresh rebuild after it may find a
     // route that was missing (tiles loaded, a graph change); until then the bot
     // keeps walking what it has.
-    constexpr uint32_t TRAVEL_ROUTE_CACHE_MS = 8000;
+    constexpr uint32_t TRAVEL_ROUTE_CACHE_MS = 16000;
 
     // The destination may drift this far (yards) and still be "the same". Travel
     // targets hold one stable approach point per bot, so this only absorbs float
@@ -48,7 +48,7 @@ namespace ai
     // The bot may wander this far (yards) from where the route was planned before
     // the plan is considered stale. A partial route is rebuilt every time the bot
     // has moved this far, so a long partial walk keeps extending.
-    constexpr float TRAVEL_ROUTE_CACHE_START_RADIUS = 30.0f;
+    constexpr float TRAVEL_ROUTE_CACHE_START_RADIUS = 50.0f;
 
     // The back of the route being walked must still be the cached route's back
     // within this many yards, else another movement replaced lastPath.
@@ -94,7 +94,9 @@ namespace ai
         uint32_t startMap, float startX, float startY, float startZ,
         uint32_t endMap, float endX, float endY, float endZ,
         std::size_t lastPathPoints,
-        uint32_t lastBackMap, float lastBackX, float lastBackY, float lastBackZ)
+        uint32_t lastBackMap, float lastBackX, float lastBackY, float lastBackZ,
+        uint32_t maxAgeMs = TRAVEL_ROUTE_CACHE_MS,
+        float startRadius = TRAVEL_ROUTE_CACHE_START_RADIUS)
     {
         if (!entry.valid)
             return TravelRouteCacheVerdict::MissNoEntry;
@@ -104,10 +106,10 @@ namespace ai
             return TravelRouteCacheVerdict::MissDestination;
 
         // Unsigned subtraction: correct across the 32-bit millisecond wrap.
-        if (static_cast<uint32_t>(nowMs - entry.stampMs) >= TRAVEL_ROUTE_CACHE_MS)
+        if (static_cast<uint32_t>(nowMs - entry.stampMs) >= maxAgeMs)
             return TravelRouteCacheVerdict::MissExpired;
 
-        if (TravelRouteCacheDist(entry.startX, entry.startY, entry.startZ, startX, startY, startZ) > TRAVEL_ROUTE_CACHE_START_RADIUS)
+        if (TravelRouteCacheDist(entry.startX, entry.startY, entry.startZ, startX, startY, startZ) > startRadius)
             return TravelRouteCacheVerdict::MissMoved;
 
         // Fewer than two points is a consumed route: a fresh rebuild may reach

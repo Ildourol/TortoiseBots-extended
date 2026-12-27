@@ -59,6 +59,7 @@ namespace ai
 		const WorldPosition& GetHomebind() const { return homebind; }
 		Team GetTeam() const { return team; }
 		uint32 GetLevel() const  { return level; }
+		uint8 GetRace() const { return race; }
 		uint32 GetIdentitySeed() const { return identitySeed; }
 		uint16 GetCurrentSkill(SkillType skillType) const  { return currentSkill[skillType]; }
 		uint16 GetSkillMax(SkillType skillType) const { return skillMax[skillType]; }
@@ -105,6 +106,7 @@ namespace ai
 		WorldPosition homebind;
 		Team team = TEAM_NONE;
 		uint32 level = 0;
+		uint8 race = 0;
 		uint32 identitySeed = 0;
 		uint32 orderItemId = 0;
 		uint32 orderZoneId = 0;

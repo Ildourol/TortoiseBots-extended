@@ -1,6 +1,8 @@
 #pragma once
 
 #include <ctime>
+#include <list>
+#include <mutex>
 #include <shared_mutex>
 #include <unordered_map>
 #include "WorldPosition.h"
@@ -473,8 +475,8 @@ namespace ai
         //Get all nodes
         std::vector<TravelNode*> getNodes() { return m_nodes; }
         std::vector<TravelNode*> GetNodes() { return getNodes(); }
-        std::vector<TravelNode*> getNodes(WorldPosition pos, float range = -1, uint32 transportEntry = 0);
-        std::vector<TravelNode*> GetNodes(WorldPosition pos, float range = -1, uint32 transportEntry = 0) { return getNodes(pos, range, transportEntry); }
+        std::vector<TravelNode*> getNodes(WorldPosition pos, float range = -1, uint32 transportEntry = 0, size_t maxResults = 0);
+        std::vector<TravelNode*> GetNodes(WorldPosition pos, float range = -1, uint32 transportEntry = 0, size_t maxResults = 0) { return getNodes(pos, range, transportEntry, maxResults); }
 
         //Find nearest node.
         TravelNode* getNode(TravelNode* sameNode) { for (auto& node : m_map_nodes[sameNode->getMapId()]) { if (node->getName() == sameNode->getName() && node->getPosition() == sameNode->getPosition()) return node; } return nullptr; }
@@ -490,6 +492,7 @@ namespace ai
         //Finds the best nodePath between two nodes
         TravelNodeRoute getRoute(TravelNode* start, TravelNode* goal, Unit* unit = nullptr);
         TravelNodeRoute GetRoute(TravelNode* start, TravelNode* goal, Unit* unit = nullptr) { return getRoute(start, goal, unit); }
+        void clearRouteCache();
 
         //Find the best node between two positions
         TravelNodeRoute getRoute(WorldPosition startPos, WorldPosition endPos, std::vector<WorldPosition>& startPath, std::vector<WorldPosition>& endPath, Unit* unit = nullptr);
@@ -566,6 +569,39 @@ namespace ai
 
         std::shared_timed_mutex m_nMapMtx;
     private:
+        struct StaticRouteCacheKey
+        {
+            TravelNode* start = nullptr;
+            TravelNode* goal = nullptr;
+
+            bool operator==(StaticRouteCacheKey const& other) const
+            {
+                return start == other.start && goal == other.goal;
+            }
+        };
+
+        struct StaticRouteCacheKeyHash
+        {
+            size_t operator()(StaticRouteCacheKey const& key) const noexcept
+            {
+                size_t const h1 = std::hash<TravelNode*>{}(key.start);
+                size_t const h2 = std::hash<TravelNode*>{}(key.goal);
+                return h1 ^ (h2 + 0x9e3779b9 + (h1 << 6) + (h1 >> 2));
+            }
+        };
+
+        struct StaticRouteCacheEntry
+        {
+            std::vector<TravelNode*> nodes;
+            std::list<StaticRouteCacheKey>::iterator lruIt;
+        };
+
+        static constexpr size_t STATIC_ROUTE_CACHE_MAX_ENTRIES = 4096;
+        mutable std::mutex m_routeCacheMtx;
+        std::unordered_map<StaticRouteCacheKey, StaticRouteCacheEntry, StaticRouteCacheKeyHash> m_routeCache;
+        std::list<StaticRouteCacheKey> m_routeCacheLru;
+        uint64 m_routeCacheEpoch = 0;
+
         std::vector<TravelNode*> m_nodes;
         std::unordered_map<uint32, std::vector<TravelNode*>> m_map_nodes;
 
