@@ -1742,7 +1742,7 @@ ai::TravelPickOutcome ChooseTravelTargetAction::SetBestTargetSliced(Player* requ
                     AreaTableEntry const* area = position->GetArea();
                     uint32 zoneId = area ? (area->ZoneId ? area->ZoneId : area->Id) : 0;
                     if (!sPlayerbotAIConfig.allowIsolatedCustomStartingZones &&
-                        PlayerbotAIConfig::IsDisallowedIsolatedZone(zoneId, area ? area->Id : 0, bot->GetRace(), bot->GetLevel()))
+                        PlayerbotAIConfig::IsDisallowedIsolatedZone(zoneId, area ? area->Id : 0, bot->GetRace(), bot->GetLevel(), bot->GetTeam()))
                     {
                         ai->TellDebug(requester, "Skipping " + destination->GetTitle() + " - custom starting zone", "debug travel");
                         ++rejects["customzone"];

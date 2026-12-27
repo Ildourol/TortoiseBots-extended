@@ -445,30 +445,37 @@ public:
     // Whether random bots are allowed in custom isolated starting zones
     // (Blackstone Island 5536, Thalassian Highlands 5225, Alah'Thalas 2040).
     // Default false (blocked and normalized to mainland starting zones;
-    // High Elf bots below level 10 keep Thalassian Highlands 5225).
+    // High Elf bots below level 10 keep Thalassian Highlands 5225, and
+    // Alliance bots of any level may stay/visit Alah'Thalas 2040).
     bool allowIsolatedCustomStartingZones = false;
     static bool IsIsolatedCustomZone(uint32 zoneOrAreaId)
     {
         return zoneOrAreaId == 5536 || zoneOrAreaId == 5225 || zoneOrAreaId == 2040;
     }
-    // High Elf bots below level 10 are native to Thalassian Highlands (5225)
-    // and stay there even when isolated custom starting zones are otherwise
-    // blocked. Higher-level High Elves and the other custom zones (2040, 5536)
-    // keep the normal AllowIsolatedCustomStartingZones rule.
-    static bool IsAllowedIsolatedStartingZone(uint32 zoneOrAreaId, uint32 race, uint32 level)
+    // High Elf bots below level 10 are native to Thalassian Highlands (5225),
+    // and Alliance bots of any level may stay in and use services in the
+    // Alliance capital Alah'Thalas (2040), even when isolated custom starting
+    // zones are otherwise blocked. Higher-level High Elves in 5225, Horde bots
+    // in 2040, and everyone in Blackstone Island (5536) keep the normal
+    // AllowIsolatedCustomStartingZones rule.
+    static bool IsAllowedIsolatedStartingZone(uint32 zoneOrAreaId, uint32 race, uint32 level, Team team)
     {
-        return race == RACE_HIGH_ELF && level < 10 && zoneOrAreaId == 5225;
+        if (zoneOrAreaId == 5225)
+            return race == RACE_HIGH_ELF && level < 10;
+        if (zoneOrAreaId == 2040)
+            return team == ALLIANCE;
+        return false;
     }
     // True when the isolated custom starting zone rule refuses a location in
     // zoneId/areaId for this bot (callers still gate on
     // !sPlayerbotAIConfig.allowIsolatedCustomStartingZones). Sub-areas carry
     // their parent zone in zoneId, so both ids are checked.
-    static bool IsDisallowedIsolatedZone(uint32 zoneId, uint32 areaId, uint32 race, uint32 level)
+    static bool IsDisallowedIsolatedZone(uint32 zoneId, uint32 areaId, uint32 race, uint32 level, Team team)
     {
         if (!IsIsolatedCustomZone(zoneId) && !IsIsolatedCustomZone(areaId))
             return false;
-        return !IsAllowedIsolatedStartingZone(zoneId, race, level) &&
-               !IsAllowedIsolatedStartingZone(areaId, race, level);
+        return !IsAllowedIsolatedStartingZone(zoneId, race, level, team) &&
+               !IsAllowedIsolatedStartingZone(areaId, race, level, team);
     }
     // Relocate a random bot that keeps dying where its level cannot survive:
     // after a successful rez, if the validated zone level exceeds bot level + 5

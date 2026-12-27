@@ -381,9 +381,10 @@ bool MisplacedBotEligible(::Player* bot, int32& areaLevelOut, std::string* why =
 
     // Isolated custom starting zones (Alah'Thalas 2040, Thalassian Highlands 5225, Blackstone Island 5536)
     // lack walking paths/transports to the mainland; random bots here are always hopelessly misplaced,
-    // except High Elf bots below level 10 whose home zone is Thalassian Highlands (5225).
+    // except High Elf bots below level 10 whose home zone is Thalassian Highlands (5225) and Alliance
+    // bots of any level in the Alliance capital Alah'Thalas (2040).
     if (!sPlayerbotAIConfig.allowIsolatedCustomStartingZones &&
-        PlayerbotAIConfig::IsDisallowedIsolatedZone(bot->GetZoneId(), bot->GetAreaId(), bot->GetRace(), bot->GetLevel()))
+        PlayerbotAIConfig::IsDisallowedIsolatedZone(bot->GetZoneId(), bot->GetAreaId(), bot->GetRace(), bot->GetLevel(), bot->GetTeam()))
     {
         areaLevelOut = 50;
         return true;
@@ -796,7 +797,7 @@ bool BotManager::RelocateHopelessBot(::Player* bot)
         return false;
     uint32 minDeaths = ((bot->GetLevel() < 10 && areaLevel >= 20) ||
         (!sPlayerbotAIConfig.allowIsolatedCustomStartingZones &&
-         PlayerbotAIConfig::IsDisallowedIsolatedZone(bot->GetZoneId(), bot->GetAreaId(), bot->GetRace(), bot->GetLevel()))) ? 1 : 2;
+         PlayerbotAIConfig::IsDisallowedIsolatedZone(bot->GetZoneId(), bot->GetAreaId(), bot->GetRace(), bot->GetLevel(), bot->GetTeam()))) ? 1 : 2;
     // A hostile-town loop counts its own deaths: an XP tick between two guard
     // deaths resets "death count" but not the loop.
     bool const townLoop = sPlayerbotAIConfig.avoidHostileTowns &&
@@ -926,7 +927,7 @@ void BotManager::SweepStrandedBots(uint32_t diff)
         if (stranded)
         {
             if (!sPlayerbotAIConfig.allowIsolatedCustomStartingZones &&
-                PlayerbotAIConfig::IsDisallowedIsolatedZone(p->GetZoneId(), p->GetAreaId(), p->GetRace(), p->GetLevel()))
+                PlayerbotAIConfig::IsDisallowedIsolatedZone(p->GetZoneId(), p->GetAreaId(), p->GetRace(), p->GetLevel(), p->GetTeam()))
             {
                 RelocateStrandedBot(p);
                 m_strandedSince.erase(key);
@@ -1353,11 +1354,13 @@ void BotManager::OnPlayerLogin(::Player* player)
     // (live 2026-10-09: the high elves sent to Dun Morogh/Teldrassil left
     // Elwynn with humans only). High Elf bots below level 10 are the exception:
     // they belong in their own Thalassian Highlands (5225), not Northshire.
+    // Alliance bots of any level may remain in Alah'Thalas (2040).
     if (record.random && !sPlayerbotAIConfig.allowIsolatedCustomStartingZones)
     {
         uint32 zoneId = player->GetZoneId();
         uint32 areaId = player->GetAreaId();
-        if (PlayerbotAIConfig::IsIsolatedCustomZone(zoneId) || PlayerbotAIConfig::IsIsolatedCustomZone(areaId))
+        if ((PlayerbotAIConfig::IsIsolatedCustomZone(zoneId) || PlayerbotAIConfig::IsIsolatedCustomZone(areaId)) &&
+            !(player->GetTeam() == ALLIANCE && (zoneId == 2040 || areaId == 2040)))
         {
             if (player->GetRace() == RACE_HIGH_ELF && player->GetLevel() < 10)
             {

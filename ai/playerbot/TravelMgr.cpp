@@ -582,7 +582,7 @@ bool RpgTravelDestination::IsPossible(const PlayerTravelInfo& info) const
         AreaTableEntry const* area = point->GetArea();
         uint32 zoneId = area ? (area->ZoneId ? area->ZoneId : area->Id) : 0;
         if (!sPlayerbotAIConfig.allowIsolatedCustomStartingZones &&
-            PlayerbotAIConfig::IsDisallowedIsolatedZone(zoneId, area ? area->Id : 0, info.GetRace(), info.GetLevel()))
+            PlayerbotAIConfig::IsDisallowedIsolatedZone(zoneId, area ? area->Id : 0, info.GetRace(), info.GetLevel(), info.GetTeam()))
             return false;
 
         int32 destAreaLevel = point->GetAreaLevel();
@@ -726,7 +726,7 @@ bool ExploreTravelDestination::IsPossible(const PlayerTravelInfo& info) const
 
     uint32 zoneId = area->ZoneId ? area->ZoneId : area->Id;
     if (!sPlayerbotAIConfig.allowIsolatedCustomStartingZones &&
-        PlayerbotAIConfig::IsDisallowedIsolatedZone(zoneId, area->Id, info.GetRace(), info.GetLevel()))
+        PlayerbotAIConfig::IsDisallowedIsolatedZone(zoneId, area->Id, info.GetRace(), info.GetLevel(), info.GetTeam()))
         return false;
 
     if (GetLevel() && (uint32)GetLevel() > info.GetLevel() && info.GetLevel() < DEFAULT_MAX_LEVEL)
@@ -831,7 +831,7 @@ bool GrindTravelDestination::IsPossible(const PlayerTravelInfo& info) const
         AreaTableEntry const* area = point->GetArea();
         uint32 zoneId = area ? (area->ZoneId ? area->ZoneId : area->Id) : 0;
         if (!sPlayerbotAIConfig.allowIsolatedCustomStartingZones &&
-            PlayerbotAIConfig::IsDisallowedIsolatedZone(zoneId, area ? area->Id : 0, info.GetRace(), info.GetLevel()))
+            PlayerbotAIConfig::IsDisallowedIsolatedZone(zoneId, area ? area->Id : 0, info.GetRace(), info.GetLevel(), info.GetTeam()))
             return false;
 
         // Autonomous bots take the measured ceiling (GrindSpotPolicy.h): the first
@@ -3069,7 +3069,7 @@ bool TravelMgr::IsLocationLevelValid(const WorldPosition& position, const Player
     if (!sPlayerbotAIConfig.allowIsolatedCustomStartingZones && posArea)
     {
         uint32 posZoneId = posArea->ZoneId ? posArea->ZoneId : posArea->Id;
-        if (PlayerbotAIConfig::IsDisallowedIsolatedZone(posZoneId, posArea->Id, info.GetRace(), info.GetLevel()))
+        if (PlayerbotAIConfig::IsDisallowedIsolatedZone(posZoneId, posArea->Id, info.GetRace(), info.GetLevel(), info.GetTeam()))
             return false;
     }
 
