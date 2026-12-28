@@ -29,7 +29,9 @@ namespace ai
     // moves the carrier clear first (BombRunoutPolicy.h). A dispel_priority row in mode `clear` is the opt-in release: it
     // may remove such an aura once the carrier is clear of the group. Ported from mod-playerbots dispel_whitelist.
     // StoneformTrigger is held back by the same list: Stoneform removes every disease on the bot when it is cast.
-    constexpr std::uint32_t kNeverDispelSpellIds[] = { 28169 };
+    // Dread of Outland (Mephistroth, Tower of Karazhan, 51913) kills its carrier when it is dispelled and calls only an imp
+    // when it runs out; its twin Doom of Outland (51912) has to be dispelled.
+    constexpr std::uint32_t kNeverDispelSpellIds[] = { 28169, 51913 };
 
     inline bool IsNeverDispelSpellId(std::uint32_t spellId)
     {
