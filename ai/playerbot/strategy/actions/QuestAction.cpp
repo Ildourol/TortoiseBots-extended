@@ -39,7 +39,7 @@ bool QuestAction::Execute(Event& event)
     for (std::list<ObjectGuid>::iterator i = npcs.begin(); i != npcs.end(); i++)
     {
         Unit* unit = ai->GetUnit(*i);
-        if (unit && bot->GetDistance(unit) <= INTERACTION_DISTANCE)
+        if (unit && TbInTalkReach(bot, unit))
             result |= ProcessQuests(unit);
     }
     std::list<ObjectGuid> gos = AI_VALUE(std::list<ObjectGuid>, "nearest game objects no los");
@@ -173,7 +173,9 @@ bool QuestAction::ProcessQuests(WorldObject* questGiver)
 
     ObjectGuid guid = questGiver->getObjectGuid();
 
-    if (sServerFacade.getDistance2d(bot, questGiver) > INTERACTION_DISTANCE && !sPlayerbotAIConfig.syncQuestWithPlayer)
+    bool const inReach = questGiver->IsCreature() ? TbInTalkReach(bot, questGiver) :
+        sServerFacade.getDistance2d(bot, questGiver) <= INTERACTION_DISTANCE;
+    if (!inReach && !sPlayerbotAIConfig.syncQuestWithPlayer)
     {
         Player* master = ai->GetMaster();
         if (!ai->GetMaster() || sServerFacade.getDistance2d(bot, ai->GetMaster()) < sPlayerbotAIConfig.reactDistance || ai->HasStrategy("debug", BotState::BOT_STATE_NON_COMBAT))

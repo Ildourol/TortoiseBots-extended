@@ -120,7 +120,7 @@ bool TravelAction::Execute(Event& event)
                 bot->FindNearestCreature((uint32)objective->GetEntry(), INTERACTION_DISTANCE * 4) : nullptr;
             if (vendor && vendor->IsAlive() && vendor->IsVendor() && bot->GetItemCount(itemId, true) < itemCount)
             {
-                if (!bot->IsWithinDistInMap(vendor, INTERACTION_DISTANCE))
+                if (!TbInTalkReach(bot, vendor))
                 {
                     // A few yards to the innkeeper; checked, so a mesh trap
                     // between the stalls refuses instead of cutting through.

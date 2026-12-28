@@ -4638,7 +4638,8 @@ bool TaskInRange(CommanderTask const& task, Player* bot, TaskTarget const& targe
     if (task.noWalk)
         return true;
     if (target.creature && task.state.kind == RemoteCommander::TaskKind::Gossip)
-        return RemoteCommander::InUseRange(bot->GetDistance(target.creature), INTERACTION_DISTANCE);
+        return TbInTalkReach(bot, target.creature) &&
+            RemoteCommander::InUseRange(bot->GetDistance(target.creature), INTERACTION_DISTANCE);
     if (target.creature)
         return target.creature->IsWithinDistInMap(bot, bot->GetMaxLootDistance(target.creature), true,
             SizeFactor::None);
@@ -5100,7 +5101,7 @@ ActStart BeginGossipAct(CommanderTask& task, Player* bot, TaskTarget const& targ
         return RefuseAct(task, ActStart::Failed, GossipOrder::kCodeNoNpc, "The NPC died or despawned.");
     if (npc->IsInCombat())
         return RefuseAct(task, ActStart::Failed, RemoteCommander::kCodeInCombat, "The NPC is in combat.");
-    if (!npc->IsWithinDistInMap(bot, INTERACTION_DISTANCE))
+    if (!TbInTalkReach(bot, npc))
         return RefuseAct(task, ActStart::Retry, RemoteCommander::kCodeUnreachable,
             "The bot could not get close enough to the NPC to talk.");
     if (!bot->CanInteractWithNPC(npc, UNIT_NPC_FLAG_NONE))

@@ -20,7 +20,7 @@ static bool IsNpcNearby(Player* bot, uint32 npcEntry)
             continue;
 
         if (unit->GetEntry() == npcEntry &&
-            bot->GetDistance(unit) <= INTERACTION_DISTANCE)
+            TbInTalkReach(bot, unit))
             return true;
     }
     return false;

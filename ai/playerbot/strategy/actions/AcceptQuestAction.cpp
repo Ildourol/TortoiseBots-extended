@@ -203,7 +203,7 @@ bool AcceptQuestAction::Execute(Event& event)
                 guid = unit->getObjectGuid().GetRawValue();
                 break;
             }
-            if (unit && text == "*" && bot->GetDistance(unit) <= INTERACTION_DISTANCE)
+            if (unit && text == "*" && TbInTalkReach(bot, unit))
                 hasAccept |= QuestAction::ProcessQuests(unit);
         }
         std::list<ObjectGuid> gos = AI_VALUE(std::list<ObjectGuid>, "nearest game objects no los");

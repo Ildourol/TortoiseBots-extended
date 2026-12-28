@@ -35,7 +35,7 @@ bool ServiceNearbyNpcAction::Execute(Event& event)
         return false;
     }
 
-    if (!bot->IsWithinDistInMap(npc, INTERACTION_DISTANCE))
+    if (!TbInTalkReach(bot, npc))
     {
         // The walk itself is the unbounded fail leg: MoveNear answers false
         // with no verb fail recorded, so the verb parks never trip and the

@@ -1192,3 +1192,15 @@ inline char const* BotItemNameCStr(ItemPrototype const* proto) {
     return proto ? proto->Name1.c_str() : "";
 #endif
 }
+
+// VMaNGOS measures NPC talking distance from centre to centre (TALK_DISTANCE).
+// INTERACTION_DISTANCE is edge-to-edge and reaches farther, so a bot that
+// trusted it could stop just outside the core's gossip/quest talk check.
+inline bool TbInTalkReach(Player const* bot, WorldObject const* npc)
+{
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    return bot && npc && bot->IsWithinDistInMap(npc, TALK_DISTANCE, true, SizeFactor::None);
+#else
+    return bot && npc && bot->IsWithinDistInMap(npc, INTERACTION_DISTANCE);
+#endif
+}
