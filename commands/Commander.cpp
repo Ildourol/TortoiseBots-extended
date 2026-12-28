@@ -1545,7 +1545,7 @@ static char ViewRankOf(Unit* unit)
     if (!creature)
         return 0;
 #ifdef TORTOISEBOTS_VMANGOS_HOST
-    bool const instanceBind = false;
+    bool const instanceBind = creature->HasStaticFlag(CREATURE_STATIC_FLAG_2_LOCK_TAPPERS_TO_RAID_ON_DEATH);
 #else
     bool const instanceBind = creature->HasExtraFlag(CREATURE_FLAG_EXTRA_INSTANCE_BIND);
 #endif
@@ -15986,7 +15986,7 @@ void BuildBossSpawnCache()
         CreatureInfo const* info = sObjectMgr.GetCreatureTemplate(entry);
         bool const boss = plans.IsBossEntry(data.position.mapId, entry) ||
 #ifdef TORTOISEBOTS_VMANGOS_HOST
-            (info && info->rank == CREATURE_ELITE_WORLDBOSS);
+            (info && (info->rank == CREATURE_ELITE_WORLDBOSS || (info->static_flags2 & CREATURE_STATIC_FLAG_2_LOCK_TAPPERS_TO_RAID_ON_DEATH)));
 #else
             (info && (info->rank == CREATURE_ELITE_WORLDBOSS || (info->flags_extra & CREATURE_FLAG_EXTRA_INSTANCE_BIND)));
 #endif
@@ -17010,7 +17010,8 @@ void NoteFightBoss(uint32 groupId, Player* anchor)
         }
         if (CreatureInfo const* info = sObjectMgr.GetCreatureTemplate(c.entry))
 #ifdef TORTOISEBOTS_VMANGOS_HOST
-            c.boss = info->rank == CREATURE_ELITE_WORLDBOSS;
+            c.boss = info->rank == CREATURE_ELITE_WORLDBOSS ||
+                (info->static_flags2 & CREATURE_STATIC_FLAG_2_LOCK_TAPPERS_TO_RAID_ON_DEATH);
 #else
             c.boss = info->rank == CREATURE_ELITE_WORLDBOSS ||
                 (info->flags_extra & CREATURE_FLAG_EXTRA_INSTANCE_BIND);
