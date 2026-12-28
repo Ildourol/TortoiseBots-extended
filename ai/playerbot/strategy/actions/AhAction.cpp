@@ -228,11 +228,10 @@ bool AhBidAction::ExecuteCommand(Player* requester, std::string text, Unit* auct
     if (text == "vendor")
     {
         ItemUsage usage;
-        auto data = WorldPacket();
-        uint32 count, totalcount = 0;
-        auctionHouse->BuildListBidderItems(data, bot, 9999, count, totalcount);
+        uint32 ownBids = std::count_if(map.begin(), map.end(),
+            [this](AuctionEntry const& entry) { return entry.bidder == bot->GetGUIDLow(); });
 
-        if (totalcount > 10) //Already have 10 bids, stop.
+        if (ownBids > 10) //Already have 10 bids, stop.
             return false;
 
         std::unordered_map <ItemUsage, int32> freeMoney;
@@ -378,9 +377,9 @@ bool AhBidAction::ExecuteCommand(Player* requester, std::string text, Unit* auct
             bidItems = BidItem(requester, auction, price, auctioneer, price == currentBuyoutPrice, reason);
 
             if (bidItems)
-                totalcount++;
+                ownBids++;
 
-            if (!urand(0, 5) || totalcount > 10)
+            if (!urand(0, 5) || ownBids > 10)
                 break;
 
             RESET_AI_VALUE2(uint32, "free money for", freeMoney[usage]);
