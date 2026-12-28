@@ -130,7 +130,12 @@ inline std::string NotAllowedText(std::set<uint32_t> const& allowed)
 // The core's numbers this policy reads (GossipDef.h, ScriptedGossip.h). The glue
 // checks them against the core's enums with static_asserts.
 constexpr uint32_t kOptionGossip = 1;      // GOSSIP_OPTION_GOSSIP
-constexpr uint32_t kOptionMax = 19;        // GOSSIP_OPTION_MAX
+// GOSSIP_OPTION_MAX is the core's: a core with more or fewer database options than 19 sets it with
+// SetOptionMax() (Commander.cpp passes the core's own GOSSIP_OPTION_MAX), so this policy
+// needs no edit for it. 19 is the default, for the standalone test.
+inline uint32_t& OptionMaxRef() { static uint32_t value = 19; return value; }
+inline uint32_t OptionMax() { return OptionMaxRef(); }
+inline void SetOptionMax(uint32_t value) { OptionMaxRef() = value; }
 constexpr uint8_t kIconVendor = 1;         // GOSSIP_ICON_VENDOR
 constexpr uint8_t kIconTaxi = 2;           // GOSSIP_ICON_TAXI
 constexpr uint8_t kIconTrainer = 3;        // GOSSIP_ICON_TRAINER
@@ -160,7 +165,7 @@ inline bool IsPlainOption(Option const& option)
 {
     if (option.coded)
         return false;
-    if (option.sender == 0 && option.action < kOptionMax)
+    if (option.sender == 0 && option.action < OptionMax())
         return option.action == kOptionGossip;
     if (option.icon == kIconVendor || option.icon == kIconTaxi || option.icon == kIconTrainer ||
         option.icon == kIconMoneyBag || option.icon == kIconTabard)

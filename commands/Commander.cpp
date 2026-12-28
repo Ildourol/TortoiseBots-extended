@@ -5074,11 +5074,8 @@ ActStart BeginUseAct(CommanderTask& task, Player* commander, Player* bot, Player
 // runs the NPC's scripts, so nothing is sent unless the NPC's entry is in
 // AiPlayerbot.BotGossipNpcs (checked first, here and when the order was given).
 static_assert(GossipOrder::kOptionGossip == static_cast<uint32>(GOSSIP_OPTION_GOSSIP), "GOSSIP_OPTION_GOSSIP");
-#ifdef TORTOISEBOTS_VMANGOS_HOST
-static_assert(GossipOrder::kOptionMax >= static_cast<uint32>(GOSSIP_OPTION_MAX), "GOSSIP_OPTION_MAX");
-#else
-static_assert(GossipOrder::kOptionMax == static_cast<uint32>(GOSSIP_OPTION_MAX), "GOSSIP_OPTION_MAX");
-#endif
+// The core's own GOSSIP_OPTION_MAX, set once at start, so a core with more or fewer options needs no edit here.
+static bool const s_gossipOptionMaxSet = (GossipOrder::SetOptionMax(static_cast<uint32>(GOSSIP_OPTION_MAX)), true);
 static_assert(GossipOrder::kIconVendor == GOSSIP_ICON_VENDOR && GossipOrder::kIconTaxi == GOSSIP_ICON_TAXI &&
     GossipOrder::kIconTrainer == GOSSIP_ICON_TRAINER && GossipOrder::kIconMoneyBag == GOSSIP_ICON_MONEY_BAG &&
     GossipOrder::kIconTabard == GOSSIP_ICON_TABARD, "GOSSIP_ICON_*");
