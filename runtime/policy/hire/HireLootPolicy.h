@@ -1,8 +1,9 @@
 #pragma once
 
 // Hired companions loot by default. AiPlayerbot.HireLoot = 0 keeps a hire off
-// every corpse and makes it pass on every roll. Pool bots and owned alts are
-// untouched. Header-only; exercised standalone in tools/test_hire_loot_policy.cpp.
+// every corpse, makes it pass on every roll and gives up its loot turn at the
+// kill (host/BotPlayerAdapter.cpp). Pool bots and owned alts are untouched.
+// Header-only; exercised standalone in tools/test_hire_loot_policy.cpp.
 
 namespace TortoiseBots
 {

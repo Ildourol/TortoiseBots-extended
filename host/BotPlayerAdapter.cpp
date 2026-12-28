@@ -10,13 +10,17 @@
 #include "../runtime/RandomBotService.h"
 #include "../runtime/UpdateCheck.h"
 #include "../runtime/policy/UpdateCheckPolicy.h"
+#include "../runtime/policy/hire/HireLootPolicy.h"
 #include "../runtime/PlayerbotAIStorage.h"
 #include "../runtime/PetSpawnPolicy.h"
 #include "../ai/playerbot/AiFactory.h"
 #include "../ai/playerbot/PlayerbotAI.h"
 #include "../ai/playerbot/PlayerbotAIConfig.h"
 #include "../ai/playerbot/strategy/actions/ReviveFromCorpseAction.h"
+#include "Creature.h"
+#include "Group.h"
 #include "Log.h"
+#include "LootMgr.h"
 #include "Map.h"
 #include "Player.h"
 #include "WorldSession.h"
@@ -277,9 +281,39 @@ BotUnitAdapter::BotUnitAdapter()
 {
 }
 
+static bool LootMethodHasTurns(LootMethod method)
+{
+    return method == ROUND_ROBIN || method == GROUP_LOOT || method == NEED_BEFORE_GREED;
+}
+
+// The core gives each corpse's loot turn to the next group member, hired or
+// not, and shows the items below the group's threshold only to that member
+// until it closes the corpse. A hire that may not loot never opens it, so its
+// turn is given up here, after the loot is rolled and before the corpse is
+// shown as lootable: anyone in the group may then take what is in it.
+static void ReleaseHireLootTurn(Creature* creature)
+{
+    ObjectGuid const holder = creature->loot.roundRobinPlayer;
+    if (!holder)
+        return;
+
+    Group* group = creature->GetGroupLootRecipient();
+    if (!group || !LootMethodHasTurns(group->GetLootMethod()))
+        return;
+
+    if (!HireMayLoot(HireLifecycle::Instance().IsHired(holder), sPlayerbotAIConfig.hireLoot))
+        creature->loot.roundRobinPlayer = 0;
+}
+
 void BotUnitAdapter::OnUnitDeath(Unit* unit, Unit* killer)
 {
-    if (!unit || !unit->IsPlayer())
+    if (!unit)
+        return;
+
+    if (Creature* creature = unit->ToCreature())
+        ReleaseHireLootTurn(creature);
+
+    if (!unit->IsPlayer())
         return;
 
     Player* player = unit->ToPlayer();
