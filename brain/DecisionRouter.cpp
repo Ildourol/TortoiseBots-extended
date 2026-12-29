@@ -45,20 +45,6 @@ const char* IntentToString(IntentKind intent)
     return "continue";
 }
 
-const char* LifeArcToString(LifeArc arc)
-{
-    switch (arc)
-    {
-    case LifeArc::Leveler:         return "leveler";
-    case LifeArc::GathererCrafter: return "gatherer_crafter";
-    case LifeArc::PvpCompetitor:   return "pvp_competitor";
-    case LifeArc::DungeonDelver:   return "dungeon_delver";
-    case LifeArc::SocialExplorer:  return "social_explorer";
-    case LifeArc::MarketTrader:    return "market_trader";
-    }
-    return "leveler";
-}
-
 const char* StanceToString(StancePreset stance)
 {
     switch (stance)

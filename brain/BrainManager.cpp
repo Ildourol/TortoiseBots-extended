@@ -480,7 +480,7 @@ std::string BrainManager::BuildStatusSummary(uint64_t nowMs) const
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     const BudgetLedger::DailyStats budget = m_budget ? m_budget->GetDailyStats(nowMs) : BudgetLedger::DailyStats{};
-    const MarketAndWorldOrchestrator::AuctionTelemetry ah = m_world.GetAuctionTelemetry();
+    const AuctionTelemetry ah = m_world.GetAuctionTelemetry();
 
     std::ostringstream oss;
     oss.imbue(std::locale::classic());
