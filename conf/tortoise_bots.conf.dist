@@ -84,3 +84,51 @@ AiPlayerbot.ObservabilityRealtime.IdleMs = 2000
 # when no heal more urgent than light-heal is needed, keeping Seal of Wisdom,
 # auto-attacking, and casting Holy Strike on cooldown.
 AiPlayerbot.HolyPaladinMeleeWeave = 1
+
+# Optional LLM brain integration (safe/off by default).
+# Uses loopback endpoints and environment variable names only; do NOT put raw
+# API keys or secrets in this file.
+AiPlayerbot.LlmBrain.Enabled = 0
+# Provider mode: local_drive | openai_compat | external_router
+AiPlayerbot.LlmBrain.Provider = "local_drive"
+# Loopback OpenAI-compatible base URL (remote endpoints blocked unless AllowRemoteEndpoints = 1).
+AiPlayerbot.LlmBrain.BaseUrl = "http://127.0.0.1:11434/v1"
+# Name of the environment variable holding the API key (never the key itself).
+AiPlayerbot.LlmBrain.ApiKeyEnvVar = "LLM_BRAIN_API_KEY"
+AiPlayerbot.LlmBrain.ModelChatter = ""
+AiPlayerbot.LlmBrain.ModelDecision = ""
+# Allow non-loopback LLM endpoints (default 0 = loopback only).
+AiPlayerbot.LlmBrain.AllowRemoteEndpoints = 0
+# Per-request timeout, concurrency limits, and reserved interactive capacity.
+AiPlayerbot.LlmBrain.TimeoutMs = 450
+AiPlayerbot.LlmBrain.MaxInFlight = 8
+AiPlayerbot.LlmBrain.ReservedInteractiveSlots = 2
+# Fail open to local_drive when LLM requests time out, error, or fail validation.
+AiPlayerbot.LlmBrain.FailOpenToLocalDrive = 1
+AiPlayerbot.LlmBrain.StrictSchemaRequired = 1
+AiPlayerbot.LlmBrain.MinConfidence = 0.70
+# Daily spending cap in USD (0.00 = no paid spend permitted).
+AiPlayerbot.LlmBrain.DailyBudgetUsd = 0.00
+# Fraction of budget/capacity reserved for interactive player requests.
+AiPlayerbot.LlmBrain.InteractiveReserveFraction = 0.10
+# Minimum interval between automated decision requests per bot (ms).
+AiPlayerbot.LlmBrain.DecisionIntervalMs = 60000
+
+# Optional AiMmo sidecar integration (safe/off by default).
+# Connects to a loopback sidecar using a token read from an environment variable.
+AiPlayerbot.AiMmo.Enabled = 0
+AiPlayerbot.AiMmo.SidecarUrl = "http://127.0.0.1:8787"
+# Name of the environment variable holding the sidecar bearer token (never the token itself).
+AiPlayerbot.AiMmo.TokenEnvVar = "AIMMO_SIDECAR_TOKEN"
+AiPlayerbot.AiMmo.MaxSoulBots = 50
+AiPlayerbot.AiMmo.PublicChat = 0
+AiPlayerbot.AiMmo.OvernightChat = 0
+AiPlayerbot.AiMmo.EmergentTwinks = 1
+AiPlayerbot.AiMmo.MaxActiveBgBots = 60
+AiPlayerbot.AiMmo.MaxRaidSize = 20
+AiPlayerbot.AiMmo.AhErrandMaxDistYards = 350
+# Orphan bot reaper intervals, timeouts (ms), and per-pass batch size.
+AiPlayerbot.AiMmo.OrphanReaperIntervalMs = 30000
+AiPlayerbot.AiMmo.OrphanAliveTimeoutMs = 90000
+AiPlayerbot.AiMmo.OrphanDeadTimeoutMs = 180000
+AiPlayerbot.AiMmo.OrphanReaperBatchSize = 24
