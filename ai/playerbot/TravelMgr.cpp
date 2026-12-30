@@ -2769,6 +2769,9 @@ void TravelMgr::GetPopulatedGrids()
 
 void TravelMgr::GetPopulatedGrids(uint32 mapId)
 {
+    if (mapId >= 1024)
+        return;
+
     EntryGuidps const& guidpMap = GAI_VALUE_REF(EntryGuidps, "entry guidps");
 
     for (auto const& [entry, guidPs] : guidpMap)
@@ -2777,7 +2780,10 @@ void TravelMgr::GetPopulatedGrids(uint32 mapId)
         {
             if (guidP.GetMapId() == mapId)
             {
-                populatedGrids[guidP.GetMapId()][guidP.getGridPair().x_coord][guidP.getGridPair().y_coord] = true;
+                auto const grid = guidP.getGridPair();
+                if (grid.x_coord >= 64 || grid.y_coord >= 64)
+                    continue;
+                populatedGrids[mapId][grid.x_coord][grid.y_coord] = true;
             }
         }
     }
