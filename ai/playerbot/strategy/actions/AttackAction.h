@@ -37,6 +37,20 @@ namespace ai
 #endif
     };
 
+    class CompanionEngageHostileAction : public AttackAction
+    {
+    public:
+        explicit CompanionEngageHostileAction(PlayerbotAI* ai) : AttackAction(ai, "companion engage hostile") {}
+        bool Execute(Event& event) override;
+    };
+
+    class CompanionInterruptHostileAction : public Action
+    {
+    public:
+        explicit CompanionInterruptHostileAction(PlayerbotAI* ai) : Action(ai, "companion interrupt hostile") {}
+        bool Execute(Event& event) override;
+    };
+
     class AttackMyTargetAction : public AttackAction
     {
     public:

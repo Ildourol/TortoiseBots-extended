@@ -58,10 +58,6 @@
 #include "../runtime/RemoteCommanderPolicy.h"
 #include "../ai/playerbot/AiFactory.h"
 #include "../runtime/RemoteCommanderView.h"
-#include "../brain/BrainConfig.h"
-#include "../brain/BrainManager.h"
-#include <chrono>
-#include <cstdlib>
 #include "../runtime/RemoteCommanderTasks.h"
 #include "../runtime/RemoteCommanderEnter.h"
 #include "../runtime/CommanderTelemetry.h"
@@ -595,98 +591,8 @@ static bool CommanderVisible() { return RemoteCommander::CommanderSurfaceOn(Curr
 static bool TraceVisible() { return sPlayerbotAIConfig.runTrace; }
 static bool RunVisible() { return RemoteCommander::RunSurfaceOn(CurrentCommanderGates()); }
 
-static bool HandleBrain(ChatHandler* handler, char const* args)
-{
-    auto const nowMs = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::system_clock::now().time_since_epoch()).count());
-    std::string input = args ? args : "";
-    while (!input.empty() && (input.front() == ' ' || input.front() == '\t'))
-        input.erase(input.begin());
-
-    std::string sub;
-    std::string rest;
-    size_t const sp = input.find(' ');
-    if (sp == std::string::npos)
-    {
-        sub = input;
-    }
-    else
-    {
-        sub = input.substr(0, sp);
-        rest = input.substr(sp + 1);
-        while (!rest.empty() && (rest.front() == ' ' || rest.front() == '\t'))
-            rest.erase(rest.begin());
-    }
-    for (char& ch : sub)
-        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-
-    Brain::BrainManager& mgr = Brain::BrainManager::Instance();
-    if (sub.empty() || sub == "status")
-    {
-        handler->SendSysMessage(mgr.BuildStatusSummary(nowMs).c_str());
-        return true;
-    }
-    if (sub == "enable")
-    {
-        mgr.SetEnabled(true);
-        handler->SendSysMessage("LlmBrain enabled.");
-        return true;
-    }
-    if (sub == "disable")
-    {
-        mgr.SetEnabled(false);
-        handler->SendSysMessage("LlmBrain disabled.");
-        return true;
-    }
-    if (sub == "mode")
-    {
-        if (rest.empty())
-        {
-            handler->SendSysMessage("Usage: .bot brain mode <local_drive|openai_compat|external_router>");
-            return true;
-        }
-        Brain::RouterMode const target = Brain::ParseRouterMode(rest, Brain::RouterMode::LocalDrive);
-        if (mgr.SetRouterMode(target))
-            handler->PSendSysMessage("LlmBrain mode set to %s.", Brain::RouterModeToString(target).c_str());
-        else
-            handler->SendSysMessage("LlmBrain mode rejected (endpoint validation failed); reverted to local_drive.");
-        return true;
-    }
-    if (sub == "soul")
-    {
-        uint64_t guid = static_cast<uint64_t>(std::strtoull(rest.c_str(), nullptr, 10));
-        if (guid == 0)
-        {
-            handler->SendSysMessage("Usage: .bot brain soul <botGuid>");
-            return true;
-        }
-        handler->SendSysMessage(mgr.BuildSoulInspectorJson(guid, nowMs).c_str());
-        return true;
-    }
-    if (sub == "budget")
-    {
-        auto budget = mgr.Budget();
-        if (!budget)
-        {
-            handler->SendSysMessage("LlmBrain budget ledger unavailable.");
-            return true;
-        }
-        Brain::BudgetLedger::DailyStats const st = budget->GetDailyStats(nowMs);
-        handler->PSendSysMessage("LlmBrain budget day=%u spent=$%.4f reserved=$%.4f limit=$%.4f calls=%llu denied=%llu breaker=%s",
-            st.utcDay, st.spentUsd, st.reservedUsd, st.budgetUsd,
-            static_cast<unsigned long long>(st.callsCompleted),
-            static_cast<unsigned long long>(st.deniedCount),
-            st.breakerOpen ? "OPEN" : "closed");
-        return true;
-    }
-
-    handler->SendSysMessage("Usage: .bot brain <status|enable|disable|mode <local_drive|openai_compat|external_router>|soul <guid>|budget>");
-    return true;
-}
-
 static BotCommandEntry const botCommands[] = {
     {"ah", HandleAhBot, "ah <status|reload|empty|update>", {"ahbot"}, AlwaysVisible},
-    {"brain", HandleBrain, "brain <status|enable|disable|mode|soul|budget>", {}, AlwaysVisible},
     {"camp", HandleCamp, "camp <add [name]|show|remove>", {}, AlwaysVisible},
     {"action", HandleAction, "action <intent>", {}, AlwaysVisible},
     {"commander", HandleCommander, "commander <bind|unbind|status|view ...>", {}, CommanderVisible},

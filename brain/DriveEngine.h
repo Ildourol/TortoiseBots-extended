@@ -9,6 +9,15 @@ namespace TortoiseBots
 namespace Brain
 {
 
+struct CompanionProgress
+{
+    DriveVector drives;
+    uint64_t lastProgressAtMs = 0;
+    uint32_t xp = 0;
+    uint32_t moneyCopper = 0;
+    uint8_t level = 0;
+};
+
 /**
  * Pure C++17, stateless, deterministic drive dynamics engine.
  * Safe for hot-path invocation (zero VMaNGOS dependencies, < 0.1 ms CPU).
@@ -25,6 +34,10 @@ public:
     static LifeArc DeriveLifeArc(const DriveVector& d, uint8_t level, bool xpLocked) noexcept;
 
     static void ApplyObservedOutcome(DriveVector& d, const OutcomeEvent& outcome) noexcept;
+
+    static void ObserveCompanionProgress(CompanionProgress& progress, uint64_t botGuid,
+                                         uint8_t playerClass, uint8_t level, uint32_t xp,
+                                         uint32_t moneyCopper, uint64_t nowMs) noexcept;
 
     static uint8_t DesiredTwinkBracket(uint8_t level, const DriveVector& d, bool emergentTwinksEnabled) noexcept;
 

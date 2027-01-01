@@ -183,6 +183,8 @@ namespace ai
             creators["stay"] = [](PlayerbotAI* ai) { return new StayAction(ai); };
             creators["sit"] = [](PlayerbotAI* ai) { return new SitAction(ai); };
             creators["attack anything"] = [](PlayerbotAI* ai) { return new AttackAnythingAction(ai); };
+            creators["companion engage hostile"] = [](PlayerbotAI* ai) { return new CompanionEngageHostileAction(ai); };
+            creators["companion interrupt hostile"] = [](PlayerbotAI* ai) { return new CompanionInterruptHostileAction(ai); };
             creators["attack least hp target"] = [](PlayerbotAI* ai) { return new AttackLeastHpTargetAction(ai); };
             creators["attack enemy player"] = [](PlayerbotAI* ai) { return new AttackEnemyPlayerAction(ai); };
             creators["pull my target"] = [](PlayerbotAI* ai) { return new PullMyTargetAction(ai); };

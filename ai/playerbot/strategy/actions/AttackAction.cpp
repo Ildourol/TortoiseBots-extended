@@ -1,6 +1,8 @@
 
 #include "playerbot/playerbot.h"
 #include "AttackAction.h"
+#include "BossTacticsActions.h"
+#include "brain/CompanionActivity.h"
 #include "FankrissFocusActions.h"
 #include "PatchwerkSoakerActions.h"
 #include "playerbot/FankrissGauntletPolicy.h"
@@ -19,11 +21,30 @@
 #include "GenericActions.h"
 #include "../../../../runtime/AttackOrderPolicy.h"
 #include "../../../../runtime/PetEngagePolicy.h"
+#include <chrono>
 
 using namespace ai;
 
 namespace
 {
+Unit* ReadCompanionHostile(PlayerbotAI& botAI, Event& event, TortoiseBots::Brain::CompanionCast& cast)
+{
+    Player* bot = botAI.GetBot();
+    Player* owner = botAI.GetLiveMaster();
+    WorldPacket& packet = event.GetPacket();
+    uint64 guid = 0;
+    if (event.GetSource() != "companion" || !bot || !owner || event.GetOwner() != owner ||
+        packet.rpos() > packet.size() ||
+        packet.size() - packet.rpos() != sizeof(guid) + sizeof(cast.spellId) + sizeof(cast.deadlineMs))
+        return nullptr;
+
+    packet >> guid >> cast.spellId >> cast.deadlineMs;
+    Unit* target = botAI.GetUnit(ObjectGuid(guid));
+    if (!target || !TortoiseBots::Brain::CanEngageCompanionHostile(*bot, *owner, *target))
+        return nullptr;
+    return target;
+}
+
 void CommitExplicitAttackTarget(PlayerbotAI* ai, ObjectGuid guid)
 {
     AiObjectContext* context = ai->GetAiObjectContext();
@@ -78,6 +99,40 @@ bool AttackAction::Execute(Event& event)
     }
 
     return false;
+}
+
+bool CompanionEngageHostileAction::Execute(Event& event)
+{
+    TortoiseBots::Brain::CompanionCast cast;
+    Unit* target = ReadCompanionHostile(*ai, event, cast);
+    if (!target || cast.spellId || cast.deadlineMs || ai->IsHeal(bot))
+        return false;
+    ObjectGuid const orderedTarget = AI_VALUE(ObjectGuid, "explicit attack target");
+    if (orderedTarget && orderedTarget != target->GetObjectGuid())
+        return false;
+
+    return Attack(event.GetOwner(), target, 45.0f, true);
+}
+
+bool CompanionInterruptHostileAction::Execute(Event& event)
+{
+    TortoiseBots::Brain::CompanionCast planned;
+    Unit* target = ReadCompanionHostile(*ai, event, planned);
+    if (!target || !planned.spellId)
+        return false;
+
+    auto const current = TortoiseBots::Brain::ReadCompanionInterruptibleCast(*target);
+    uint64 const now = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+    // Both samples read the core countdown on the world thread. Allow one
+    // short update tick of skew while rejecting a fresh cast of the same spell.
+    constexpr uint64 clockToleranceMs = 100;
+    if (now >= planned.deadlineMs || current.spellId != planned.spellId ||
+        (current.deadlineMs > planned.deadlineMs && current.deadlineMs - planned.deadlineMs > clockToleranceMs))
+        return false;
+
+    char const* interrupt = FindUsableInterruptSpell(ai, target);
+    return interrupt && ai->CastSpell(std::string(interrupt), target);
 }
 
 bool AttackMyTargetAction::Execute(Event& event)

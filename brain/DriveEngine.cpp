@@ -362,6 +362,34 @@ void DriveEngine::ApplyObservedOutcome(DriveVector& d, const OutcomeEvent& outco
     NormalizeDrives(d);
 }
 
+void DriveEngine::ObserveCompanionProgress(CompanionProgress& progress, uint64_t botGuid,
+                                           uint8_t playerClass, uint8_t level, uint32_t xp,
+                                           uint32_t moneyCopper, uint64_t nowMs) noexcept
+{
+    if (!progress.level || level < progress.level)
+    {
+        progress.drives = InitialDrivesFor(botGuid, playerClass, level);
+        progress.lastProgressAtMs = nowMs;
+    }
+    else
+    {
+        if (level > progress.level || xp > progress.xp)
+        {
+            double const gained = level > progress.level ? 1000.0 : xp - progress.xp;
+            ApplyObservedOutcome(progress.drives, {botGuid, OutcomeKind::XpGained, gained, nowMs, {}});
+            progress.lastProgressAtMs = nowMs;
+        }
+        if (moneyCopper != progress.moneyCopper)
+        {
+            double const change = static_cast<double>(moneyCopper) - progress.moneyCopper;
+            ApplyObservedOutcome(progress.drives, {botGuid, OutcomeKind::GoldDelta, change, nowMs, {}});
+        }
+    }
+    progress.level = level;
+    progress.xp = xp;
+    progress.moneyCopper = moneyCopper;
+}
+
 uint8_t DriveEngine::DesiredTwinkBracket(uint8_t level, const DriveVector& d, bool emergentTwinksEnabled) noexcept
 {
     if (!emergentTwinksEnabled || level >= 60 || !IsTwinkBracket(level))

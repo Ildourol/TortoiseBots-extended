@@ -131,6 +131,7 @@ namespace ai
         const char* spell = nullptr; // the interrupt this bot can use on it
     };
     BossInterruptScan FindBossInterrupt(PlayerbotAI* ai, Player* bot, const BossTacticsFight& fight);
+    char const* FindUsableInterruptSpell(PlayerbotAI* ai, Unit* target);
 
     // The kill_first creature this DPS bot should be on, or null. Tanks and healers never get one; a bot under an
     // explicit attack order the run issued gets only the carrier override (KillFirstPickMode::Carrier): a Delusions

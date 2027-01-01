@@ -1,8 +1,12 @@
 #include "playerbot/playerbot.h"
 #include "RepairAllAction.h"
 #include "ServiceNpcsInReach.h"
+#include "brain/CompanionActivity.h"
 
+#include <charconv>
 #include <cmath>
+#include <iterator>
+#include <limits>
 
 #include "playerbot/ServerFacade.h"
 #include "playerbot/policy/gear/RepairRefusalPolicy.h"
@@ -36,6 +40,65 @@ namespace
                 countItem(bot->GetItemByPos(uint16((bag << 8) | slot)));
 
         return missing;
+    }
+
+    bool RepairCompanionEquipment(Player& bot, std::string const& budgetText, float discount)
+    {
+        uint32 budget = 0;
+        char const* const end = budgetText.data() + budgetText.size();
+        auto const parsed = std::from_chars(budgetText.data(), end, budget);
+        if (parsed.ec != std::errc{} || parsed.ptr != end || !budget ||
+            !std::isfinite(discount) || discount <= 0.0f || discount > 1.0f ||
+            bot.IsInCombat() || bot.GetTradeData())
+            return false;
+
+        uint32 remaining = std::min(budget, bot.GetMoney());
+        std::vector<uint16> positions;
+        for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+        {
+            uint16 const pos = (INVENTORY_SLOT_BAG_0 << 8) | slot;
+            Item const* item = bot.GetItemByPos(pos);
+            if (!item)
+                continue;
+            uint32 const maximum = item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY);
+            uint32 const current = item->GetUInt32Value(ITEM_FIELD_DURABILITY);
+            if (current >= maximum)
+                continue;
+
+            ItemPrototype const* proto = item->GetProto();
+            if (!proto)
+                return false;
+            auto const* prices = sDurabilityCostsStore.LookupEntry(proto->ItemLevel);
+            auto const* quality = sDurabilityQualityStore.LookupEntry((proto->Quality + 1) * 2);
+            auto const index = ItemSubClassToDurabilityMultiplierId(proto->Class, proto->SubClass);
+            if (!prices || !quality || index >= std::size(prices->multiplier))
+                return false;
+
+            // Match Player::DurabilityRepair's truncation and final rounding.
+            uint64 const weighted = uint64(maximum - current) * prices->multiplier[index];
+            if (weighted > std::numeric_limits<uint32>::max())
+                return false;
+            float const base = static_cast<uint32>(weighted) * quality->quality_mod;
+            if (!std::isfinite(base) || base < 0.0f || double(base) > std::numeric_limits<uint32>::max())
+                return false;
+            float const rounded = static_cast<uint32>(base) * discount + 0.5f;
+            if (double(rounded) > std::numeric_limits<int32>::max())
+                return false;
+            uint32 const cost = std::max<uint32>(1, static_cast<uint32>(rounded));
+            if (cost > remaining)
+                return false;
+            remaining -= cost;
+            positions.push_back(pos);
+        }
+
+        if (positions.empty())
+            return false;
+        uint32 const moneyBefore = bot.GetMoney();
+        uint64 const damageBefore = MissingDurability(&bot);
+        for (uint16 pos : positions)
+            bot.DurabilityRepair(pos, true, discount);
+        uint32 const moneyAfter = bot.GetMoney();
+        return moneyAfter < moneyBefore && moneyBefore - moneyAfter <= budget && MissingDurability(&bot) < damageBefore;
     }
 }
 
@@ -74,7 +137,10 @@ std::string RepairAllAction::RefusalReason(PlayerbotAI* ai)
 
 bool RepairAllAction::Execute(Event& event)
 {
+    if (event.GetSource() == "rpg action" && TortoiseBots::Brain::IsCompanionServiceVisit(*bot))
+        return false;
     Player* requester = event.GetOwner() ? event.GetOwner() : GetMaster();
+    bool const companion = event.GetSource() == "companion";
 
     // Interaction distance is the whole reach rule. The creatures at hand come
     // from the map rather than the cached, line-of-sight-filtered "nearest
@@ -85,6 +151,14 @@ bool RepairAllAction::Execute(Event& event)
         Creature *unit = bot->GetNPCIfCanInteractWith(candidate->GetObjectGuid(), UNIT_NPC_FLAG_REPAIR);
         if (!unit)
             continue;
+
+        if (companion)
+        {
+            bool const repaired = RepairCompanionEquipment(*bot, event.GetParam(), bot->GetReputationPriceDiscount(unit));
+            if (repaired)
+                RESET_AI_VALUE(uint8, "durability inventory");
+            return repaired;
+        }
 
 #ifdef MANGOS
         if(bot->HasUnitState(UNIT_STAT_DIED))
@@ -154,6 +228,7 @@ bool RepairAllAction::Execute(Event& event)
         return repaired;
     }
 
-    ai->TellPlayerNoFacing(requester, "Cannot repair: " + RefusalReason(ai));
+    if (!companion)
+        ai->TellPlayerNoFacing(requester, "Cannot repair: " + RefusalReason(ai));
     return false;
 }

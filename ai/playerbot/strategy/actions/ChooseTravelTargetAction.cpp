@@ -40,8 +40,11 @@
 #include "playerbot/ServerFacade.h"
 #include "playerbot/RandomBotFacade.h"
 #include "runtime/HireLifecycle.h"
+#include "brain/CompanionActivity.h"
 #include "Guild/GuildMgr.h"
+#include <charconv>
 #include <iomanip>
+#include <limits>
 #include <mutex>
 
 using namespace ai;
@@ -548,6 +551,24 @@ bool ChooseTravelTargetAction::Execute(Event& event)
 
     Player* requester = event.GetOwner() ? event.GetOwner() : (GetMaster() ? GetMaster() : bot);
     FutureDestinations* futureDestinations = AI_VALUE(FutureDestinations*, "future travel destinations");
+    std::string const condition = AI_VALUE2(std::string, "manual string", "future travel condition");
+    if (condition == "companion cancelled")
+    {
+        // Keep PREPARE while an async search runs so a new search cannot replace its future.
+        if (futureDestinations->valid() &&
+            futureDestinations->wait_for(std::chrono::seconds(0)) == std::future_status::timeout)
+            return false;
+        *futureDestinations = FutureDestinations{};
+        {
+            std::lock_guard<std::mutex> lock(sTravelPickMutex);
+            sTravelPickScans.erase(bot->GetGUIDLow());
+        }
+        travelTarget->SetCompanionJourney(false);
+        travelTarget->SetStatus(TravelStatus::TRAVEL_STATUS_EXPIRED);
+        SET_AI_VALUE2(std::string, "manual string", "future travel condition", "");
+        return false;
+    }
+
     std::string futureTravelPurpose = AI_VALUE2(std::string, "manual string", "future travel purpose");
     std::string futureTravelPurposeName = GetTravelPurposeName(futureTravelPurpose);
     uint32 targetRelevance = AI_VALUE2(int, "manual int", "future travel relevance");
@@ -873,12 +894,16 @@ bool ChooseTravelTargetAction::Execute(Event& event)
     }
 
     setNewTarget(requester, &newTarget, travelTarget);
+    travelTarget->SetCompanionJourney(condition == "companion");
 
     return true;
 }
 
 bool ChooseTravelTargetAction::isUseful()
 {
+    if (AI_VALUE(TravelTarget*, "travel target")->GetStatus() == TravelStatus::TRAVEL_STATUS_PREPARE &&
+        AI_VALUE2(std::string, "manual string", "future travel condition") == "companion cancelled")
+        return true;
     // Only a prepared request has destinations to choose from; otherwise the
     // "not travel target active" trigger would run this every tick just to fail.
     return CanChooseTravel() &&
@@ -934,8 +959,11 @@ void ChooseTravelTargetAction::setNewTarget(Player* requester, TravelTarget* new
     if (oldTarget->IsForced()) //Make sure travel goes into cooldown after getting to the destination.
         oldTarget->SetExpireIn(HOUR * IN_MILLISECONDS);
 
-    if(!AI_VALUE2(std::string, "manual string", "future travel condition").empty())
-        AI_VALUE(TravelTarget*, "travel target")->SetConditions({ AI_VALUE2(std::string, "manual string", "future travel condition")});
+    std::string const condition = AI_VALUE2(std::string, "manual string", "future travel condition");
+    if (condition == "companion")
+        oldTarget->SetConditions({});
+    else if (!condition.empty())
+        oldTarget->SetConditions({condition});
 
     // The giver re-pick streak below counts consecutive same-quest giver
     // picks: any pick that is not one breaks it here, at the single shared
@@ -3447,7 +3475,19 @@ bool RequestQuestTravelTargetAction::Execute(Event& event)
     if (TortoiseBots::HireLifecycle::Instance().IsHired(bot->GetObjectGuid()))
         return false;
 
-    WorldPosition center = event.GetOwner() ? event.GetOwner() : (GetMaster() ? GetMaster() : bot);
+    bool const companionRequest = event.GetSource() == "companion";
+    uint32 companionQuestId = 0;
+    std::string const questParam = event.GetParam();
+    if (companionRequest && !questParam.empty())
+    {
+        char const* const end = questParam.data() + questParam.size();
+        auto const parsed = std::from_chars(questParam.data(), end, companionQuestId);
+        if (parsed.ec != std::errc{} || parsed.ptr != end || companionQuestId > static_cast<uint32>(std::numeric_limits<int32>::max()) ||
+            !TortoiseBots::Brain::IsCompanionQuestAvailable(*bot, companionQuestId))
+            return false;
+    }
+
+    WorldPosition center = companionQuestId ? bot : (event.GetOwner() ? event.GetOwner() : (GetMaster() ? GetMaster() : bot));
 
     ai->TellDebug(ai->GetMaster(), "Getting new destination ranges for travel quest", "debug travel");
 
@@ -3462,9 +3502,14 @@ bool RequestQuestTravelTargetAction::Execute(Event& event)
     // one travel event, while the level 10-60 population - radius 8500 upwards -
     // travelled normally. A floor large enough to cover the zone you are standing
     // in fixes that without giving a level 1 bot the run of the continent.
-    std::vector<std::tuple<uint32, int32, float>> destinationFetches = { {(uint32)TravelDestinationPurpose::QuestGiver, 0, std::max(2000.f, 400.f + bot->GetLevel() * 10.f)} };
+    std::vector<std::tuple<uint32, int32, float>> destinationFetches;
+    if (!companionQuestId)
+        destinationFetches.emplace_back(static_cast<uint32>(TravelDestinationPurpose::QuestGiver),
+            0, std::max(2000.f, 400.f + bot->GetLevel() * 10.f));
 
-    for (ObjectGuid guid : AI_VALUE(std::list<ObjectGuid>, "group members"))
+    auto const questOwners = companionQuestId ? std::list<ObjectGuid>{bot->GetObjectGuid()} :
+        AI_VALUE(std::list<ObjectGuid>, "group members");
+    for (ObjectGuid guid : questOwners)
     {
         Player* player = sObjectMgr.GetPlayer(guid);
 
@@ -3479,13 +3524,13 @@ bool RequestQuestTravelTargetAction::Execute(Event& event)
 
         QuestStatusMap& questMap = player->getQuestStatusMap();
 
-        bool onlyClassQuest = bot == player && !urand(0, 10);
+        bool onlyClassQuest = !companionQuestId && bot == player && !urand(0, 10);
 
         //Find destinations related to the active quests.
         for (auto& [questId, questStatus] : questMap)
         {
             uint32 flag = 0;
-            if (questStatus.m_rewarded)
+            if (questStatus.m_rewarded || (companionQuestId && questId != companionQuestId))
                 continue;
 
             Quest const* questTemplate = sObjectMgr.GetQuestTemplate(questId);
@@ -3555,6 +3600,8 @@ bool RequestQuestTravelTargetAction::Execute(Event& event)
                 questRange = std::max(5000.f, questRange);
             else
                 questRange = std::min(1500.f, questRange);
+            if (companionQuestId)
+                questRange = std::min(questRange, 12000.0f);
             destinationFetches.push_back({ flag, questId, questRange });
 
             if (onlyClassQuest && destinationFetches.size() > 1) //Only do class quests if we have any.
@@ -3586,7 +3633,10 @@ bool RequestQuestTravelTargetAction::Execute(Event& event)
     // getQuestStatusMap().size(), which includes already rewarded entries and
     // reads above the cap - the probe below saw an average of 22 against a
     // limit of 20.
+    if (destinationFetches.empty())
+        return false;
     bool takerOnly = false;
+    if (!companionQuestId)
     {
         uint32 finished = 0, active = 0;
         for (auto& [questId, questStatus] : bot->getQuestStatusMap())
@@ -3692,7 +3742,8 @@ bool RequestQuestTravelTargetAction::Execute(Event& event)
             takers, objectives, givers);
     }
 
-    *AI_VALUE(FutureDestinations*, "future travel destinations") = std::async((sPlayerbotAIConfig.asyncTravelPartitions ? std::launch::async : std::launch::deferred), [partitions = travelPartitions, travelInfo = PlayerTravelInfo(bot), center, destinationFetches, takerOnly]()
+    bool const allowGiverFallback = !takerOnly && !companionQuestId;
+    *AI_VALUE(FutureDestinations*, "future travel destinations") = std::async((sPlayerbotAIConfig.asyncTravelPartitions ? std::launch::async : std::launch::deferred), [partitions = travelPartitions, travelInfo = PlayerTravelInfo(bot), center, destinationFetches, allowGiverFallback]()
         {
             PartitionedTravelList list;
             // One destination walk per (purpose, range) group instead of one
@@ -3747,7 +3798,7 @@ bool RequestQuestTravelTargetAction::Execute(Event& event)
             // the hand-in latch is engaged, and picking a giver hub would walk
             // it somewhere it cannot accept anything. Let the pick fail and the
             // caller park the purpose instead.
-            if (list.empty() && !takerOnly)
+            if (list.empty() && allowGiverFallback)
             {
                 float questGiverRange = (travelInfo.GetLevel() <= 5) ? 1500.0f : ((travelInfo.GetLevel() <= 10) ? 3000.0f : 10000.0f);
                 // The primary quest-giver fetch above (always destinationFetches

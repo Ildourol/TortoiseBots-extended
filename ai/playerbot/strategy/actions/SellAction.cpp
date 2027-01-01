@@ -2,6 +2,7 @@
 #include "playerbot/playerbot.h"
 #include "SellAction.h"
 #include "ServiceNpcsInReach.h"
+#include "brain/CompanionActivity.h"
 #include "playerbot/strategy/ItemVisitors.h"
 #include "playerbot/strategy/values/ItemUsageValue.h"
 #include "playerbot/strategy/values/MaintenanceValues.h"
@@ -14,6 +15,7 @@
 #include "../../../../runtime/GuildOrderStore.h"
 #include "../../../../runtime/GuildOrderProtectedItems.h"
 #include "playerbot/GuildOrderCraft.h"
+#include <charconv>
 
 using namespace ai;
 
@@ -55,6 +57,28 @@ private:
 
 bool SellAction::Execute(Event& event)
 {
+    if (event.GetSource() == "rpg action" && TortoiseBots::Brain::IsCompanionServiceVisit(*bot))
+        return false;
+    if (event.GetSource() == "companion")
+    {
+        std::string const param = event.GetParam();
+        uint64 rawGuid = 0;
+        char const* const end = param.data() + param.size();
+        auto const parsed = std::from_chars(param.data(), end, rawGuid);
+        if (parsed.ec != std::errc{} || parsed.ptr != end || !rawGuid || bot->IsInCombat() || bot->GetTradeData() ||
+            ai->HasCheat(BotCheatMask::gold))
+            return false;
+        ObjectGuid const itemGuid(rawGuid);
+        Item* item = bot->GetItemByGuid(itemGuid);
+        ItemPrototype const* proto = item ? item->GetProto() : nullptr;
+        if (!proto || proto->Quality != ITEM_QUALITY_POOR || !proto->SellPrice || proto->StartQuest ||
+            proto->Class == ITEM_CLASS_QUEST || proto->Bonding == BIND_QUEST_ITEM || proto->Bonding == BIND_QUEST_ITEM1 ||
+            item->IsEquipped() || item->IsBag() || item->IsSoulBound() || item->IsInTrade() || bot->IsBankPos(item->GetPos()) ||
+            (proto->LockID && !item->HasFlag(ITEM_FIELD_FLAGS, ITEM_DYNFLAG_UNLOCKED)))
+            return false;
+        return Sell(nullptr, item) && !bot->GetItemByGuid(itemGuid);
+    }
+
     static uint32 minAutoSellItems = 5;
     static uint8 minAutoSellPercentageOfBag = 20;
     static uint8 maxAutoSellPercentageOfBag = 80;

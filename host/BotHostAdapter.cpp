@@ -20,8 +20,6 @@
 #include "../runtime/RunTrace.h"
 #include "../runtime/WhyTrace.h"
 #include "../runtime/DecisionCapture.h"
-#include "../brain/BrainConfig.h"
-#include "../brain/BrainManager.h"
 #include "BotChatAdapter.h"
 #include "BotPacketAdapter.h"
 #include "HireRecruiterScript.h"
@@ -39,7 +37,6 @@
 
 #include <atomic>
 #include <cctype>
-#include <chrono>
 #include <string>
 
 namespace TortoiseBots {
@@ -99,52 +96,6 @@ BotHostAdapter::BotHostAdapter()
 static std::atomic<bool> s_dungeonRunKeysDue{false};
 // The same for the dashboard's live stream keys: read on the world thread.
 static std::atomic<bool> s_realtimeKeysDue{false};
-// Reload flag for optional AI-MMO / LLM Brain configuration.
-static std::atomic<bool> s_llmBrainKeysDue{false};
-
-static Brain::LlmBrainConfig LoadLlmBrainConfigFromSConfig()
-{
-    Brain::LlmBrainConfig cfg;
-    cfg.enabled = sConfig.GetBoolDefault("AiPlayerbot.LlmBrain.Enabled", false);
-    cfg.provider = Brain::ParseRouterMode(sConfig.GetStringDefault("AiPlayerbot.LlmBrain.Provider", "local_drive"));
-    cfg.baseUrl = sConfig.GetStringDefault("AiPlayerbot.LlmBrain.BaseUrl", "http://127.0.0.1:11434/v1");
-    cfg.apiKeyEnvVar = sConfig.GetStringDefault("AiPlayerbot.LlmBrain.ApiKeyEnvVar", "LLM_BRAIN_API_KEY");
-    cfg.modelChatter = sConfig.GetStringDefault("AiPlayerbot.LlmBrain.ModelChatter", "");
-    cfg.modelDecision = sConfig.GetStringDefault("AiPlayerbot.LlmBrain.ModelDecision", "");
-    cfg.allowRemoteEndpoints = sConfig.GetBoolDefault("AiPlayerbot.LlmBrain.AllowRemoteEndpoints", false);
-    cfg.timeoutMs = static_cast<uint32_t>(sConfig.GetIntDefault("AiPlayerbot.LlmBrain.TimeoutMs", 450));
-    cfg.maxInFlight = static_cast<uint32_t>(sConfig.GetIntDefault("AiPlayerbot.LlmBrain.MaxInFlight", 8));
-    cfg.reservedInteractiveSlots = static_cast<uint32_t>(sConfig.GetIntDefault("AiPlayerbot.LlmBrain.ReservedInteractiveSlots", 2));
-    cfg.failOpenToLocalDrive = sConfig.GetBoolDefault("AiPlayerbot.LlmBrain.FailOpenToLocalDrive", true);
-    cfg.strictSchemaRequired = sConfig.GetBoolDefault("AiPlayerbot.LlmBrain.StrictSchemaRequired", true);
-    cfg.minConfidence = sConfig.GetFloatDefault("AiPlayerbot.LlmBrain.MinConfidence", 0.70f);
-    cfg.dailyBudgetUsd = static_cast<double>(sConfig.GetFloatDefault("AiPlayerbot.LlmBrain.DailyBudgetUsd", 0.0f));
-    cfg.interactiveReserveFraction = static_cast<double>(sConfig.GetFloatDefault("AiPlayerbot.LlmBrain.InteractiveReserveFraction", 0.10f));
-    cfg.decisionIntervalMs = static_cast<uint32_t>(sConfig.GetIntDefault("AiPlayerbot.LlmBrain.DecisionIntervalMs", 60000));
-
-    cfg.aiMmoBridgeEnabled = sConfig.GetBoolDefault("AiPlayerbot.AiMmo.Enabled", false);
-    cfg.sidecarUrl = sConfig.GetStringDefault("AiPlayerbot.AiMmo.SidecarUrl", "http://127.0.0.1:8787");
-    cfg.tokenEnvVar = sConfig.GetStringDefault("AiPlayerbot.AiMmo.TokenEnvVar", "AIMMO_SIDECAR_TOKEN");
-    cfg.maxSoulBots = static_cast<uint32_t>(sConfig.GetIntDefault("AiPlayerbot.AiMmo.MaxSoulBots", 50));
-    cfg.publicChatEnabled = sConfig.GetBoolDefault("AiPlayerbot.AiMmo.PublicChat", false);
-    cfg.overnightChatEnabled = sConfig.GetBoolDefault("AiPlayerbot.AiMmo.OvernightChat", false);
-    cfg.emergentTwinksEnabled = sConfig.GetBoolDefault("AiPlayerbot.AiMmo.EmergentTwinks", true);
-    cfg.maxActiveBgBots = static_cast<uint32_t>(sConfig.GetIntDefault("AiPlayerbot.AiMmo.MaxActiveBgBots", 60));
-    cfg.maxRaidSize = static_cast<uint32_t>(sConfig.GetIntDefault("AiPlayerbot.AiMmo.MaxRaidSize", 20));
-    cfg.ahErrandMaxDistYards = sConfig.GetFloatDefault("AiPlayerbot.AiMmo.AhErrandMaxDistYards", 350.0f);
-    cfg.orphanReaperIntervalMs = static_cast<uint32_t>(sConfig.GetIntDefault("AiPlayerbot.AiMmo.OrphanReaperIntervalMs", 30000));
-    cfg.orphanAliveTimeoutMs = static_cast<uint32_t>(sConfig.GetIntDefault("AiPlayerbot.AiMmo.OrphanAliveTimeoutMs", 90000));
-    cfg.orphanDeadTimeoutMs = static_cast<uint32_t>(sConfig.GetIntDefault("AiPlayerbot.AiMmo.OrphanDeadTimeoutMs", 180000));
-    cfg.orphanReaperBatchSize = static_cast<uint32_t>(sConfig.GetIntDefault("AiPlayerbot.AiMmo.OrphanReaperBatchSize", 24));
-    Brain::SanitizeAndClampConfig(cfg);
-    return cfg;
-}
-
-static uint64_t CurrentUnixMs()
-{
-    auto const now = std::chrono::system_clock::now().time_since_epoch();
-    return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(now).count());
-}
 
 void BotHostAdapter::OnAfterConfigLoad(bool reload)
 {
@@ -153,7 +104,6 @@ void BotHostAdapter::OnAfterConfigLoad(bool reload)
     {
         s_dungeonRunKeysDue.store(true);
         s_realtimeKeysDue.store(true);
-        s_llmBrainKeysDue.store(true);
     }
 }
 
@@ -181,8 +131,6 @@ void BotHostAdapter::OnStartup()
     GuildOrders::OpenBotBankTabForNextStart();
     // Run trace: mark the summaries of runs the last server never finalised.
     RunTraceService::Instance().Initialize();
-    // Optional AI-MMO / LLM Brain subsystem (disabled by default; zero cost when off).
-    Brain::BrainManager::Instance().Initialize(LoadLlmBrainConfigFromSConfig());
 
     if (sConfig.GetBoolDefault("TortoiseBots.PendingAddRemoveTest", false))
     {
@@ -274,8 +222,6 @@ void BotHostAdapter::OnUpdate(uint32 diff)
     // The dashboard's live stream keys: read on this thread, live on `.reload config`.
     if (s_realtimeKeysDue.exchange(false))
         ObservabilityEmitter::Instance().ReloadRealtimeKeys();
-    if (s_llmBrainKeysDue.exchange(false))
-        Brain::BrainManager::Instance().Initialize(LoadLlmBrainConfigFromSConfig());
 
     // Initialization stops before service configuration when AI is disabled.
     // Do not tick those services against an uninitialized registry/config.
@@ -335,16 +281,12 @@ void BotHostAdapter::OnUpdate(uint32 diff)
     WhyTraceService::Instance().Update(diff);
     // Decision capture: reaps the segment writers a finished capture left.
     DecisionCaptureService::Instance().Update();
-    // Non-blocking AI-MMO / LLM Brain world tick (no-op when disabled).
-    if (Brain::BrainManager::Instance().IsEnabled())
-        Brain::BrainManager::Instance().Update(diff, CurrentUnixMs(), 0u);
 }
 
 void BotHostAdapter::OnShutdown()
 {
     // Before the core's final bank save, while the guild roster is loaded.
     GuildOrders::OpenBotBankTabForNextStart();
-    Brain::BrainManager::Instance().Shutdown();
     BotLfgService::Instance().Shutdown();
     RunTraceService::Instance().Shutdown();
     WhyTraceService::Instance().Shutdown();

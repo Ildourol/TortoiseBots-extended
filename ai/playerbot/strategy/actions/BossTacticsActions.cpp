@@ -5348,6 +5348,14 @@ void ai::LogDispelExcluded(PlayerbotAI* ai, Player* bot, const DispelVerdict& ve
     LogDispel(ai, bot, verdict, carrier, allyYd, DispelLogKind::Excluded, verdict.wait ? "wait" : "excluded");
 }
 
+char const* ai::FindUsableInterruptSpell(PlayerbotAI* ai, Unit* target)
+{
+    for (char const* name : kInterruptSpells)
+        if (ai->CanCastSpell(std::string(name), target))
+            return name;
+    return nullptr;
+}
+
 BossInterruptScan ai::FindBossInterrupt(PlayerbotAI* ai, Player* bot, const BossTacticsFight& fight)
 {
     BossInterruptScan scan;
@@ -5367,14 +5375,11 @@ BossInterruptScan ai::FindBossInterrupt(PlayerbotAI* ai, Player* bot, const Boss
             spellId = channeledId;
         if (spellId == 0)
             continue;
-        for (const char* name : kInterruptSpells)
+        if (char const* interrupt = FindUsableInterruptSpell(ai, unit))
         {
-            if (ai->CanCastSpell(std::string(name), unit))
-            {
-                scan.caster = unit;
-                scan.spell = name;
-                return scan;
-            }
+            scan.caster = unit;
+            scan.spell = interrupt;
+            return scan;
         }
     }
     return scan;

@@ -409,6 +409,8 @@ namespace ai
 		GuidPosition GetGroupmember() { return groupMember; }
 
 		bool IsGroupCopy() const { return groupMember; }
+		bool IsCompanionJourney() const { return companionJourney; }
+		void SetCompanionJourney(bool value) { companionJourney = value; }
 		void SetRelevance(uint32 rel) { relevance = rel; }
 		uint32 GetRelevance() { return relevance; }
 
@@ -461,6 +463,7 @@ namespace ai
 
 		bool forced = false;
 		bool visitor = true;
+		bool companionJourney = false;
 
 		uint32 extendRetryCount = 0;
 		uint32 moveRetryCount = 0;
