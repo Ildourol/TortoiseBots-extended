@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <mutex>
 #include <unordered_map>
 
 namespace TortoiseBots
@@ -65,6 +66,7 @@ public:
 
     void RecordFailure(FailedWalkKey const& key, uint64_t nowMs, uint64_t ttlMs = kDefaultTtlMs)
     {
+        std::lock_guard<std::mutex> lock(m_mutex);
         auto it = m_entries.find(key);
         if (it == m_entries.end())
         {
@@ -88,20 +90,31 @@ public:
         it->second.expiresMs = nowMs + ttlMs;
     }
 
-    bool IsBlocked(FailedWalkKey const& key, uint64_t nowMs) const noexcept
+    bool IsBlocked(FailedWalkKey const& key, uint64_t nowMs) const
     {
+        std::lock_guard<std::mutex> lock(m_mutex);
         auto it = m_entries.find(key);
         return it != m_entries.end() && it->second.expiresMs > nowMs &&
             it->second.failures >= kBlockThreshold;
     }
 
-    void ClearOnSuccess(FailedWalkKey const& key) noexcept
+    void ClearOnSuccess(FailedWalkKey const& key)
     {
+        std::lock_guard<std::mutex> lock(m_mutex);
         m_entries.erase(key);
     }
 
-    std::size_t Size() const noexcept { return m_entries.size(); }
-    void Clear() noexcept { m_entries.clear(); }
+    std::size_t Size() const
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        return m_entries.size();
+    }
+
+    void Clear()
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        m_entries.clear();
+    }
 
 private:
     struct Entry
@@ -110,6 +123,7 @@ private:
         uint64_t expiresMs = 0;
     };
 
+    mutable std::mutex m_mutex;
     std::unordered_map<FailedWalkKey, Entry, FailedWalkKeyHash> m_entries;
 };
 

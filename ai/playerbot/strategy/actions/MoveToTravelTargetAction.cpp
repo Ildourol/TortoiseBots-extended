@@ -1301,7 +1301,7 @@ bool MoveToTravelTargetAction::Execute(Event& event)
     if (!canMove || noProgress)
     {
         target->IncRetry(true);
-        if (!walkBlocked && mapId == bot->GetMapId() && target->GetRetryCount(true) >= 4)
+        if (!walkBlocked && mapId == bot->GetMapId() && target->GetRetryCount(true) >= 2)
             s_travelFailedWalkCache.RecordFailure(walkKey, walkNowMs);
 
         // One line per travel target rather than per attempt: a wedged bot
@@ -1333,10 +1333,16 @@ bool MoveToTravelTargetAction::Execute(Event& event)
                 pathTag = "crossmap";
             else
             {
-                PathFinder probe(bot);
-                WorldPosition::ExcludeSteepSlopes(probe);
-                probe.calculate(location.getX(), location.getY(), location.getZ(), false);
-                pathTag = TravelMoveFailPathTag((uint32_t)probe.getPathType());
+                uint32_t const cachedPathType = AI_VALUE(LastMovement&, "last movement").movePathType;
+                if (cachedPathType != 0)
+                    pathTag = TravelMoveFailPathTag(cachedPathType);
+                else
+                {
+                    PathFinder probe(bot);
+                    WorldPosition::ExcludeSteepSlopes(probe);
+                    probe.calculate(location.getX(), location.getY(), location.getZ(), false);
+                    pathTag = TravelMoveFailPathTag((uint32_t)probe.getPathType());
+                }
             }
             // A guild-order farm trip the mesh cannot reach says so about that
             // target point: the planner leaves the zone out once another point
