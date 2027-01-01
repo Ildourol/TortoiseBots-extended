@@ -198,28 +198,33 @@ bool MoveAwayFromCreature::Execute(Event& event)
     const float sizeFactor = bot->GetCombatReach() + closestCreature->GetCombatReach();
     const float distance = (range + sizeFactor);
 
+    bool const debugMove = ai->HasStrategy("debug move", BotState::BOT_STATE_COMBAT);
     for (uint8 i = 0; i < halfAtempts; i++)
     {
         WorldPosition* validPoint = nullptr;
 
-        // Calculate a point to the left and right
+        // Calculate left point first; on i == 0 angleRight == angleLeft so skip duplicate check.
         WorldPosition pointLeft = creaturePosition + WorldPosition(0, distance * cos(angleLeft), distance * sin(angleLeft), 1.0f);
         pointLeft.setZ(pointLeft.GetHeight());
-        WorldPosition pointRight = creaturePosition + WorldPosition(0, distance * cos(angleRight), distance * sin(angleRight), 1.0f);
-        pointRight.setZ(pointRight.GetHeight());
+        WorldPosition pointRight;
+        bool rightComputed = false;
 
         if (IsValidPoint(pointLeft, creatures, hazards))
         {
             validPoint = &pointLeft;
         }
-        else if (IsValidPoint(pointRight, creatures, hazards))
+        else if (i > 0)
         {
-            validPoint = &pointRight;
+            pointRight = creaturePosition + WorldPosition(0, distance * cos(angleRight), distance * sin(angleRight), 1.0f);
+            pointRight.setZ(pointRight.GetHeight());
+            rightComputed = true;
+            if (IsValidPoint(pointRight, creatures, hazards))
+                validPoint = &pointRight;
         }
 
         if (validPoint)
         {
-            if (ai->HasStrategy("debug move", BotState::BOT_STATE_COMBAT))
+            if (debugMove)
             {
                 bot->SummonCreature(15631, validPoint->getX(), validPoint->getY(), validPoint->getZ(), 0.0f, TEMPSPAWN_TIMED_DESPAWN, 5000.0f);
             }
@@ -235,10 +240,17 @@ bool MoveAwayFromCreature::Execute(Event& event)
             }
         }
 
-        if (ai->HasStrategy("debug move", BotState::BOT_STATE_COMBAT))
+        if (debugMove)
         {
+            if (!rightComputed && i > 0)
+            {
+                pointRight = creaturePosition + WorldPosition(0, distance * cos(angleRight), distance * sin(angleRight), 1.0f);
+                pointRight.setZ(pointRight.GetHeight());
+                rightComputed = true;
+            }
             bot->SummonCreature(1, pointLeft.getX(), pointLeft.getY(), pointLeft.getZ(), 0.0f, TEMPSPAWN_TIMED_DESPAWN, 5000.0f);
-            bot->SummonCreature(1, pointRight.getX(), pointRight.getY(), pointRight.getZ(), 0.0f, TEMPSPAWN_TIMED_DESPAWN, 5000.0f);
+            WorldPosition const& second = rightComputed ? pointRight : pointLeft;
+            bot->SummonCreature(1, second.getX(), second.getY(), second.getZ(), 0.0f, TEMPSPAWN_TIMED_DESPAWN, 5000.0f);
         }
 
         angleLeft += angleIncrement;
@@ -289,32 +301,55 @@ Unit* RaidAnchor(PlayerbotAI* ai, Player* bot)
     return nearest;
 }
 
-bool FindStep(PlayerbotAI* ai, Player* bot, const WorldPosition& from, float angle, float distance, WorldPosition& out)
+void CollectUnpulledHostiles(PlayerbotAI* ai, Player* bot, std::vector<Unit*>& out)
 {
-    out = from + WorldPosition(0, distance * cos(angle), distance * sin(angle), 1.0f);
-    out.setZ(out.GetHeight());
-    if (!bot->IsWithinLOS(out.getX(), out.getY(), out.getZ() + bot->GetCollisionHeight()))
-        return false;
-    if (!from.canPathTo(out, bot))
-        return false;
-    // Do not step toward unpulled hostiles: reuse FleeManager's creature
-    // danger sense (possible-targets distance). A candidate landing inside
-    // aggro range of a non-victim hostile is rejected, so a 12 yd step-out
-    // cannot drag the group into the next pack. LOS-gated and cheap: one
-    // cached "possible targets" read, no scan or pathfinding per candidate.
+    out.clear();
     std::list<ObjectGuid> const& units = ai->GetAiObjectContext()->GetValue<std::list<ObjectGuid> >("possible targets")->Get();
+    out.reserve(units.size());
     for (ObjectGuid const& guid : units)
     {
         Unit* unit = ai->GetUnit(guid);
-        if (!unit || !sServerFacade.IsAlive(unit) || unit == bot)
+        if (!unit || !sServerFacade.IsAlive(unit) || unit == bot || unit->GetVictim())
             continue;
-        if (unit->GetVictim())
-            continue;
-        float d = sServerFacade.getDistance2d(unit, out.getX(), out.getY());
-        if (sServerFacade.IsDistanceLessThan(d, sPlayerbotAIConfig.aggroDistance))
-            return false;
+        out.push_back(unit);
     }
-    return true;
+}
+
+bool FindStep(PlayerbotAI* ai, Player* bot, const WorldPosition& from, float angle, float distance,
+              WorldPosition& out, std::vector<Unit*> const* unpulled = nullptr)
+{
+    float const x = from.getX() + distance * cos(angle);
+    float const y = from.getY() + distance * sin(angle);
+    // Cheap 2D aggro check FIRST before expensive GetHeight / IsWithinLOS / canPathTo.
+    if (unpulled)
+    {
+        for (Unit* unit : *unpulled)
+        {
+            float d = sServerFacade.getDistance2d(unit, x, y);
+            if (sServerFacade.IsDistanceLessThan(d, sPlayerbotAIConfig.aggroDistance))
+                return false;
+        }
+    }
+    else
+    {
+        std::list<ObjectGuid> const& units = ai->GetAiObjectContext()->GetValue<std::list<ObjectGuid> >("possible targets")->Get();
+        for (ObjectGuid const& guid : units)
+        {
+            Unit* unit = ai->GetUnit(guid);
+            if (!unit || !sServerFacade.IsAlive(unit) || unit == bot)
+                continue;
+            if (unit->GetVictim())
+                continue;
+            float d = sServerFacade.getDistance2d(unit, x, y);
+            if (sServerFacade.IsDistanceLessThan(d, sPlayerbotAIConfig.aggroDistance))
+                return false;
+        }
+    }
+    out = WorldPosition(from.getMapId(), x, y, from.getZ() + 1.0f);
+    out.setZ(out.GetHeight());
+    if (!bot->IsWithinLOS(out.getX(), out.getY(), out.getZ() + bot->GetCollisionHeight()))
+        return false;
+    return from.canPathTo(out, bot);
 }
 } // namespace
 
@@ -717,7 +752,7 @@ bool RaidSpreadAction::Execute(Event& event)
         for (float d : angles)
         {
             float heading = away + d;
-            if (!vetoSecondPass && !lastMove.spreadFailures.IsHeadingFree(heading, nowMs))
+            if (vetoSecondPass ? lastMove.spreadFailures.IsHeadingFree(heading, nowMs) : !lastMove.spreadFailures.IsHeadingFree(heading, nowMs))
                 continue;
             if (!FindStep(ai, bot, botPos, heading, spread, out))
                 continue;
@@ -1018,26 +1053,31 @@ bool MoveAwayFromPlayerWithDebuff::Execute(Event& event)
     const WorldPosition botPos(bot);
     WorldPosition best(botPos);
     float bestClearance = -1.0f;
+    std::vector<Unit*> unpulled;
+    CollectUnpulledHostiles(ai, bot, unpulled);
     for (int dir = 0; dir < 8; ++dir)
     {
         float angle = (dir * 2.0f * (float)M_PI) / 8.0f;
+        float const ca = cos(angle);
+        float const sa = sin(angle);
         for (float dist = kDebuffSpreadStepYd; dist <= range + kDebuffSpreadOvershootYd; dist += kDebuffSpreadStepYd)
         {
-            WorldPosition cand = botPos + WorldPosition(0, dist * cos(angle), dist * sin(angle), 1.0f);
-            cand.setZ(cand.GetHeight());
+            float const cx = botPos.getX() + dist * ca;
+            float const cy = botPos.getY() + dist * sa;
             float minCarrier = FLT_MAX;
             for (Player* carrier : carriers)
-                minCarrier = std::min(minCarrier, sServerFacade.getDistance2d(carrier, cand.getX(), cand.getY()));
-            if (!IsDebuffSafePoint(minCarrier, range))
+            {
+                minCarrier = std::min(minCarrier, sServerFacade.getDistance2d(carrier, cx, cy));
+                if (minCarrier < range || minCarrier <= bestClearance)
+                    break;
+            }
+            if (!IsDebuffSafePoint(minCarrier, range) || minCarrier <= bestClearance)
                 continue;
             WorldPosition stepOut(botPos);
-            if (!FindStep(ai, bot, botPos, angle, dist, stepOut))
+            if (!FindStep(ai, bot, botPos, angle, dist, stepOut, &unpulled))
                 continue;
-            if (minCarrier > bestClearance)
-            {
-                bestClearance = minCarrier;
-                best = stepOut;
-            }
+            bestClearance = minCarrier;
+            best = stepOut;
         }
     }
     if (bestClearance < 0.0f)
