@@ -229,10 +229,12 @@ inline size_t SelectMobs(std::vector<Candidate>& c, std::vector<MemberInfo> cons
 {
     out.clear();
     std::unordered_set<uint64_t> memberIds;
+    memberIds.reserve(members.size());
     for (MemberInfo const& m : members)
         if (m.id)
             memberIds.insert(m.id);
     std::unordered_set<uint64_t> seen;
+    seen.reserve(c.size());
     size_t kept = 0;
     for (size_t i = 0; i < c.size(); ++i)
     {
