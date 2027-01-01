@@ -315,16 +315,40 @@ inline std::vector<std::string> BuildRaidsParts(int protocolVersion, uint64_t se
         return BuildRaidsPayload(protocolVersion, session, seq, ts, tsMs, refs, part, parts,
             trim ? &trims : nullptr, &limits);
     };
-    // The widest part fields a cycle can write, so the measure never undercounts.
+    // Pre-measure the framing overhead once and each group's serialized size once
+    // so partitioning runs in O(n) instead of re-serializing every candidate slice.
     int const widestPart = static_cast<int>(kMaxRaidGroupsPerCycle) - 1;
     int const widestParts = static_cast<int>(kMaxRaidGroupsPerCycle);
-    auto const measure = [&](std::vector<size_t> const& slice)
+    size_t const groupCount = std::min(groups.size(), kMaxRaidGroupsPerCycle);
+    if (groupCount == 0)
+        return { BuildRaidsPayload(protocolVersion, session, seq, ts, tsMs, {}) };
+
+    size_t const emptyBytes = BuildRaidsPayload(protocolVersion, session, seq, ts, tsMs, {}, widestPart, widestParts).size();
+    std::vector<size_t> groupDeltas;
+    groupDeltas.reserve(groupCount);
+    for (size_t i = 0; i < groupCount; ++i)
     {
-        return build(slice, widestPart, widestParts).size();
-    };
-    std::vector<std::vector<size_t>> const parts = PartitionGroups(groups, measure, partByteCap);
-    if (parts.empty())
-        return { BuildRaidsPayload(protocolVersion, session, seq, ts, tsMs, {} ) };
+        size_t const singleBytes = build({i}, widestPart, widestParts).size();
+        // Account conservatively for the separating comma between adjacent group objects.
+        groupDeltas.push_back((singleBytes > emptyBytes ? singleBytes - emptyBytes : 0) + 1);
+    }
+
+    std::vector<std::vector<size_t>> parts;
+    size_t currentBytes = emptyBytes;
+    for (size_t i = 0; i < groupCount; ++i)
+    {
+        size_t const delta = groupDeltas[i];
+        if (!parts.empty() && currentBytes + delta <= partByteCap)
+        {
+            parts.back().push_back(i);
+            currentBytes += delta;
+        }
+        else
+        {
+            parts.emplace_back(1, i);
+            currentBytes = emptyBytes + delta;
+        }
+    }
 
     std::vector<std::string> out;
     out.reserve(parts.size());
