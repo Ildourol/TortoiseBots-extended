@@ -20,6 +20,10 @@
 #include "playerbot/SurvivePolicy.h"
 #include "playerbot/ForceRebuffPolicy.h"
 #include "GenericTriggers.h"
+#include "Config/Config.h"
+#include "Database/DBCStores.h"
+#include "Spells/SpellEntry.h"
+#include "../../../../runtime/WastedAoeChannelPolicy.h"
 #include "playerbot/strategy/generic/ThreatStrategy.h"
 #include "playerbot/LootObjectStack.h"
 #include "playerbot/PlayerbotAIConfig.h"
@@ -2189,4 +2193,52 @@ bool DangerousEliteNearTrigger::IsActive()
     Creature* elite = dynamic_cast<Creature*>(AI_VALUE(Unit*, "dangerous elite"));
     return elite && elite->GetDefaultMovementType() != IDLE_MOTION_TYPE &&
         bot->IsWithinDist(elite, ai::ROAMING_ELITE_AVOID_YD);
+}
+
+bool WastedAoeChannelTrigger::IsActive()
+{
+    if (!sConfig.GetBoolDefault("AiPlayerbot.WastedAoeChannelCancel", true))
+        return false;
+
+    Spell* spell = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+    if (!spell || !spell->m_spellInfo || spell->getState() != SPELL_STATE_CHANNELING ||
+        (spell->m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION) == 0)
+        return false;
+
+    SpellEntry const* info = spell->m_spellInfo;
+    int32 persistentIdx = -1;
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        if (info->Effect[i] == SPELL_EFFECT_PERSISTENT_AREA_AURA)
+        {
+            persistentIdx = i;
+            break;
+        }
+    }
+    if (persistentIdx < 0)
+        return false;
+
+    float radius = Spells::GetSpellRadius(sSpellRadiusStore.LookupEntry(info->EffectRadiusIndex[persistentIdx]));
+    if (radius <= 0.0f)
+        return false;
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    spell->m_targets.getDestination(x, y, z);
+
+    TortoiseBots::WastedAoeChannel::Snapshot snap;
+    for (ObjectGuid const& guid : AI_VALUE(std::list<ObjectGuid>, "attackers"))
+    {
+        Unit* unit = ai->GetUnit(guid);
+        if (!unit || !unit->IsAlive() || !unit->IsWithinDist3d(x, y, z, radius))
+            continue;
+
+        if (PossibleAttackTargetsValue::HoldsBreakableCc(ai, unit, bot))
+        {
+            snap.hitsBreakableCc = true;
+            break;
+        }
+        ++snap.livingAttackersInArea;
+    }
+
+    return TortoiseBots::WastedAoeChannel::ShouldCancel(snap);
 }

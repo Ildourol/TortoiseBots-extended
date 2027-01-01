@@ -7,6 +7,8 @@
 #include "../../runtime/policy/class/ShamanTankLevelingPolicy.h"
 #include "playerbot/playerbot.h"
 #include "playerbot/AiFactory.h"
+#include "Config/Config.h"
+#include <sstream>
 #include "playerbot/AiContextAugment.h"
 #include <vector>
 #include "strategy/AiObjectContext.h"
@@ -644,6 +646,40 @@ bool AiFactory::KeepsPartyThreatBackoff(Player* player, PlayerbotAI* const facad
         TortoiseBots::BotCommands::IsInCommandedGroup(player), isTank);
 }
 
+namespace
+{
+    std::string WithoutDefaultRoleAliases(std::string const& strategies)
+    {
+        std::string filtered;
+        std::stringstream ss(strategies);
+        std::string token;
+        while (std::getline(ss, token, ','))
+        {
+            std::string trimmed = token;
+            while (!trimmed.empty() && trimmed[0] == ' ')
+                trimmed.erase(0, 1);
+            while (!trimmed.empty() && trimmed.back() == ' ')
+                trimmed.pop_back();
+
+            // Respect explicit removals ("-..." / "~..."); only filter additive defaults.
+            bool isExplicitRemove = !trimmed.empty() && (trimmed[0] == '-' || trimmed[0] == '~');
+            std::string name = trimmed;
+            if (!name.empty() && name[0] == '+')
+                name.erase(0, 1);
+
+            if (!isExplicitRemove &&
+                (name == "dps" || name == "heal" || name == "tank" ||
+                 name == "dps assist" || name == "tank assist" || name == "dps aoe"))
+                continue;
+
+            if (!filtered.empty())
+                filtered += ",";
+            filtered += token;
+        }
+        return filtered;
+    }
+}
+
 void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const facade, Engine* combatEngine)
 {
     int tab = GetKitSpecTab(player, facade);
@@ -998,13 +1034,19 @@ void AiFactory::AddDefaultCombatStrategies(Player* player, PlayerbotAI* const fa
         // instead of collecting loose mobs. The spec/role defaults above
         // decide the assist strategy; the list must not undo it.
         bool const specTankAssist = combatEngine->HasStrategy("tank assist");
-        combatEngine->ChangeStrategy(sPlayerbotAIConfig.randomBotCombatStrategies);
+        std::string const combatDefaults = sConfig.GetBoolDefault("AiPlayerbot.ProtectTalentRolesFromDefaults", true)
+            ? WithoutDefaultRoleAliases(sPlayerbotAIConfig.randomBotCombatStrategies)
+            : sPlayerbotAIConfig.randomBotCombatStrategies;
+        combatEngine->ChangeStrategy(combatDefaults);
         if (specTankAssist && !combatEngine->HasStrategy("tank assist") && combatEngine->HasStrategy("dps assist"))
             combatEngine->addStrategy("tank assist");
     }
     else
     {
-        combatEngine->ChangeStrategy(sPlayerbotAIConfig.combatStrategies);
+        std::string const combatDefaults = sConfig.GetBoolDefault("AiPlayerbot.ProtectTalentRolesFromDefaults", true)
+            ? WithoutDefaultRoleAliases(sPlayerbotAIConfig.combatStrategies)
+            : sPlayerbotAIConfig.combatStrategies;
+        combatEngine->ChangeStrategy(combatDefaults);
     }
 
     // Applied after the configured strategy strings: the shipped default

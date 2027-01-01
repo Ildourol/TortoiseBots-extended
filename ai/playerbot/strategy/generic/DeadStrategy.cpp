@@ -59,4 +59,8 @@ void DeadStrategy::InitDeadTriggers(std::list<TriggerNode*>& triggers)
     triggers.push_back(new TriggerNode(
         "move long stuck",
         NextAction::array(0, new NextAction("repop", relevance+1), NULL)));
+
+    triggers.push_back(new TriggerNode(
+        "very often",
+        NextAction::array(0, new NextAction("auto revive fallback", relevance - 1.0f), NULL)));
 }

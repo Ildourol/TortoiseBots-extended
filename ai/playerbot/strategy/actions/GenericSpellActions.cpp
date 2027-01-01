@@ -10,6 +10,8 @@
 #include "playerbot/WandPolicy.h"
 #include "../../../../runtime/TotemSpellPolicy.h"
 #include "../../../../runtime/SpellSchoolImmunePolicy.h"
+#include "../../../../runtime/BuffFailureCooldownPolicy.h"
+#include "Config/Config.h"
     // Follow-first (owner report 2026-11-01): cast-time upkeep buffs stand
     // down while the bot should be catching up to its moving master.
 #include "playerbot/FollowUrgencyPolicy.h"
@@ -639,6 +641,12 @@ bool CastRangedDebuffSpellAction::isUseful()
     return DotCastAtTarget(ai, GetTarget(), GetSpellID()) && CastAuraSpellAction::isUseful();
 }
 
+namespace
+{
+    std::mutex g_buffCooldownMutex;
+    TortoiseBots::BuffFailureCooldown::Tracker g_buffCooldownTracker;
+}
+
 bool CastBuffSpellAction::isUseful()
 {
     Unit* target = GetTarget();
@@ -649,6 +657,24 @@ bool CastBuffSpellAction::isUseful()
     if (BuffClaimRegistry::IsTargetClaimedByOther(bot, target, GetSpellName()))
         return false;
 
+    bool const buffCooldownOn = sConfig.GetBoolDefault("AiPlayerbot.BuffFailureCooldown", true);
+    uint32 const buffSpellId = GetSpellID();
+    uint32 const nowMs = buffCooldownOn ? WorldTimer::getMSTime() : 0;
+    if (buffCooldownOn && target && buffSpellId)
+    {
+        if (ai->HasAura(buffSpellId, target))
+        {
+            std::lock_guard<std::mutex> lock(g_buffCooldownMutex);
+            g_buffCooldownTracker.RecordSuccess(buffSpellId, target->getObjectGuid().GetRawValue());
+        }
+        else
+        {
+            std::lock_guard<std::mutex> lock(g_buffCooldownMutex);
+            if (g_buffCooldownTracker.IsOnCooldown(buffSpellId, target->getObjectGuid().GetRawValue(), nowMs))
+                return false;
+        }
+    }
+
     // Issue #378: the mana floor and the retry window are upkeep rules. Combat
     // casts of the same spells (seals, totems, Mana Shield, Earth Shield, an
     // Inner Fire re-apply) must never be held back by them. "Combat" means the
@@ -656,9 +682,17 @@ bool CastBuffSpellAction::isUseful()
     // upkeep rows while the flag can still be on, and must keep the floor.
     if (ai::UpkeepBuffRulesApply(bot->IsInCombat(), ai->IsStateActive(BotState::BOT_STATE_COMBAT)))
     {
-        if (target && lastAttemptTime && target->getObjectGuid() == lastAttemptTarget &&
-            time(0) - lastAttemptTime < (time_t)GetBuffRetryCooldown())
-            return false;
+        if (target && lastAttemptTime && target->getObjectGuid() == lastAttemptTarget)
+        {
+            if (time(0) - lastAttemptTime < (time_t)GetBuffRetryCooldown())
+                return false;
+
+            if (buffCooldownOn && buffSpellId && HasManaForBuff() && !ai->HasAura(buffSpellId, target))
+            {
+                std::lock_guard<std::mutex> lock(g_buffCooldownMutex);
+                g_buffCooldownTracker.RecordFailure(buffSpellId, target->getObjectGuid().GetRawValue(), nowMs);
+            }
+        }
 
         if (!HasManaForBuff())
             return false;

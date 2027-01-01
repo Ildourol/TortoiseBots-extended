@@ -92,3 +92,11 @@ AiPlayerbot.HolyPaladinMeleeWeave = 1
 #AiPlayerbot.RaidCoordinationFallback = 0
 #AiPlayerbot.BgObjectivePolicy = 0
 #AiPlayerbot.QuestSiteGoldReserve = 0
+
+# WindrunnerWoW complementary supporting guards (enabled by default, integrated with existing systems).
+AiPlayerbot.WastedAoeChannelCancel = 1
+AiPlayerbot.BuffFailureCooldown = 1
+AiPlayerbot.AutoReviveWithoutRezzer = 1
+AiPlayerbot.AutoReviveDelay = 30
+AiPlayerbot.ProtectTalentRolesFromDefaults = 1
+AiPlayerbot.SuppressStockPullUnderRunLeader = 1

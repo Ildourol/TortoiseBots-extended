@@ -83,6 +83,9 @@ void AvoidAoeStrategy::InitCombatTriggers(std::list<TriggerNode*>& triggers)
     triggers.push_back(new TriggerNode(
         "has area debuff",
         NextAction::array(0, new NextAction("flee from area", ACTION_EMERGENCY + 4), NULL)));
+    triggers.push_back(new TriggerNode(
+        "wasted aoe channel",
+        NextAction::array(0, new NextAction("cancel channel", 26.0f), NULL)));
 }
 
 void AvoidAoeStrategy::InitReactionTriggers(std::list<TriggerNode*>& triggers)

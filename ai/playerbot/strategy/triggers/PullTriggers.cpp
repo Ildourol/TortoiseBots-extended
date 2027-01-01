@@ -9,6 +9,7 @@
 #include "playerbot/strategy/values/TargetValue.h"
 #include "../../../../runtime/CommandedGroupQuery.h"
 #include "../../policy/class/ShamanTankPolicy.h"
+#include "Config/Config.h"
 
 using namespace ai;
 
@@ -29,6 +30,12 @@ bool ShouldPullTrigger::IsActive()
         return false;
 
     if (!PlayerbotAI::IsTank(bot))
+        return false;
+
+    // Optional complementary guard (windrunner-wow 222197e): suppress stock
+    // dungeon auto-pull while a dungeon run leader (.bot run) owns the tank.
+    if (sConfig.GetBoolDefault("AiPlayerbot.SuppressStockPullUnderRunLeader", true) &&
+        TortoiseBots::BotCommands::IsInRunningDungeonRun(bot))
         return false;
 
     Group* group = bot->GetGroup();

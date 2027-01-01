@@ -1322,6 +1322,13 @@ namespace ai
         virtual bool IsActive() override;
     };
 
+    class WastedAoeChannelTrigger : public Trigger
+    {
+    public:
+        WastedAoeChannelTrigger(PlayerbotAI* ai) : Trigger(ai, "wasted aoe channel", 1) {}
+        virtual bool IsActive() override;
+    };
+
     // racials
 
     class BerserkingTrigger : public BoostTrigger

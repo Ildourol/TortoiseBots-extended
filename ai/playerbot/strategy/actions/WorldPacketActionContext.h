@@ -9,6 +9,7 @@
 #include "LootRollAction.h"
 #include "ReviveFromCorpseAction.h"
 #include "AcceptResurrectAction.h"
+#include "AutoReviveFallbackAction.h"
 #include "UseMeetingStoneAction.h"
 #include "AreaTriggerAction.h"
 #include "CheckMountStateAction.h"
@@ -56,6 +57,7 @@ namespace ai
             creators["revive from corpse"] = [](PlayerbotAI* ai) { return new ReviveFromCorpseAction(ai); };
             creators["find corpse"] = [](PlayerbotAI* ai) { return new FindCorpseAction(ai); };
             creators["auto release"] = [](PlayerbotAI* ai) { return new AutoReleaseSpiritAction(ai); };
+            creators["auto revive fallback"] = [](PlayerbotAI* ai) { return new AutoReviveFallbackAction(ai); };
             creators["accept resurrect"] = [](PlayerbotAI* ai) { return new AcceptResurrectAction(ai); };
             creators["use meeting stone"] = [](PlayerbotAI* ai) { return new UseMeetingStoneAction(ai); };
             creators["accept summon"] = [](PlayerbotAI* ai) { return new AcceptSummonAction(ai); };
