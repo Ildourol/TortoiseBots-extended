@@ -7,7 +7,7 @@ using namespace ai;
 
 ReloadableTable<BossStandTable>& ai::BossStandHolder()
 {
-    static ReloadableTable<BossStandTable> holder(std::make_shared<BossStandTable>());
+    static ReloadableTable<BossStandTable> holder;
     return holder;
 }
 
