@@ -1,4 +1,5 @@
 #include "RandomBotService.h"
+#include "AreaCapPolicy.h"
 #include "BotActivityLease.h"
 #include "BotManager.h"
 #include "GuildOrderPoolPolicy.h"
@@ -38,6 +39,7 @@
 #include "Database/DBCStores.h"
 #include "Util.h"
 #include "Timer.h"
+#include "Config/Config.h"
 #include "../host/ModuleLog.h"
 
 #if __has_include("Handlers/CharacterCreation.h")
@@ -1551,7 +1553,23 @@ void RandomBotService::MaintainOnlinePool()
             ++online;
 
     // Issue #872: each active alt-bot holds one pool slot.
-    uint32 const target = PoolTargetWithAlts(m_targetCount, AltBotService::Instance().ActiveCount());
+    uint32 target = PoolTargetWithAlts(m_targetCount, AltBotService::Instance().ActiveCount());
+    bool const dayRhythmEnabled = sConfig.GetBoolDefault("AiPlayerbot.DayRhythmEnabled", false);
+    if (dayRhythmEnabled)
+    {
+        std::time_t const nowTime = std::time(nullptr);
+        std::tm utcTm{};
+#ifdef _WIN32
+        gmtime_s(&utcTm, &nowTime);
+#else
+        gmtime_r(&nowTime, &utcTm);
+#endif
+        target = DayRhythmTarget(target, static_cast<uint32_t>(utcTm.tm_hour),
+            sPlayerbotAIConfig.minRandomBots, sPlayerbotAIConfig.maxRandomBots);
+    }
+    uint64_t const rssBudgetMb = static_cast<uint64_t>(std::max(0, sConfig.GetIntDefault("AiPlayerbot.RssBudgetMb", 0)));
+    if (rssBudgetMb > 0 && !RssBudgetAllowsSpawn(0, rssBudgetMb, false))
+        return;
     if (online >= target || m_candidates.empty())
         return;
 
@@ -1702,12 +1720,36 @@ void RandomBotService::MaintainOnlinePool()
         return;
     }
 
+    FactionLoginShare factionBudget{perInterval, perInterval};
+    uint32 allianceAdded = 0;
+    uint32 hordeAdded = 0;
+    if (dayRhythmEnabled)
+    {
+        uint32 allianceOnline = 0;
+        uint32 hordeOnline = 0;
+        for (Candidate const& c : m_candidates)
+        {
+            if (!BotManager::Instance().IsRandomBot(c.characterGuid))
+                continue;
+            if (c.team == HORDE) ++hordeOnline; else ++allianceOnline;
+        }
+        factionBudget = SplitFactionLoginBudget(perInterval, allianceOnline, hordeOnline);
+    }
+
     size_t attempts = 0;
     while (online < target && added < perInterval && attempts < m_candidates.size())
     {
         size_t index = m_nextCandidate++ % m_candidates.size();
         ++attempts;
         Candidate const& candidate = m_candidates[index];
+
+        if (dayRhythmEnabled)
+        {
+            if (candidate.team == HORDE && hordeAdded >= factionBudget.horde)
+                continue;
+            if (candidate.team != HORDE && allianceAdded >= factionBudget.alliance)
+                continue;
+        }
 
         if (BotManager::Instance().IsBot(candidate.characterGuid))
             continue;
@@ -1731,6 +1773,7 @@ void RandomBotService::MaintainOnlinePool()
         {
             ++online;
             ++added;
+            if (candidate.team == HORDE) ++hordeAdded; else ++allianceAdded;
             TB_LOG_DETAIL("TortoiseBots: native random bot %s queued on account %u",
                 candidate.characterGuid.GetString().c_str(), candidate.accountId);
         }

@@ -84,3 +84,7 @@ AiPlayerbot.ObservabilityRealtime.IdleMs = 2000
 # when no heal more urgent than light-heal is needed, keeping Seal of Wisdom,
 # auto-attacking, and casting Holy Strike on cooldown.
 AiPlayerbot.HolyPaladinMeleeWeave = 1
+
+# Optional Forever Playerbots policy guards (all default off / disabled).
+#AiPlayerbot.DayRhythmEnabled = 0
+#AiPlayerbot.RssBudgetMb = 0

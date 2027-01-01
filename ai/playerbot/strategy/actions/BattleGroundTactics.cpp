@@ -1,6 +1,8 @@
 
 #include "playerbot/playerbot.h"
 #include "../../../../runtime/policy/pvp/BgForceResetPolicy.h"
+#include "runtime/BgObjectivePolicy.h"
+#include "Config/Config.h"
 #include "playerbot/strategy/values/PositionValue.h"
 #include "MovementActions.h"
 #include "Battlegrounds/BattleGround.h"
@@ -3388,6 +3390,16 @@ bool BGTactics::atFlag(std::vector<BattleBotPath*> const& vPaths, std::vector<ui
             //SetDuration(10000);
 
             // cast banner spell
+            if (sConfig.GetBoolDefault("AiPlayerbot.BgObjectivePolicy", false))
+            {
+                bool const lowHp = bot->GetHealthPercent() < 30.0f;
+                float const dist = bot->GetDistance(go);
+                float const speed = bot->GetSpeed(MOVE_RUN);
+                if (!TortoiseBots::CanArriveBeforeFlip(dist, speed, 8.0f) ||
+                    TortoiseBots::ShouldAbortCapture(0, 1, lowHp))
+                    continue;
+            }
+
             ai->StopMoving();
 
             SpellEntry const *spellInfo = sServerFacade.LookupSpellInfo(SPELL_CAPTURE_BANNER);

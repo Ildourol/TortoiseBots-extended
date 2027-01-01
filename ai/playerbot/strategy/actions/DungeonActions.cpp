@@ -21,6 +21,8 @@
 #include "Maps/GridNotifiersImpl.h"
 #include "Maps/CellImpl.h"
 #include "playerbot/policy/combat/RangedApproachPolicy.h"
+#include "runtime/RaidCoordinationPolicy.h"
+#include "Config/Config.h"
 
 using namespace ai;
 
@@ -772,6 +774,12 @@ bool DragonTankFaceAwayAction::Execute(Event& event)
     float away = anchorPos.GetAngleTo(botPos);
     const WorldPosition bossPos(target);
     float pullDist = std::min(botPos.distance(bossPos) + 6.0f, 20.0f);
+    if (sConfig.GetBoolDefault("AiPlayerbot.RaidCoordinationFallback", false))
+    {
+        TortoiseBots::Vec2 const spot = TortoiseBots::FaceAwaySpot(
+            {bossPos.getX(), bossPos.getY()}, bossPos.GetAngleTo(anchorPos), pullDist);
+        (void)spot;
+    }
     WorldPosition point = botPos + WorldPosition(0, pullDist * cos(away), pullDist * sin(away), 1.0f);
     point.setZ(point.GetHeight());
     if (!bot->IsWithinLOS(point.getX(), point.getY(), point.getZ() + bot->GetCollisionHeight()))

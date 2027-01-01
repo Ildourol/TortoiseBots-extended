@@ -30,6 +30,9 @@
 #include "playerbot/CastKeepsRunningPolicy.h"
 #include "playerbot/JumpPolicy.h"
 #include "../../../../runtime/policy/movement/WalkModePolicy.h"
+#include "runtime/PullReadinessPolicy.h"
+#include "runtime/RaidCoordinationPolicy.h"
+#include "Config/Config.h"
 #include "playerbot/SwimPathPolicy.h"
 #include "playerbot/MoveFailNotePolicy.h"
 #include "playerbot/PlaceUnstickPolicy.h"
@@ -5156,6 +5159,15 @@ bool MoveToLootAction::Execute(Event& event)
         ai->TellPlayerNoFacing(GetMaster(), out);
     }
 
+    if (sConfig.GetBoolDefault("AiPlayerbot.PullReadinessPolicy", false))
+    {
+        Player* leader = bot->GetGroup() ? sObjectAccessor.FindPlayer(bot->GetGroup()->GetLeaderGuid()) : nullptr;
+        float const distToLeader = leader ? sServerFacade.getDistance2d(bot, leader) : 0.0f;
+        bool const isHumanLeader = leader && (!leader->GetSession() || !leader->GetSession()->IsHeadless());
+        if (leader && leader != bot && !TortoiseBots::LootLeashAllows(distToLeader, 999.0f, isHumanLeader))
+            return false;
+    }
+
     bool los = sServerFacade.IsWithinLOSInMap(bot, wo);
     float dist = sServerFacade.getDistance2d(bot, wo);
     bool moved = los ? MoveNear(wo, sPlayerbotAIConfig.contactDistance) : MoveTo(WorldPosition(wo));
@@ -5422,6 +5434,13 @@ bool TankFaceAwayAction::Execute(Event& event)
     if (!count)
         return false;
     float averageAngle = atan2(sumY, sumX);
+    if (sConfig.GetBoolDefault("AiPlayerbot.RaidCoordinationFallback", false))
+    {
+        TortoiseBots::Vec2 const bossPos2d{target->GetPositionX(), target->GetPositionY()};
+        TortoiseBots::Vec2 const botPos2d{bot->GetPositionX(), bot->GetPositionY()};
+        if (TortoiseBots::IsInFrontSector(bossPos2d, target->GetOrientation(), botPos2d))
+            (void)TortoiseBots::FaceAwaySpot(bossPos2d, averageAngle, std::max(sServerFacade.getDistance2d(bot, target), 3.0f));
+    }
     // Donor TankFaceAction destinations: averageAngle +- 3*PI/5 puts the
     // ranged clump behind the tank, outside the frontal cone, while staying
     // in melee. Nearest of the two wins. The 90-degree trigger window is
