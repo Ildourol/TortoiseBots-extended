@@ -9,6 +9,7 @@
 #include "WorldSession.h"
 #include "WorldPacket.h"
 #include <ctime>
+#include <utility>
 
 namespace TortoiseBots {
 namespace {
@@ -113,6 +114,28 @@ void RaidBossDiagnostics::ObservePacket(WorldSession* session, WorldPacket const
         !RaidBossLog::VictimCopy(victim->GetObjectGuid().GetRawValue(), damage)) return;
     Creature* boss = victimMap->GetCreature(ObjectGuid(damage.caster));
     if (!EngagedBoss(boss)) return;
+
+    // Rate-limit BossSpellHit CSV writes per (boss, spell) so raid-wide AoEs hitting
+    // 40 players do not trigger 40 synchronous file writes on the map worker thread.
+    {
+        static std::mutex s_hitThrottleMutex;
+        static std::map<std::pair<uint64_t, uint32_t>, uint32_t> s_lastHitMs;
+        uint32_t const now = WorldTimer::getMSTime();
+        auto const key = std::make_pair(damage.caster, damage.spell);
+        std::lock_guard<std::mutex> guard(s_hitThrottleMutex);
+        auto it = s_lastHitMs.find(key);
+        if (it != s_lastHitMs.end() && static_cast<uint32_t>(now - it->second) < 250u)
+            return;
+        if (s_lastHitMs.size() >= 512)
+        {
+            for (auto p = s_lastHitMs.begin(); p != s_lastHitMs.end();)
+                p = static_cast<uint32_t>(now - p->second) > 30000u ? s_lastHitMs.erase(p) : ++p;
+            if (s_lastHitMs.size() >= 512)
+                s_lastHitMs.clear();
+        }
+        s_lastHitMs[key] = now;
+    }
+
     // Only the victim's session copy: broadcasts to other players/bots do not duplicate rows.
     // This packet is emitted before application on the normal direct-damage path.
     Write(victim, "BossSpellHit", boss->GetName(), RaidBossLog::Hit(boss->GetEntry(), boss->GetMapId(),
