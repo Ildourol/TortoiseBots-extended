@@ -1213,11 +1213,13 @@ bool PlayerbotAI::UpdateAIReaction(uint32 elapsed, bool minimal, bool isStunned)
             {
                 // The reaction engine's own cancel: the label splits it from the target picks and the walks.
                 InterruptSpell(true, "reaction_cast");
+                TortoiseBots::BotManager::Instance().ReactionLatency().RecordInterruptGap(elapsed);
             }
 
             if (reaction->ShouldInterruptMovement())
             {
                 StopMoving();
+                TortoiseBots::BotManager::Instance().ReactionLatency().RecordHazardMoveGap(elapsed);
             }
         }
     }

@@ -13,6 +13,7 @@
 // pi-lens-ignore: clang:pp_file_not_found
 #include "ObjectGuid.h"
 #include "BotTurnScheduler.h"
+#include "ReactionLatencyMetrics.h"
 #include "AdaptiveBudget.h"
 #include "WorldThreadQueue.h"
 #ifndef MANGOS_OBJECT_GUID_H
@@ -129,6 +130,8 @@ public:
     // the bot's AI turn and, for a clearly misplaced pet, from the map-thread
     // player update hook; the two never run at the same time.
     static void CheckNewPetSpawn(::Player* bot, ::PlayerbotAI* ai);
+    // World-thread only: lightweight reaction latency histogram flushed periodically.
+    ReactionLatencyMetrics& ReactionLatency() { return m_reactionLatency; }
     // Any thread: queue wanted guild public-note text for a bot (key = bot
     // guid raw). Map threads call this after computing the text; the world
     // thread applies it in DrainPublicNoteQueue. Newest text wins per bot.
@@ -362,5 +365,6 @@ private:
     uint32_t m_orphanedGroupSweepElapsedMs = 0;
     std::unordered_map<uint32_t, time_t> m_orphanedGroupSince; // key = guid counter
     uint8_t m_packetTestStage = 0;
+    ReactionLatencyMetrics m_reactionLatency{};
 };
 } // namespace TortoiseBots

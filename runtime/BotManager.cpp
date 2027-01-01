@@ -2794,7 +2794,13 @@ void BotManager::UpdateBots(uint32_t diff)
         ::Player* poolBot = sObjectAccessor.FindPlayerNotInWorld(entry.record.characterGuid);
         TurnSituation const situation = TurnSituationOf(poolBot,
             entry.aiAdapter ? entry.aiAdapter->GetAI() : nullptr);
-        if (situation != entry.turnSituation || entry.turnDueMs == 0)
+        if (entry.turnDueMs == 0)
+        {
+            entry.turnSituation = situation;
+            entry.turnDueMs = NextPhaseDeadlineMs(
+                entry.record.characterGuid.GetRawValue(), turnNowMs, TurnMaxWaitMs(situation));
+        }
+        else if (situation != entry.turnSituation)
         {
             entry.turnSituation = situation;
             entry.turnDueMs = turnNowMs;
@@ -2925,6 +2931,12 @@ void BotManager::UpdateBots(uint32_t diff)
     {
         m_actionCountsElapsedMs = 0;
         ai::botdiag::DumpActionCounts();
+    }
+
+    uint64_t const reactionNowMs = static_cast<uint64_t>(turnNowMs);
+    if (m_reactionLatency.ShouldFlush(reactionNowMs))
+    {
+        TB_LOG_BASIC("TortoiseBots: %s", m_reactionLatency.FormatSummaryAndReset(reactionNowMs).c_str());
     }
 }
 
