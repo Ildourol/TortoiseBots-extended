@@ -3406,7 +3406,12 @@ bool BGTactics::atFlag(std::vector<BattleBotPath*> const& vPaths, std::vector<ui
                         continue;
                     if (u->IsHostileTo(bot))
                         ++nearbyEnemies;
-                    else if (u != bot)
+                }
+                std::list<ObjectGuid> const allies = AI_VALUE(std::list<ObjectGuid>, "nearest friendly players");
+                for (ObjectGuid const& fguid : allies)
+                {
+                    Unit* u = ai->GetUnit(fguid);
+                    if (u && sServerFacade.IsAlive(u) && u->GetDistance(go) <= 25.0f)
                         ++nearbyAllies;
                 }
                 if (!TortoiseBots::CanArriveBeforeFlip(dist, speed, kConservativeFlipFallbackSec) ||

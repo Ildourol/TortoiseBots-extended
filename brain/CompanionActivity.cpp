@@ -235,7 +235,11 @@ void CancelCompanionTravel(Player& bot)
     {
         auto* source = context->GetValue<std::string>("manual string", "future travel condition");
         if (source && source->Get() == "companion")
+        {
             source->Set("companion cancelled");
+            target->SetCompanionJourney(false);
+            target->SetStatus(ai::TravelStatus::TRAVEL_STATUS_EXPIRED);
+        }
     }
     else if (target->IsCompanionJourney())
     {

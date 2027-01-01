@@ -5162,21 +5162,24 @@ bool MoveToLootAction::Execute(Event& event)
     if (sConfig.GetBoolDefault("AiPlayerbot.PullReadinessPolicy", false))
     {
         Player* leader = bot->GetGroup() ? sObjectAccessor.FindPlayer(bot->GetGroup()->GetLeaderGuid()) : nullptr;
-        float const distToLeader = leader ? sServerFacade.getDistance2d(bot, leader) : 0.0f;
-        bool const isHumanLeader = leader && (!leader->GetSession() || !leader->GetSession()->IsHeadless());
-        float nearestIdleMobYd = 999.0f;
-        std::list<ObjectGuid> const targets = AI_VALUE(std::list<ObjectGuid>, "possible targets");
-        for (ObjectGuid const& tguid : targets)
+        if (leader && leader != bot)
         {
-            Unit* u = ai->GetUnit(tguid);
-            if (!u || u->IsPlayer() || !sServerFacade.IsAlive(u) || u->IsInCombat())
-                continue;
-            float const d = sServerFacade.getDistance2d(u, wo);
-            if (d < nearestIdleMobYd)
-                nearestIdleMobYd = d;
+            float const distToLeader = sServerFacade.getDistance2d(bot, leader);
+            bool const isHumanLeader = (!leader->GetSession() || !leader->GetSession()->IsHeadless());
+            float nearestIdleMobYd = 999.0f;
+            std::list<ObjectGuid> const targets = AI_VALUE(std::list<ObjectGuid>, "possible targets");
+            for (ObjectGuid const& tguid : targets)
+            {
+                Unit* u = ai->GetUnit(tguid);
+                if (!u || u->IsPlayer() || !sServerFacade.IsAlive(u) || u->IsInCombat())
+                    continue;
+                float const d = sServerFacade.getDistance2d(u, wo);
+                if (d < nearestIdleMobYd)
+                    nearestIdleMobYd = d;
+            }
+            if (!TortoiseBots::LootLeashAllows(distToLeader, nearestIdleMobYd, isHumanLeader))
+                return false;
         }
-        if (leader && leader != bot && !TortoiseBots::LootLeashAllows(distToLeader, nearestIdleMobYd, isHumanLeader))
-            return false;
     }
 
     bool los = sServerFacade.IsWithinLOSInMap(bot, wo);
@@ -5453,9 +5456,16 @@ bool TankFaceAwayAction::Execute(Event& event)
         {
             float const moveDist = std::max(sServerFacade.getDistance2d(bot, target), 3.0f);
             TortoiseBots::Vec2 const spot = TortoiseBots::FaceAwaySpot(bossPos2d, averageAngle, moveDist);
-            float const z = bot->GetMap()->GetHeight(spot.x, spot.y, bot->GetPositionZ());
-            if (std::isfinite(z) && std::fabs(z - bot->GetPositionZ()) < 8.0f)
-                return MoveTo(bot->GetMapId(), spot.x, spot.y, z, false, false, false, false, "raid_faceaway");
+            if (Map* map = bot->GetMap())
+            {
+                float const z = map->GetHeight(spot.x, spot.y, bot->GetPositionZ());
+                if (std::isfinite(z) && z > INVALID_HEIGHT + 1.0f && std::fabs(z - bot->GetPositionZ()) < 8.0f)
+                {
+                    float cx = spot.x, cy = spot.y, cz = z;
+                    if (ClampMoveToBossAnchor(ai, bot, cx, cy, cz))
+                        return MoveTo(bot->GetMapId(), cx, cy, cz, false, false, false, false, "raid_faceaway");
+                }
+            }
         }
     }
     // Donor TankFaceAction destinations: averageAngle +- 3*PI/5 puts the
