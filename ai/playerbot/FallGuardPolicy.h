@@ -57,7 +57,7 @@ public:
         Decision out;
         if (s.exempt)
         {
-            m_sunkSinceMs = 0;
+            m_hasSunkSince = false;
             return out;
         }
 
@@ -68,7 +68,7 @@ public:
             m_safeX = s.x;
             m_safeY = s.y;
             m_safeZ = s.z;
-            m_sunkSinceMs = 0;
+            m_hasSunkSince = false;
             return out;
         }
 
@@ -83,8 +83,11 @@ public:
             triggered = Action::RecoverVoid;
         else if (s.overheadFloor && s.hasGround && (s.groundZ - s.z) > kOverheadFloorSunkYd)
         {
-            if (m_sunkSinceMs == 0)
+            if (!m_hasSunkSince)
+            {
+                m_hasSunkSince = true;
                 m_sunkSinceMs = s.nowMs;
+            }
             else if (static_cast<uint32_t>(s.nowMs - m_sunkSinceMs) >= kSunkDebounceMs)
                 triggered = Action::RecoverSunk;
         }
@@ -94,15 +97,17 @@ public:
         }
         else
         {
-            m_sunkSinceMs = 0;
+            m_hasSunkSince = false;
         }
 
         if (triggered != Action::None)
         {
-            m_sunkSinceMs = 0;
+            m_hasSunkSince = false;
+            m_hasLastRecover = true;
             m_lastRecoverMs = s.nowMs;
-            if (m_windowStartMs == 0 || static_cast<uint32_t>(s.nowMs - m_windowStartMs) > kBurstWindowMs)
+            if (!m_hasWindowStart || static_cast<uint32_t>(s.nowMs - m_windowStartMs) > kBurstWindowMs)
             {
+                m_hasWindowStart = true;
                 m_windowStartMs = s.nowMs;
                 m_recoveriesInWindow = 0;
             }
@@ -121,15 +126,18 @@ public:
 private:
     bool CanRecover(uint32_t nowMs) const noexcept
     {
-        if (m_lastRecoverMs != 0 && static_cast<uint32_t>(nowMs - m_lastRecoverMs) < kCooldownMs)
+        if (m_hasLastRecover && static_cast<uint32_t>(nowMs - m_lastRecoverMs) < kCooldownMs)
             return false;
-        if (m_windowStartMs != 0 && static_cast<uint32_t>(nowMs - m_windowStartMs) <= kBurstWindowMs &&
+        if (m_hasWindowStart && static_cast<uint32_t>(nowMs - m_windowStartMs) <= kBurstWindowMs &&
             m_recoveriesInWindow >= kMaxRecoveriesPerWindow)
             return false;
         return true;
     }
 
     bool m_hasSafe = false;
+    bool m_hasSunkSince = false;
+    bool m_hasLastRecover = false;
+    bool m_hasWindowStart = false;
     float m_safeX = 0.0f;
     float m_safeY = 0.0f;
     float m_safeZ = 0.0f;
