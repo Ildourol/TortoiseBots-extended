@@ -16,6 +16,12 @@ using namespace ai;
 
 namespace
 {
+    std::mutex g_packGateMutex;
+    TortoiseBots::PackPullGate g_packGate;
+}
+
+namespace
+{
 // The core fires the first ranged auto-shot up to 500 ms after the cast
 // (Unit::_UpdateAutoRepeatSpell's first-cast grace) plus the bow's swing.
 // Past this the pull goes on regardless: a pull that cannot land must not hold
@@ -460,14 +466,12 @@ bool PullAction::Execute(Event& event)
 
             if (sConfig.GetBoolDefault("AiPlayerbot.PullReadinessPolicy", false))
             {
-                static std::mutex s_packGateMutex;
-                static TortoiseBots::PackPullGate s_packGate;
                 uint64 const packKey = target ? target->GetObjectGuid().GetRawValue() : 0;
                 uint64 const nowMs = WorldTimer::getMSTime();
                 if (packKey)
                 {
-                    std::lock_guard<std::mutex> lock(s_packGateMutex);
-                    if (s_packGate.IsBlocked(packKey, nowMs))
+                    std::lock_guard<std::mutex> lock(g_packGateMutex);
+                    if (g_packGate.IsBlocked(packKey, nowMs))
                     {
                         sLog.outDebug("%s: pull rejected (%s) for target %s",
                             bot->GetName(),
@@ -711,6 +715,11 @@ bool PullEndAction::Execute(Event& event)
 
         if (landed)
         {
+            if (sConfig.GetBoolDefault("AiPlayerbot.PullReadinessPolicy", false) && pullTarget)
+            {
+                std::lock_guard<std::mutex> lock(g_packGateMutex);
+                g_packGate.ClearOnSuccess(pullTarget->GetObjectGuid().GetRawValue());
+            }
             // Hand the pulled mob over to the tank's own rotation. OnPullEnded
             // below drops the pull target, and a target that only lived there
             // left the tank idle: InvalidTargetValue reads an AI "current
@@ -743,6 +752,11 @@ bool PullEndAction::Execute(Event& event)
             // The held party releases either way: the fight is now, not after
             // a join window.
             const bool fighting = !bot->GetAttackers().empty();
+            if (!fighting && alive && pullTarget && sConfig.GetBoolDefault("AiPlayerbot.PullReadinessPolicy", false))
+            {
+                std::lock_guard<std::mutex> lock(g_packGateMutex);
+                g_packGate.RecordFailure(pullTarget->GetObjectGuid().GetRawValue(), WorldTimer::getMSTime());
+            }
             if (fighting)
             {
                 if (pullTarget)
