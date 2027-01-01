@@ -59,5 +59,49 @@ inline bool OpensOnPlainUse(const std::uint32_t (&types)[kLockSlots], const std:
     return true;
 }
 
+// --- Clean-room extensions: script-only doors, nav-ignored panels, GO_FLAG_LOCKED ---
+
+constexpr std::uint32_t kGoFlagLocked = 0x00000002u;
+
+inline bool IsScriptOnlyDoor(std::uint32_t goEntry) noexcept
+{
+    switch (goEntry)
+    {
+        // Shadowfang Keep script-driven gates (freed by prisoner/boss events).
+        case 18895: // Courtyard Door
+        case 18971: // Arugal's Lair Door
+        case 18972: // Sorcerer's Gate
+            return true;
+        default:
+            return false;
+    }
+}
+
+inline bool IsNavigationIgnoredDoor(std::uint32_t goEntry) noexcept
+{
+    switch (goEntry)
+    {
+        // Blackrock Depths interact-through access panels / gates.
+        case 157923:
+        case 161461:
+        case 161462:
+        case 161516:
+            return true;
+        default:
+            return false;
+    }
+}
+
+// Returns false when a door is script-only or has GO_FLAG_LOCKED set with only
+// a bare-hands lock type and no key/skill unlock available.
+inline bool CanAttemptOpen(std::uint32_t goEntry, std::uint32_t goFlags, bool hasKeyOrSkill, bool isBareHandsLock) noexcept
+{
+    if (IsScriptOnlyDoor(goEntry))
+        return false;
+    if ((goFlags & kGoFlagLocked) != 0 && isBareHandsLock && !hasKeyOrSkill)
+        return false;
+    return true;
+}
+
 } // namespace DoorLock
 } // namespace TortoiseBots
