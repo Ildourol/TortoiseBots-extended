@@ -92,6 +92,17 @@ inline uint32_t TurnNextDueMs(uint32_t nowMs, uint32_t aiDelayMs, TurnSituation 
     return nowMs + std::min(aiDelayMs, TurnMaxWaitMs(situation));
 }
 
+// Fibonacci-hash phase staggering so bots initialized or reset together spread
+// evenly across `periodMs` instead of waking in lock-step bursts.
+inline uint32_t NextPhaseDeadlineMs(uint64_t botGuid, uint32_t nowMs, uint32_t periodMs) noexcept
+{
+    if (periodMs == 0)
+        return nowMs;
+    uint64_t const hashed = botGuid * 11400714819323198485ULL;
+    uint32_t const offset = static_cast<uint32_t>((hashed >> 32) % periodMs);
+    return nowMs + offset;
+}
+
 // A bot that just finished its walk is due at once, like a situation change,
 // so a bot next to a player acts on arrival instead of waiting out its
 // normal cap. wasEnRoute is whether the travel target was still on the way
