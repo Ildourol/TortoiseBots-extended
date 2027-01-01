@@ -1,6 +1,7 @@
 #include "playerbot/playerbot.h"
 #include "DungeonPlanMgr.h"
 #include "BossTacticsMgr.h"
+#include "BossStandMgr.h"
 #include "playerbot/strategy/actions/BossTacticsActions.h"
 
 #include <memory>
@@ -263,7 +264,22 @@ PlanReloadReport ai::ReloadDungeonPlans(std::vector<DungeonPlan const*> const& i
     report.outcome = CommitPlanReload(DungeonPlanHolder(), std::move(next), counts, BossTacticsHolder(), std::move(nextTactics),
         skippedTactics, reads, inUse, &ai::ReconcileSeekFightState);
     if (report.outcome.swapped)
-        sLog.outString(">> %s, %u boss tactic rows (reloaded by .bot run reloadplans)", report.summary.c_str(), report.tacticRows);
+    {
+        auto nextStands = std::make_shared<BossStandTable>();
+        std::uint64_t standRowsRead = 0;
+        uint32 const skippedStands = ReadBossStandRows(*nextStands, &standRowsRead);
+        if (skippedStands == 0 && nextStands->Sealed())
+        {
+            BossStandHolder().Install(std::move(nextStands));
+            BossStandHolder().Prune([](const BossStandTable&) { return false; });
+        }
+        else
+        {
+            sLog.outError(".bot run reloadplans: ai_boss_stand kept old table (%u skipped rows)", skippedStands);
+        }
+        sLog.outString(">> %s, %u boss tactic rows, %u boss stand rows (reloaded by .bot run reloadplans)",
+            report.summary.c_str(), report.tacticRows, uint32(GetBossStands().Size()));
+    }
     else
         sLog.outError(".bot run reloadplans refused, the old dungeon plans stay: %s", report.outcome.reason.c_str());
     return report;

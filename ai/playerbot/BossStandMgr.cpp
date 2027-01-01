@@ -5,16 +5,23 @@
 
 using namespace ai;
 
+ReloadableTable<BossStandTable>& ai::BossStandHolder()
+{
+    static ReloadableTable<BossStandTable> holder(std::make_shared<BossStandTable>());
+    return holder;
+}
+
 BossStandTable& ai::GetBossStands()
 {
-    static BossStandTable table;
-    return table;
+    return BossStandHolder().Current();
 }
 
 // One pass over `ai_boss_stand` into `table` (empty, not sealed), then the seal; returns the rows skipped.
-std::uint32_t ai::ReadBossStandRows(BossStandTable& table)
+std::uint32_t ai::ReadBossStandRows(BossStandTable& table, std::uint64_t* rowsRead)
 {
     uint32 skipped = 0;
+    if (rowsRead)
+        *rowsRead = 0;
     // The core's Query hands over a raw QueryResult* the caller frees (src/shared/Database/Database.h).
     std::unique_ptr<QueryResult> result(WorldDatabase.Query(
         "SELECT `map`, `boss_entry`, `anchor`, `anchor_x`, `anchor_y`, `anchor_r`, `role`, `window_spell`, `aura`, `side`, "
@@ -23,6 +30,8 @@ std::uint32_t ai::ReadBossStandRows(BossStandTable& table)
     {
         do
         {
+            if (rowsRead)
+                ++(*rowsRead);
             Field* fields = result->Fetch();
             BossStandRow row;
             row.map = fields[0].GetUInt32();
