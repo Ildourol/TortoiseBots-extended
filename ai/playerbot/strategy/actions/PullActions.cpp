@@ -10,6 +10,7 @@
 #include "../../runtime/PlayerbotAIStorage.h"
 #include "runtime/PullReadinessPolicy.h"
 #include "Config/Config.h"
+#include <mutex>
 
 using namespace ai;
 
@@ -459,6 +460,23 @@ bool PullAction::Execute(Event& event)
 
             if (sConfig.GetBoolDefault("AiPlayerbot.PullReadinessPolicy", false))
             {
+                static std::mutex s_packGateMutex;
+                static TortoiseBots::PackPullGate s_packGate;
+                uint64 const packKey = target ? target->GetObjectGuid().GetRawValue() : 0;
+                uint64 const nowMs = WorldTimer::getMSTime();
+                if (packKey)
+                {
+                    std::lock_guard<std::mutex> lock(s_packGateMutex);
+                    if (s_packGate.IsBlocked(packKey, nowMs))
+                    {
+                        sLog.outDebug("%s: pull rejected (%s) for target %s",
+                            bot->GetName(),
+                            TortoiseBots::PullRejectReasonName(TortoiseBots::PullRejectReason::PackBlocked),
+                            target->GetName());
+                        return false;
+                    }
+                }
+
                 float minHealerManaPct = 100.0f;
                 bool checkedHealer = false;
                 if (Group* group = bot->GetGroup())
@@ -481,8 +499,15 @@ bool PullAction::Execute(Event& event)
                             minHealerManaPct = pct;
                     }
                 }
-                if (checkedHealer && TortoiseBots::LeadManaWaitHolding(minHealerManaPct, 35.0f, false))
+                float const manaFloor = sConfig.GetFloatDefault("AiPlayerbot.PullMinHealerManaPct", 35.0f);
+                if (checkedHealer && TortoiseBots::LeadManaWaitHolding(minHealerManaPct, manaFloor, false))
+                {
+                    sLog.outDebug("%s: pull held (%s: %.1f%% < %.1f%%)",
+                        bot->GetName(),
+                        TortoiseBots::PullRejectReasonName(TortoiseBots::PullRejectReason::HealerManaLow),
+                        minHealerManaPct, manaFloor);
                     return true;
+                }
             }
 
             std::string actionName = strategy->GetPullActionName();

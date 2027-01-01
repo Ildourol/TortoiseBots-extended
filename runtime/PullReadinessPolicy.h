@@ -1,8 +1,8 @@
 #pragma once
 
-// Pure pre-pull mana hold, unreachable-pack TTL cache, and leader-relative
-// loot leash guards for autonomous party/dungeon play.
-// Independent clean-room implementation (zero donor code copied, zero core deps).
+// Pure pre-pull mana hold, structured pull rejection reasons, unreachable-pack
+// TTL cache, and leader-relative loot leash guards for autonomous party/dungeon
+// play. Independent clean-room implementation (zero donor code copied, zero core deps).
 //
 // License: AGPL-3.0-or-later OR GPL-2.0-or-later (see NOTICE.md).
 
@@ -12,6 +12,34 @@
 
 namespace TortoiseBots
 {
+
+enum class PullRejectReason : uint8_t
+{
+    None = 0,
+    TargetInvalid,
+    OutOfRange,
+    Moving,
+    WaitingForSoakers,
+    HealerManaLow,
+    TankHolding,
+    PackBlocked
+};
+
+inline char const* PullRejectReasonName(PullRejectReason reason) noexcept
+{
+    switch (reason)
+    {
+        case PullRejectReason::None:              return "none";
+        case PullRejectReason::TargetInvalid:     return "target_invalid";
+        case PullRejectReason::OutOfRange:        return "out_of_range";
+        case PullRejectReason::Moving:            return "moving";
+        case PullRejectReason::WaitingForSoakers: return "waiting_for_soakers";
+        case PullRejectReason::HealerManaLow:     return "healer_mana_low";
+        case PullRejectReason::TankHolding:       return "tank_holding";
+        case PullRejectReason::PackBlocked:       return "pack_blocked";
+    }
+    return "unknown";
+}
 
 // Returns true when casters should hold pre-pull CC/openers because the tank
 // is waiting or healer mana is below the configured readiness floor.
