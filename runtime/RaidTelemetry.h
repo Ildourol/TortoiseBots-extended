@@ -310,6 +310,8 @@ inline std::vector<std::string> BuildRaidsParts(int protocolVersion, uint64_t se
         refs.reserve(slice.size());
         for (size_t const index : slice)
             refs.push_back(&groups[index]);
+        if (trim == 0 && memberLimit == kMaxMembersPerGroup)
+            return BuildRaidsPayload(protocolVersion, session, seq, ts, tsMs, refs, part, parts, nullptr, nullptr);
         std::vector<uint8_t> trims(refs.size(), trim);
         std::vector<size_t> limits(refs.size(), memberLimit);
         return BuildRaidsPayload(protocolVersion, session, seq, ts, tsMs, refs, part, parts,
