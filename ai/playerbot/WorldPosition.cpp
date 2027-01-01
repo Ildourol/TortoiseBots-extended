@@ -6,6 +6,7 @@
 #include "playerbot/MagmaHazardPolicy.h"
 #include "playerbot/SwimPathPolicy.h"
 #include "playerbot/PartialRoutePolicy.h"
+#include <mutex>
 #include "playerbot/policy/travel/TravelGraphGenPolicy.h"
 
 #include "Maps/Map.h"
@@ -1508,10 +1509,22 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(const WorldPosition& s
 
         if (!forceNormalPath)
         {
+            static std::mutex s_partialStallMutex;
+            static TortoiseBots::PartialRouteStallTracker s_partialStallTracker;
+
             float const startDist = start.distance(end);
             float const partialLen = start.distance(lastPoint);
             bool const truncated = TortoiseBots::PartialIsTruncatedRoute(startDist, dist, partialLen);
-            if (!TortoiseBots::AllowPartialRoute(truncated, 0))
+            bool const madeProgress = dist + 2.0f < startDist;
+            uint32 consecutiveNoProgress = 0;
+            if (bot)
+            {
+                uint64 const key = TortoiseBots::PartialRouteStallTracker::MakeKey(
+                    bot->GetObjectGuid().GetRawValue(), end.getX(), end.getY(), end.getZ());
+                std::lock_guard<std::mutex> lock(s_partialStallMutex);
+                consecutiveNoProgress = s_partialStallTracker.RecordPartial(key, madeProgress, WorldTimer::getMSTime());
+            }
+            if (!TortoiseBots::AllowPartialRoute(truncated, consecutiveNoProgress))
                 return {};
         }
     }
