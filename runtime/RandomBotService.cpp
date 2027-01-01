@@ -1,5 +1,14 @@
 #include "RandomBotService.h"
 #include "AreaCapPolicy.h"
+#if PLATFORM == PLATFORM_WINDOWS
+#include <windows.h>
+#include <psapi.h>
+#if defined(_MSC_VER)
+#pragma comment(lib, "psapi.lib")
+#endif
+#elif defined(__linux__)
+#include <cstdio>
+#endif
 #include "BotActivityLease.h"
 #include "BotManager.h"
 #include "GuildOrderPoolPolicy.h"
@@ -1568,8 +1577,37 @@ void RandomBotService::MaintainOnlinePool()
             sPlayerbotAIConfig.minRandomBots, sPlayerbotAIConfig.maxRandomBots);
     }
     uint64_t const rssBudgetMb = static_cast<uint64_t>(std::max(0, sConfig.GetIntDefault("AiPlayerbot.RssBudgetMb", 0)));
-    if (rssBudgetMb > 0 && !RssBudgetAllowsSpawn(0, rssBudgetMb, false))
-        return;
+    if (rssBudgetMb > 0)
+    {
+        uint64_t currentRssMb = 0;
+        bool rssAvailable = false;
+#if PLATFORM == PLATFORM_WINDOWS
+        PROCESS_MEMORY_COUNTERS pmc{};
+        if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
+        {
+            currentRssMb = static_cast<uint64_t>(pmc.WorkingSetSize / (1024ULL * 1024ULL));
+            rssAvailable = true;
+        }
+#elif defined(__linux__)
+        if (FILE* f = std::fopen("/proc/self/status", "r"))
+        {
+            char line[256];
+            while (std::fgets(line, sizeof(line), f))
+            {
+                unsigned long long kb = 0;
+                if (std::sscanf(line, "VmRSS: %llu kB", &kb) == 1)
+                {
+                    currentRssMb = static_cast<uint64_t>(kb / 1024ULL);
+                    rssAvailable = true;
+                    break;
+                }
+            }
+            std::fclose(f);
+        }
+#endif
+        if (rssAvailable && !RssBudgetAllowsSpawn(currentRssMb, rssBudgetMb, false))
+            return;
+    }
     if (online >= target || m_candidates.empty())
         return;
 

@@ -150,7 +150,7 @@ bool BuyAction::Execute(Event& event)
                         RESET_AI_VALUE2(uint32, "total money needed for", (uint32)NeedMoneyFor::spells);
                         uint32 spellReserve = AI_VALUE2(uint32, "total money needed for", (uint32)NeedMoneyFor::spells);
                         if (sConfig.GetBoolDefault("AiPlayerbot.QuestSiteGoldReserve", false))
-                            spellReserve += TortoiseBots::GoldReserveCopperForLevel(bot->GetLevel());
+                            spellReserve = TortoiseBots::AddReserveSaturated(spellReserve, TortoiseBots::GoldReserveCopperForLevel(bot->GetLevel()));
                         if (VendorWeaponUpgradeAffordable(price, bot->GetMoney(), spellReserve))
                         {
                             if (BuyItem(requester, tItems, vendorguid, proto, bought, ItemUsage::ITEM_USAGE_EQUIP))

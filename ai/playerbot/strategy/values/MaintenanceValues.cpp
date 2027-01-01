@@ -19,6 +19,7 @@
 #include "runtime/HireLifecycle.h"
 #include "runtime/AltBotService.h"
 #include "playerbot/policy/gear/VendorWeaponUpgradePolicy.h"
+#include "runtime/QuestSiteSharePolicy.h"
 #include "playerbot/playerbot.h"
 #include "playerbot/TravelMgr.h"
 #include "SharedValueContext.h"
@@ -210,6 +211,8 @@ bool CanBuyValue::CanAffordVendorWeaponUpgrade(PlayerbotAI* ai)
         return false;
     RESET_AI_VALUE2(uint32, "total money needed for", (uint32)NeedMoneyFor::spells);
     uint32 spellReserve = AI_VALUE2(uint32, "total money needed for", (uint32)NeedMoneyFor::spells);
+    if (sConfig.GetBoolDefault("AiPlayerbot.QuestSiteGoldReserve", false))
+        spellReserve = TortoiseBots::AddReserveSaturated(spellReserve, TortoiseBots::GoldReserveCopperForLevel(bot->GetLevel()));
     // Nearest-vendor stock scan is done by "vendor has useful item" (the rpg
     // buy trigger checks it right after "can buy"); here only the purse side
     // is answered: any weapon at all affordable above the reserve suffices.

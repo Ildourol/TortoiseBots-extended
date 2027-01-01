@@ -37,4 +37,11 @@ inline uint32_t GoldReserveCopperForLevel(uint32_t level) noexcept
     return 1000000U;      // 100g
 }
 
+// Overflow-safe reserve addition clamped to UINT32_MAX.
+inline uint32_t AddReserveSaturated(uint32_t baseCopper, uint32_t extraCopper) noexcept
+{
+    constexpr uint32_t kMax = 0xFFFFFFFFU;
+    return (baseCopper > kMax - extraCopper) ? kMax : (baseCopper + extraCopper);
+}
+
 } // namespace TortoiseBots

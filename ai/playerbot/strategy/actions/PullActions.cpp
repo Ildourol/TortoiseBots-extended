@@ -460,24 +460,28 @@ bool PullAction::Execute(Event& event)
             if (sConfig.GetBoolDefault("AiPlayerbot.PullReadinessPolicy", false))
             {
                 float minHealerManaPct = 100.0f;
+                bool checkedHealer = false;
                 if (Group* group = bot->GetGroup())
                 {
                     for (Player* member : LiveGroupMembers(group))
                     {
                         if (!member || !sServerFacade.IsAlive(member) || member->GetMapId() != bot->GetMapId())
                             continue;
-                        if (member->GetPowerType() == POWER_MANA && member->GetMaxPower(POWER_MANA) > 0 &&
-                            (member->GetClass() == CLASS_PRIEST || member->GetClass() == CLASS_PALADIN ||
-                             member->GetClass() == CLASS_SHAMAN || member->GetClass() == CLASS_DRUID))
-                        {
-                            float const pct = (static_cast<float>(member->GetPower(POWER_MANA)) * 100.0f) /
-                                static_cast<float>(member->GetMaxPower(POWER_MANA));
-                            if (pct < minHealerManaPct)
-                                minHealerManaPct = pct;
-                        }
+                        if (sServerFacade.getDistance2d(bot, member) > 80.0f)
+                            continue;
+                        if (!PlayerbotAI::IsHeal(member, true))
+                            continue;
+                        uint32 const maxMana = member->GetMaxPower(POWER_MANA);
+                        if (maxMana == 0)
+                            continue;
+                        checkedHealer = true;
+                        float const pct = (static_cast<float>(member->GetPower(POWER_MANA)) * 100.0f) /
+                            static_cast<float>(maxMana);
+                        if (pct < minHealerManaPct)
+                            minHealerManaPct = pct;
                     }
                 }
-                if (TortoiseBots::LeadManaWaitHolding(minHealerManaPct, 35.0f, false))
+                if (checkedHealer && TortoiseBots::LeadManaWaitHolding(minHealerManaPct, 35.0f, false))
                     return true;
             }
 

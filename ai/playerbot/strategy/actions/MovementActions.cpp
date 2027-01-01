@@ -5164,7 +5164,18 @@ bool MoveToLootAction::Execute(Event& event)
         Player* leader = bot->GetGroup() ? sObjectAccessor.FindPlayer(bot->GetGroup()->GetLeaderGuid()) : nullptr;
         float const distToLeader = leader ? sServerFacade.getDistance2d(bot, leader) : 0.0f;
         bool const isHumanLeader = leader && (!leader->GetSession() || !leader->GetSession()->IsHeadless());
-        if (leader && leader != bot && !TortoiseBots::LootLeashAllows(distToLeader, 999.0f, isHumanLeader))
+        float nearestIdleMobYd = 999.0f;
+        std::list<ObjectGuid> const targets = AI_VALUE(std::list<ObjectGuid>, "possible targets");
+        for (ObjectGuid const& tguid : targets)
+        {
+            Unit* u = ai->GetUnit(tguid);
+            if (!u || u->IsPlayer() || !sServerFacade.IsAlive(u) || u->IsInCombat())
+                continue;
+            float const d = sServerFacade.getDistance2d(u, wo);
+            if (d < nearestIdleMobYd)
+                nearestIdleMobYd = d;
+        }
+        if (leader && leader != bot && !TortoiseBots::LootLeashAllows(distToLeader, nearestIdleMobYd, isHumanLeader))
             return false;
     }
 
@@ -5439,7 +5450,13 @@ bool TankFaceAwayAction::Execute(Event& event)
         TortoiseBots::Vec2 const bossPos2d{target->GetPositionX(), target->GetPositionY()};
         TortoiseBots::Vec2 const botPos2d{bot->GetPositionX(), bot->GetPositionY()};
         if (TortoiseBots::IsInFrontSector(bossPos2d, target->GetOrientation(), botPos2d))
-            (void)TortoiseBots::FaceAwaySpot(bossPos2d, averageAngle, std::max(sServerFacade.getDistance2d(bot, target), 3.0f));
+        {
+            float const moveDist = std::max(sServerFacade.getDistance2d(bot, target), 3.0f);
+            TortoiseBots::Vec2 const spot = TortoiseBots::FaceAwaySpot(bossPos2d, averageAngle, moveDist);
+            float const z = bot->GetMap()->GetHeight(spot.x, spot.y, bot->GetPositionZ());
+            if (std::isfinite(z) && std::fabs(z - bot->GetPositionZ()) < 8.0f)
+                return MoveTo(bot->GetMapId(), spot.x, spot.y, z, false, false, false, false, "raid_faceaway");
+        }
     }
     // Donor TankFaceAction destinations: averageAngle +- 3*PI/5 puts the
     // ranged clump behind the tank, outside the frontal cone, while staying

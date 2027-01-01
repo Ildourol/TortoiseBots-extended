@@ -3,6 +3,7 @@
 #include "ItemUsageValue.h"
 #include "BudgetValues.h"
 #include "playerbot/policy/gear/VendorWeaponUpgradePolicy.h"
+#include "runtime/QuestSiteSharePolicy.h"
 #include "playerbot/policy/gear/SpecWeaponPolicy.h"
 #include "runtime/HireLifecycle.h"
 #include "playerbot/RandomItemMgr.h"
@@ -147,6 +148,8 @@ bool VendorHasUsefulItemValue::Calculate()
                 continue;
             RESET_AI_VALUE2(uint32, "total money needed for", (uint32)NeedMoneyFor::spells);
             uint32 spellReserve = AI_VALUE2(uint32, "total money needed for", (uint32)NeedMoneyFor::spells);
+            if (sConfig.GetBoolDefault("AiPlayerbot.QuestSiteGoldReserve", false))
+                spellReserve = TortoiseBots::AddReserveSaturated(spellReserve, TortoiseBots::GoldReserveCopperForLevel(bot->GetLevel()));
             if (!VendorWeaponUpgradeAffordable(proto->BuyPrice, bot->GetMoney(), spellReserve))
                 continue;
         }

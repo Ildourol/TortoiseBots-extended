@@ -3395,8 +3395,22 @@ bool BGTactics::atFlag(std::vector<BattleBotPath*> const& vPaths, std::vector<ui
                 bool const lowHp = bot->GetHealthPercent() < 30.0f;
                 float const dist = bot->GetDistance(go);
                 float const speed = bot->GetSpeed(MOVE_RUN);
-                if (!TortoiseBots::CanArriveBeforeFlip(dist, speed, 8.0f) ||
-                    TortoiseBots::ShouldAbortCapture(0, 1, lowHp))
+                constexpr float kConservativeFlipFallbackSec = 8.0f;
+                uint32_t nearbyEnemies = 0;
+                uint32_t nearbyAllies = 1; // count self
+                std::list<ObjectGuid> const units = AI_VALUE(std::list<ObjectGuid>, "possible targets");
+                for (ObjectGuid const& uguid : units)
+                {
+                    Unit* u = ai->GetUnit(uguid);
+                    if (!u || !u->IsPlayer() || !sServerFacade.IsAlive(u) || u->GetDistance(go) > 25.0f)
+                        continue;
+                    if (u->IsHostileTo(bot))
+                        ++nearbyEnemies;
+                    else if (u != bot)
+                        ++nearbyAllies;
+                }
+                if (!TortoiseBots::CanArriveBeforeFlip(dist, speed, kConservativeFlipFallbackSec) ||
+                    TortoiseBots::ShouldAbortCapture(nearbyEnemies, nearbyAllies, lowHp))
                     continue;
             }
 
