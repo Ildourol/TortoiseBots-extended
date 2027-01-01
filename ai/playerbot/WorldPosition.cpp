@@ -5,6 +5,7 @@
 #include "TravelNode.h"
 #include "playerbot/MagmaHazardPolicy.h"
 #include "playerbot/SwimPathPolicy.h"
+#include "playerbot/PartialRoutePolicy.h"
 #include "playerbot/policy/travel/TravelGraphGenPolicy.h"
 
 #include "Maps/Map.h"
@@ -1503,6 +1504,15 @@ std::vector<WorldPosition> WorldPosition::getPathStepFrom(const WorldPosition& s
             }
 
             return retvec;
+        }
+
+        if (!forceNormalPath)
+        {
+            float const startDist = start.distance(end);
+            float const partialLen = start.distance(lastPoint);
+            bool const truncated = TortoiseBots::PartialIsTruncatedRoute(startDist, dist, partialLen);
+            if (!TortoiseBots::AllowPartialRoute(truncated, 0))
+                return {};
         }
     }
 

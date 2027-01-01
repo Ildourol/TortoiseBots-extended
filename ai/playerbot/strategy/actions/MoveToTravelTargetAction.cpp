@@ -8,6 +8,7 @@
 #include "playerbot/PlayerbotAIConfig.h"
 #include "playerbot/RandomBotFacade.h"
 #include "playerbot/TakerReachabilityCache.h"
+#include "playerbot/FailedWalkCache.h"
 #include "playerbot/ServerFacade.h"
 #include "playerbot/LootObjectStack.h"
 #include "Maps/PathFinder.h"
@@ -48,6 +49,7 @@ static constexpr uint32 AUTO_HAND_IN_FAILS = 3;               // failed moves/re
 static constexpr time_t AUTO_HAND_IN_AGE = 90;                // seconds since the episode's first failed move
 static constexpr time_t AUTO_HAND_IN_PATH_CHECK = 60;         // seconds between navmesh probes for one taker
 static constexpr int32 AUTO_HAND_IN_EPISODE = 10 * MINUTE;    // no failed move for this long ends the episode
+static TortoiseBots::FailedWalkCache s_travelFailedWalkCache;
 static constexpr int32 AUTO_HAND_IN_PARK = 30 * MINUTE;       // the quest's hand-in travel park, set when it fires
 
 // No-displacement watchdog: a move that reports success while the bot stands
@@ -1269,7 +1271,12 @@ bool MoveToTravelTargetAction::Execute(Event& event)
         return true;
 
     TravelNodeMap::LastRouteFail().clear();
-    bool canMove = MoveTo(mapId, x, y, z, false, false, false, false, "move_travel");
+    TortoiseBots::FailedWalkKey const walkKey = TortoiseBots::MakeFailedWalkKey(
+        mapId, botLocation.getX(), botLocation.getY(), x, y);
+    uint64_t const walkNowMs = static_cast<uint64_t>(WorldTimer::getMSTime());
+    bool const walkBlocked = (mapId == bot->GetMapId()) &&
+        s_travelFailedWalkCache.IsBlocked(walkKey, walkNowMs);
+    bool canMove = !walkBlocked && MoveTo(mapId, x, y, z, false, false, false, false, "move_travel");
 
     // A move that reports success while the bot does not displace (a spline
     // launched into geometry, a collapsed shortcut) fills the failure budget
@@ -1288,9 +1295,14 @@ bool MoveToTravelTargetAction::Execute(Event& event)
         HandInTripProgressed(target->HandInBestDistance(), botLocation.distance(location)))
         target->SetRetry(true, 0);
 
+    if (canMove && !noProgress)
+        s_travelFailedWalkCache.ClearOnSuccess(walkKey);
+
     if (!canMove || noProgress)
     {
         target->IncRetry(true);
+        if (!walkBlocked && mapId == bot->GetMapId() && target->GetRetryCount(true) >= 4)
+            s_travelFailedWalkCache.RecordFailure(walkKey, walkNowMs);
 
         // One line per travel target rather than per attempt: a wedged bot
         // re-enters this action every tick, and IncRetry steps by 2, so the
@@ -1339,6 +1351,8 @@ bool MoveToTravelTargetAction::Execute(Event& event)
                         location.GetMapId(), location.getX(), location.getY(), location.getZ());
             }
             bool const noPath = pathTag == "nopath";
+            if (noPath && !walkBlocked && mapId == bot->GetMapId())
+                s_travelFailedWalkCache.RecordFailure(walkKey, walkNowMs);
             if (noPath && target->GetDestination() &&
                 ai::PurposeRemembersUnreachablePoints(target->GetDestination()->GetPurpose() == TravelDestinationPurpose::GatherFishing,
                     target->GetDestination()->GetPurpose() == TravelDestinationPurpose::GenericRpg))
