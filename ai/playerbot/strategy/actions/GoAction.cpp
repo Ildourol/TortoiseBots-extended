@@ -49,7 +49,7 @@ bool GoAction::Execute(Event& event)
     {
         return TellWhereToGo(param, requester);
     }
-    if (param.find("how") != std::string::npos && param.size() > 4)
+    if (param.find("how") == 0 && param.size() > 4)
     {
         std::string destination = param.substr(4);
 
@@ -114,7 +114,7 @@ bool GoAction::Execute(Event& event)
             if (LeaderAlreadyTraveling(dest))
                 return false;
 
-            if (ai->HasStrategy("stay", BotState::BOT_STATE_NON_COMBAT) || ai->HasStrategy("guard", BotState::BOT_STATE_NON_COMBAT) || (ai->HasStrategy("follow", BotState::BOT_STATE_NON_COMBAT) || (ai->HasStrategy("wander", BotState::BOT_STATE_NON_COMBAT)) && ai->GetMaster() && !ai->IsSelfMaster()))
+            if (ai->HasStrategy("stay", BotState::BOT_STATE_NON_COMBAT) || ai->HasStrategy("guard", BotState::BOT_STATE_NON_COMBAT) || ((ai->HasStrategy("follow", BotState::BOT_STATE_NON_COMBAT) || ai->HasStrategy("wander", BotState::BOT_STATE_NON_COMBAT)) && ai->GetMaster() && !ai->IsSelfMaster()))
                 return TellHowToGo(dest, requester);
 
             if (bot->IsTaxiFlying())
@@ -128,7 +128,7 @@ bool GoAction::Execute(Event& event)
     if (bot->IsTaxiFlying())
         ai->TellPlayerNoFacing(requester, "I am currently on a taxi.");
 
-    if (param.find("travel") != std::string::npos && param.size()> 7)
+    if (param.find("travel") == 0 && param.size() > 7)
     {
         std::string destination = param.substr(7);
 

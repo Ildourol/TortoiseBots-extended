@@ -186,8 +186,7 @@ bool WanderChatShortcutAction::Execute(Event& event)
         return false;
 
     ai->Reset();
-    ai->ChangeStrategy("+wander,-follow,-guard,-stay,-passive", BotState::BOT_STATE_NON_COMBAT);
-    ai->ChangeStrategy("-follow,-guard,-stay,-passive", BotState::BOT_STATE_COMBAT);
+    ai->SetMovementStrategy("wander");
 
     PrintStrategies(ai, event);
 
@@ -243,6 +242,8 @@ bool GrindChatShortcutAction::Execute(Event& event)
 
     ai->Reset();
     ai->ChangeStrategy("+grind,-passive", BotState::BOT_STATE_NON_COMBAT);
+    ai->ChangeStrategy("-passive", BotState::BOT_STATE_COMBAT);
+    ai->ChangeStrategy("-passive", BotState::BOT_STATE_REACTION);
     ResetPosition();
     ai->TellPlayerNoFacing(requester, BOT_TEXT("grinding"));
     return true;

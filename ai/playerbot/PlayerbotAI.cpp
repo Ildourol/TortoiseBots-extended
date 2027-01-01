@@ -4384,14 +4384,8 @@ bool PlayerbotAI::DoSpecificAction(const std::string& name, Event event, bool si
 
                 default:
                 {
-                    if (!silent)
-                    {
-                        std::ostringstream out;
-                        out << name << ": unknown action";
-                        TellError(requester, out.str());
-                    }
-
-                    return false;
+                    // Action not registered in this engine; try remaining engines before failing.
+                    continue;
                 }
             }
         }
@@ -5297,35 +5291,35 @@ void PlayerbotAI::SetMovementStrategy(const std::string& movement)
     // free intentionally retain their mature relationships with passive/stay.
     if (movement == "follow")
     {
-        ChangeStrategy("+follow,-passive,-stay,-wander", BotState::BOT_STATE_REACTION);
-        ChangeStrategy("+follow,-passive,-stay,-wander", BotState::BOT_STATE_NON_COMBAT);
-        ChangeStrategy("-stay,-wander,-guard", BotState::BOT_STATE_COMBAT);
+        ChangeStrategy("+follow,-passive,-stay,-wander,-guard,-free", BotState::BOT_STATE_REACTION);
+        ChangeStrategy("+follow,-passive,-stay,-wander,-guard,-free", BotState::BOT_STATE_NON_COMBAT);
+        ChangeStrategy("+follow,-stay,-wander,-guard,-free", BotState::BOT_STATE_COMBAT);
         if (HasStrategy("passive", BotState::BOT_STATE_COMBAT))
             ChangeStrategy("-passive,-follow", BotState::BOT_STATE_COMBAT);
     }
     else if (movement == "wander")
     {
-        ChangeStrategy("+wander,-follow,-stay,-passive", BotState::BOT_STATE_REACTION);
-        ChangeStrategy("+wander,-follow,-stay,-guard,-passive", BotState::BOT_STATE_NON_COMBAT);
-        ChangeStrategy("-follow,-guard,-stay,-passive", BotState::BOT_STATE_COMBAT);
+        ChangeStrategy("+wander,-follow,-stay,-guard,-free,-passive", BotState::BOT_STATE_REACTION);
+        ChangeStrategy("+wander,-follow,-stay,-guard,-free,-passive", BotState::BOT_STATE_NON_COMBAT);
+        ChangeStrategy("-follow,-guard,-stay,-free,-passive", BotState::BOT_STATE_COMBAT);
     }
     else if (movement == "stay")
     {
-        ChangeStrategy("+stay,-follow,-wander,-passive", BotState::BOT_STATE_REACTION);
-        ChangeStrategy("+stay,-follow,-wander,-passive", BotState::BOT_STATE_NON_COMBAT);
-        ChangeStrategy("+stay,-follow,-wander,-passive", BotState::BOT_STATE_COMBAT);
+        ChangeStrategy("+stay,-follow,-wander,-guard,-free,-passive", BotState::BOT_STATE_REACTION);
+        ChangeStrategy("+stay,-follow,-wander,-guard,-free,-passive", BotState::BOT_STATE_NON_COMBAT);
+        ChangeStrategy("+stay,-follow,-wander,-guard,-free,-passive", BotState::BOT_STATE_COMBAT);
     }
     else if (movement == "guard")
     {
-        ChangeStrategy("+guard,-follow,-wander,-passive", BotState::BOT_STATE_REACTION);
-        ChangeStrategy("+guard,-follow,-wander,-passive", BotState::BOT_STATE_NON_COMBAT);
-        ChangeStrategy("+guard,-follow,-wander,-passive", BotState::BOT_STATE_COMBAT);
+        ChangeStrategy("+guard,-follow,-wander,-stay,-free,-passive", BotState::BOT_STATE_REACTION);
+        ChangeStrategy("+guard,-follow,-wander,-stay,-free,-passive", BotState::BOT_STATE_NON_COMBAT);
+        ChangeStrategy("+guard,-follow,-wander,-stay,-free,-passive", BotState::BOT_STATE_COMBAT);
     }
     else if (movement == "free")
     {
-        ChangeStrategy("+free,-passive", BotState::BOT_STATE_REACTION);
-        ChangeStrategy("+free,-passive", BotState::BOT_STATE_NON_COMBAT);
-        ChangeStrategy("+free,-passive", BotState::BOT_STATE_COMBAT);
+        ChangeStrategy("+free,-follow,-stay,-guard,-wander,-passive", BotState::BOT_STATE_REACTION);
+        ChangeStrategy("+free,-follow,-stay,-guard,-wander,-passive", BotState::BOT_STATE_NON_COMBAT);
+        ChangeStrategy("+free,-follow,-stay,-guard,-wander,-passive", BotState::BOT_STATE_COMBAT);
     }
     else if (movement == "passive")
     {

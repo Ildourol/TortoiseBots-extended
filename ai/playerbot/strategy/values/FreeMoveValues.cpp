@@ -19,7 +19,7 @@ GuidPosition FreeMoveCenterValue::Calculate()
 
         //Use bot as center when follow target is on a different map or continent instance.
         if (followTarget->GetMapId() != bot->GetMapId() || followTarget->GetInstanceId() != bot->GetInstanceId())
-            return followTarget;
+            return bot;
 
         Player* player = dynamic_cast<Player*>(followTarget);
 
@@ -56,6 +56,9 @@ float FreeMoveRangeValue::Calculate()
 {
     if (ai->HasStrategy("stay", ai->GetState()))
         return INTERACTION_DISTANCE;
+
+    if (ai->HasStrategy("guard", ai->GetState()))
+        return ai->GetRange("guard");
 
     Unit* followTarget = AI_VALUE(Unit*, "follow target");
 
