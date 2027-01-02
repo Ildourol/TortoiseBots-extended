@@ -21,7 +21,7 @@ using namespace ai;
 
 bool RpgTrigger::IsActive()
 {
-    if (!ai->HasRealPlayerMaster())
+    if (!ai->HasRealPlayerMaster() || ai->HasStrategy("free", BotState::BOT_STATE_NON_COMBAT))
         return true;
 
 

@@ -61,7 +61,7 @@ namespace ai
     {
     public:
         RpgWanderTrigger(PlayerbotAI* ai, std::string name = "rpg wander") : RpgTrigger(ai, name) {}
-        virtual bool IsActive() override { return ai->HasRealPlayerMaster() && (!bot->GetGroup() || !getGuidP().GetPlayer() || !bot->GetGroup()->IsMember(getGuidP())); };
+        virtual bool IsActive() override { return ai->HasRealPlayerMaster() && !ai->HasStrategy("free", BotState::BOT_STATE_NON_COMBAT) && (!bot->GetGroup() || !getGuidP().GetPlayer() || !bot->GetGroup()->IsMember(getGuidP())); };
     };
 
     class RpgTaxiTrigger : public RpgTrigger

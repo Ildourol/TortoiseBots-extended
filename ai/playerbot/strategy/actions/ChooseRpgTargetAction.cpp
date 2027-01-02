@@ -545,9 +545,12 @@ bool ChooseRpgTargetAction::Execute(Event& event)
         ai->TellPlayerNoFacing(requester, out);
     }
 
-    //Save the current rpg target and the ignorelist.
+    // Save the current rpg target. Random pool bots keep upstream ignoreList.clear(),
+    // while player-owned bots in free mode retain the rolling 50-entry ignoreList
+    // so they visit varied NPCs instead of bouncing A <-> B.
     SET_AI_VALUE(GuidPosition, "rpg target", guidP);
-    ignoreList.clear();
+    if (!ai->HasRealPlayerMaster() || !ai->HasStrategy("free", BotState::BOT_STATE_NON_COMBAT))
+        ignoreList.clear();
 
     return true;
 }
